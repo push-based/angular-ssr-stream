@@ -68,6 +68,11 @@ const angular = resolveAngular(args.angular);
 const major = Number(angular.split('.')[0]);
 const label = `angular-${angular}-${args.mode}`;
 const work = join(here, '.work', label);
+/**
+ * The pages that stream one widget: its data loaded with `HttpClient`, and
+ * with `httpResource()`.
+ */
+const PAGES = ['/', '/resource'];
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok, detail });
@@ -145,16 +150,20 @@ try {
   run('npx', ['ng', 'build'], work);
   await withServer(work, async (origin) => {
     await checkResponses(origin);
-    for (const attempt of [1, 2]) {
-      await browserCheck(`production, page load ${attempt}`, origin, false);
+    for (const path of PAGES) {
+      for (const attempt of [1, 2]) {
+        await browserCheck(`production, ${path} load ${attempt}`, origin + path, false);
+      }
     }
   });
 
   // 4. A development build, where Angular checks every node it hydrates.
   run('npx', ['ng', 'build', '--configuration', 'development'], work);
   await withServer(work, async (origin) => {
-    for (const attempt of [1, 2]) {
-      await browserCheck(`development, page load ${attempt}`, origin, true);
+    for (const path of PAGES) {
+      for (const attempt of [1, 2]) {
+        await browserCheck(`development, ${path} load ${attempt}`, origin + path, true);
+      }
     }
   });
 } catch (error) {
@@ -289,21 +298,23 @@ async function timedFetch(url, init) {
 async function checkResponses(origin) {
   // Twice: Angular renders `hydrate when` blocks differently once their
   // dependencies are loaded, which is from the second request on.
-  for (const attempt of [1, 2]) {
-    const { response, chunks } = await timedFetch(`${origin}/`);
-    const shell = chunks.find((chunk) => chunk.text.includes('data-shell'));
-    const data = chunks.find((chunk) => chunk.text.includes('<template data-ngs'));
-    check(`GET / ${attempt}: 200`, response.status === 200, String(response.status));
-    check(
-      `GET / ${attempt}: the shell arrives before the data`,
-      shell !== undefined && shell.at < 1000 && !shell.text.includes('Answered by'),
-      shell ? `${Math.round(shell.at)} ms` : 'no shell',
-    );
-    check(
-      `GET / ${attempt}: the widget follows in a chunk`,
-      data !== undefined && data.at >= 1500 && data.text.includes('Answered by the server'),
-      data ? `${Math.round(data.at)} ms` : 'no chunk',
-    );
+  for (const path of PAGES) {
+    for (const attempt of [1, 2]) {
+      const { response, chunks } = await timedFetch(origin + path);
+      const shell = chunks.find((chunk) => chunk.text.includes('data-shell'));
+      const data = chunks.find((chunk) => chunk.text.includes('<template data-ngs'));
+      check(`GET ${path} ${attempt}: 200`, response.status === 200, String(response.status));
+      check(
+        `GET ${path} ${attempt}: the shell arrives before the data`,
+        shell !== undefined && shell.at < 1000 && !shell.text.includes('Answered by'),
+        shell ? `${Math.round(shell.at)} ms` : 'no shell',
+      );
+      check(
+        `GET ${path} ${attempt}: the widget follows in a chunk`,
+        data !== undefined && data.at >= 1500 && data.text.includes('Answered by the server'),
+        data ? `${Math.round(data.at)} ms` : 'no chunk',
+      );
+    }
   }
 
   const teapot = await timedFetch(`${origin}/teapot`);
@@ -348,8 +359,8 @@ async function checkResponses(origin) {
   );
 }
 
-async function browserCheck(name, origin, devMode) {
-  const report = await checkInBrowser(`${origin}/`, { waitMs: 5000 });
+async function browserCheck(name, url, devMode) {
+  const report = await checkInBrowser(url, { waitMs: 5000 });
   const problems = [];
   if (!report.streamed) problems.push('no stream runtime on the page');
   if (!report.done) problems.push('the stream never ended');

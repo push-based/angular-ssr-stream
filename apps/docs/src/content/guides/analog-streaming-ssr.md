@@ -21,9 +21,9 @@ and in what a reader can do before the slowest request has finished.
   hydrated when its own data arrives. In Analog the first flush is a preview of
   the blocks, and the page, its data and hydration all arrive together, when
   the slowest request is done. See [What is better here](#what-is-better-here).
-- **Analog asks less of the app, and of Angular.** A block may sit anywhere and
-  load its data any way, crawlers get a complete document, and the browser
-  hydrates with Angular's own hydration, untouched. See
+- **Analog asks less of the app, and of Angular.** A block may sit anywhere,
+  crawlers get a complete document, and the browser hydrates with Angular's
+  own hydration, untouched. See
   [What Analog does that this library does not](#what-analog-does-that-this-library-does-not).
 - **They are not for the same app.** Analog's renderer is part of Analog. This
   library is for an app built by the Angular CLI, or one with a server of its
@@ -118,9 +118,9 @@ Sending the shell first is on the RFC's list of future work.
 
 ### Each part arrives when its own data does
 
-Here a chunk is data arriving. Each time an `HttpClient` request finishes and
-the application has rendered the result, the server sends the blocks that
-changed. The reviews were readable 0.31 seconds in, while the recommendations'
+Here a chunk is data arriving. Each time an `HttpClient` request or a
+resource finishes and the application has rendered the result, the server
+sends the blocks that changed. The reviews were readable 0.31 seconds in, while the recommendations'
 request was still running.
 
 Analog sends a block when Angular has finished rendering it on the server,
@@ -209,20 +209,6 @@ component tree, keeps the browser waiting that long here and not in Analog.
 Keep what the first render waits for short: a resolver holds the shell back
 for as long as it takes.
 
-### A block can load its data any way
-
-Analog's response was the same with `httpResource()` as with `HttpClient`. It
-does not follow requests at all: it waits for the application to be stable.
-
-Here the renderer only follows `HttpClient`. A `resource()`, and so an
-`httpResource()`, counts as pending work in Angular, and the shell waits for
-pending work: such a page is sent in one piece when its data is in. It is
-complete, but not streamed. Load a block's data with
-`inject(HttpClient).get()`, as
-[Making something stream](making-something-stream.md#2-load-its-data-with-httpclient)
-does, or follow other data by hand with
-[`SERVER_REQUEST_TRACKER`](making-something-stream.md#data-from-outside-httpclient).
-
 ### Crawlers get a complete document
 
 Analog serves a crawler, recognised by its user agent, the buffered render:
@@ -297,7 +283,7 @@ framework maintains against private symbols."
 | Switching it on                     | `experimental: { streaming: true }` in `analog()`, and `renderStream()` | Two providers in the browser config, and a server entry                               |
 | A part that streams                 | A `@defer` block with a `hydrate` trigger                               | The same, directly inside an element                                                  |
 | The first flush                     | The head, then each block as a preview                                  | The shell: the page, with each block in its loading state                             |
-| What a flush waits for              | A block finishing its render, then the application being stable         | An `HttpClient` request finishing                                                     |
+| What a flush waits for              | A block finishing its render, then the application being stable         | A request or a resource finishing                                                     |
 | When the page hydrates              | At the end, all of it                                                   | The shell at once, each block when its data arrives                                   |
 | Data in the browser                 | Transfer state, in the final document                                   | Transfer state, in each chunk. A request the server is making is held back until then |
 | Title and meta set while it renders | Applied by a script at the end                                          | In the shell, if set by then. A later one is set by the application, in the browser   |

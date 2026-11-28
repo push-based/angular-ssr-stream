@@ -28,19 +28,21 @@ the way.
 
 - **Nothing on the page waits in a `@defer` block.** Only a block with a
   `hydrate` trigger, directly inside an element, whose data comes through
-  `HttpClient`, is sent later. Everything else is the shell, and the shell waits
+  `HttpClient` or a resource, is sent later. Everything else is the shell, and the shell waits
   for nothing but the route. See
   [Making something stream](making-something-stream.md).
 - **Incremental hydration is off.** The server logs
   `[ssr] Incremental hydration is off, so no @defer block is streamed` in
   development. Add `withIncrementalHydration()` to `provideClientHydration()`:
   Angular 19 to 21 need it, 22 has it on by default.
-- **The data doesn't come through `HttpClient`.** A `resource()` or an
-  `httpResource()` counts as pending work, and the shell waits for pending work,
-  so the page goes out in one piece once it is done. Use
-  `inject(HttpClient).get()` for a block's data. A plain `fetch()` or an SDK
-  isn't followed at all; see
-  [Making something stream](making-something-stream.md).
+- **Nothing tells the renderer about the data.** It follows `HttpClient`
+  requests, resources and Angular's pending tasks. With Zone.js, a plain
+  `fetch()` or a timer holds the shell back until it is done, so the page goes
+  out in one piece. Zoneless, it isn't followed at all, and the block never
+  leaves its loading state on the server. See
+  [Data from outside `HttpClient`](making-something-stream.md#data-from-outside-httpclient).
+- **A resolver or a guard loads the data.** The shell waits for the route, so
+  what a resolver loads is in front of the first byte.
 - **The API answers before the shell goes out.** A request that finishes while
   the shell is still rendering lands in the shell, and no chunk is sent for it.
   That is correct, and fast; slow the API down to see a chunk.

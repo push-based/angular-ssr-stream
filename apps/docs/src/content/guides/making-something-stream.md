@@ -1,6 +1,7 @@
 A part of a page streams when it is a `@defer` block with a `hydrate` trigger,
-directly inside an element, and its data comes through `HttpClient`. Everything
-else on the page is the shell, which the server sends at once.
+directly inside an element, and its data comes through `HttpClient` or a
+resource. Everything else on the page is the shell, which the server sends at
+once.
 
 ## The least code
 
@@ -29,7 +30,7 @@ shell, so it is what paints first.
 Angular leaves such a block's markup alone until the trigger fires, which is
 what lets the server replace it underneath a running application.
 
-### 2. Load its data with `HttpClient`
+### 2. Load its data
 
 ```ts title="page.ts"
 export class Page {
@@ -41,6 +42,29 @@ export class Page {
 The server makes the request and streams the block when the response is in. The
 browser asks for the same data, but its request is held back and answered from
 the stream. Nothing is fetched twice.
+
+An `httpResource()` streams the same way, since its request goes through
+`HttpClient` too. The trigger then asks the resource:
+
+```ts title="page.ts"
+export class Page {
+  readonly widget = httpResource<WidgetData>(() => '/api/widget');
+}
+```
+
+```angular-html title="page.html"
+<section>
+  @defer (on immediate; hydrate when widget.hasValue()) {
+    <div>
+      @if (widget.value(); as data) {
+        <app-widget [data]="data" />
+      } @else {
+        <p>Loading…</p>
+      }
+    </div>
+  }
+</section>
+```
 
 ### 3. Switch streaming on
 
@@ -152,26 +176,40 @@ export class Page {
   is no hydration error either way.
 - **A request that never answers** keeps the response open until the runtime or
   a proxy gives up, and the page never finishes loading. `timeout()` ends it, so
-  the block streams its error state and the stream can close.
+  the block streams its error state and the stream can close. The same goes for
+  a resource that never settles, or a pending task that is never removed.
 
 ## Data from outside `HttpClient`
 
-The renderer follows the requests `streamHttpInterceptor` sees, which are the
-ones `HttpClient` makes. Other data depends on how Angular sees it:
+The renderer follows two things: the requests `streamHttpInterceptor` sees,
+which are the ones `HttpClient` makes, and the tasks the application holds in
+Angular's [`PendingTasks`](https://angular.dev/api/core/PendingTasks), which
+is how Angular is told that the server should wait for something. Neither
+holds the shell back, and each one that finishes sends the blocks it changed.
+So other data depends on how Angular sees it:
 
-- **A `resource()`, and so an `httpResource()`,** counts as pending work, and
-  the shell waits for pending work. The page goes out in one piece once the
-  data is in: complete, but not streamed. Use `inject(HttpClient).get()`.
+- **A `resource()` or an `rxResource()` with a loader of its own** holds a
+  pending task while it loads, so its block streams when the loader has
+  settled. The browser has nothing to match that loader by, so it runs it
+  again. Use `httpResource()`, or the helper below, to hand the browser the
+  server's value.
+- **`PendingTasks.run()`, `PendingTasks.add()` and `pendingUntilEvent()`** are
+  followed the same way. In Angular's own render they hold the whole page
+  back. Here the shell goes out, and the blocks that changed follow when the
+  task ends.
 - **With Zone.js, a `fetch()` or a timer** keeps the app from being stable, and
-  holds the shell back the same way.
-- **Zoneless, a `fetch()` or a client library's promise** isn't waited for at
-  all. The block goes out with its loading state, and the browser loads the data
-  itself.
+  holds the shell back, inside a resource's loader too. The page goes out in
+  one piece once it is done: complete, but not streamed.
+- **Zoneless, a `fetch()` or a client library's promise** that nothing above
+  knows about isn't waited for at all. The block goes out with its loading
+  state, and the browser loads the data itself.
 
-To stream such data anyway, tell the renderer about it with
-[`SERVER_REQUEST_TRACKER`](../reference/core.md#server_request_tracker), and
-hand the result to the browser through `TransferState`, which every chunk
-carries:
+What the shell does wait for is the route: its guards and resolvers, and its
+lazy components. Data a page must not go out without belongs in a resolver.
+
+To stream data and hand the result to the browser, tell the renderer about it
+with [`SERVER_REQUEST_TRACKER`](../reference/core.md#server_request_tracker),
+and pass the result through `TransferState`, which every chunk carries:
 
 ```ts title="streamed.ts"
 import { NgZone, type Signal, TransferState, inject, makeStateKey, signal } from '@angular/core';

@@ -65,15 +65,16 @@ request again itself. See
 
 ## Does the data have to come through `HttpClient`?
 
-To stream without extra code, yes: the renderer follows `HttpClient`'s
-requests. An `httpResource()` holds the shell back instead, and a plain
-`fetch()` or an SDK needs a few lines to stream. See
+No. The renderer follows `HttpClient` requests, and with them an
+`httpResource()`. It also follows a `resource()` and anything else the
+application holds in Angular's `PendingTasks`, though the browser then loads
+that data again. A plain `fetch()` or an SDK needs a few lines to stream. See
 [Data from outside `HttpClient`](../guides/making-something-stream.md#data-from-outside-httpclient).
 
 ## Why does my page arrive all at once?
 
 Something kept it from streaming: a block that isn't set up to stream, data
-that doesn't come through `HttpClient`, compression, or a proxy. See
+the renderer isn't told about, compression, or a proxy. See
 [The page arrives all at once](../guides/debugging.md#the-page-arrives-all-at-once).
 
 ## Can I use `@angular/service-worker`?
@@ -95,7 +96,6 @@ haven't been checked with a localized build.
 Both stream `@defer` blocks with a `hydrate` trigger. Here the first flush is
 the page itself, and each block arrives and hydrates when its own data does.
 In Analog the page, its data and hydration come together at the end. Analog in
-turn takes a block anywhere and data loaded any way, and serves crawlers a
-buffered document.
+turn takes a block anywhere, and serves crawlers a buffered document.
 [Analog's streaming SSR, compared](../guides/analog-streaming-ssr.md) sends one
 page through both and steps through the two responses.

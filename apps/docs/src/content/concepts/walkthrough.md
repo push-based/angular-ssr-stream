@@ -96,8 +96,8 @@ In the mockups below, each region is labelled with its state:
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-The server bootstrapped the app and waited for `whenStable()` with HTTP left
-out of it, then rendered the `@defer` blocks (see
+The server bootstrapped the app and waited for `whenStable()` with HTTP and
+pending tasks left out of it, then rendered the `@defer` blocks (see
 [`defer-blocks.ts`](../../../../../packages/core/src/server/defer-blocks.ts)). No TMDB request
 has answered yet, so every block holds its loading state.
 

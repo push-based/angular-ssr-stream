@@ -44,7 +44,7 @@ The shell carries `StreamInit` (`n`, `p`) inline in the runtime script.
 ## What the server does on each flush
 
 [`streaming-angular-renderer.ts`](../../../../../packages/core/src/server/streaming-angular-renderer.ts)
-loops: wait for the next tracked request to finish, wait for the app to
+loops: wait for the next tracked request or task to finish, wait for the app to
 settle (stable, a task, stable again, so near-simultaneous responses share a
 flush), render any new `@defer` blocks, then flush.
 

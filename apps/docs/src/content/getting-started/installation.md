@@ -33,7 +33,8 @@ The packages use private Angular APIs (the `ɵ`-prefixed ones), which can
 change in any release. So the supported versions are the ones a check proves,
 not a guess: every row below is built and run in CI, zoneless and with
 Zone.js, as an app made by the Angular CLI. The server has to send the shell
-before the data and the widget in a chunk after it, with `@angular/ssr`'s
+before the data and the widget in a chunk after it, once with the data loaded
+through `HttpClient` and once through `httpResource()`, with `@angular/ssr`'s
 statuses, headers and redirects intact. In Chrome, the widget has to hydrate
 from the server's HTML, with Angular's hydration checks on, and answer a
 click.

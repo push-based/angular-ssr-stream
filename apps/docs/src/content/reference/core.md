@@ -34,8 +34,10 @@ all of it is inert.
 
 On the server, during a streamed render, it also turns off Angular's HTTP
 stability tracking and the automatic rendering of `@defer` blocks, which the
-renderer does itself. Anywhere else, a buffered or prerendered page included,
-those stay as they are.
+renderer does itself, and it hands Angular's `PendingTasks` to the renderer:
+a task, which is what a `resource()` holds while it loads, is then followed
+like a request and no longer holds the shell back. Anywhere else, a buffered
+or prerendered page included, all three stay as they are.
 
 ### `streamHttpInterceptor`
 
@@ -66,16 +68,26 @@ above use it; apps rarely need it directly.
 interface ServerRequestTracker {
   /** Marks one request as started; the returned function marks it finished. */
   track(key: string): () => void;
+  /** Marks a task as started; the returned function marks it finished. */
+  trackTask(): () => void;
 }
 
 const SERVER_REQUEST_TRACKER: InjectionToken<ServerRequestTracker>;
 ```
 
 Provided by the streaming renderer only, on the server platform. Angular's own
-HTTP stability tracking is off during a streamed render, so that
-`whenStable()` means "the route and its `@defer` blocks are in place" rather
-than "every request has answered", and the renderer waits on this tracker
-instead.
+tracking of HTTP requests and of pending tasks is off during a streamed
+render, so that `whenStable()` means "the route and its `@defer` blocks are
+in place" rather than "every request has answered", and the renderer waits on
+this tracker instead.
+
+- **`track(key)`** is for a request. The browser is told the key, and holds
+  back its own request with that key until the server's has been answered.
+  `streamHttpInterceptor` calls it for every `HttpClient` request.
+- **`trackTask()`** is for work the browser cannot match to anything. The
+  renderer waits for it and sends the blocks that changed, and the browser is
+  not told. Angular's `PendingTasks` calls it during a streamed render, so an
+  application rarely does.
 
 ### Wire format
 

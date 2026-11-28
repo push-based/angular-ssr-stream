@@ -344,6 +344,7 @@ is `packages/cloudflare/src/index.ts`: the handler, with the template read from
 | `server/defer-blocks.ts`               | Renders `hydrate` blocks on the server between change detection passes          |
 | `server/stream-runtime.ts`             | The inline script in the shell that applies chunks                              |
 | `client/stream-hydration.ts`           | Keeps Angular's hydration data, block registry and HTTP in step with the stream |
+| `client/followed-pending-tasks.ts`     | Angular's `PendingTasks` during a streamed render: followed, not waited for     |
 | `client/stream-protocol.ts`            | The wire format shared by all of the above                                      |
 
 ### Caveats and limitations

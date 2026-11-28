@@ -52,7 +52,7 @@ data is there.
 | A `<Suspense>` boundary                                | A `@defer` block with a `hydrate` trigger, directly inside an element                                         |
 | Its `fallback`                                         | What the block renders while it has no data: the `@else` above                                                |
 | `loading.js` in Next.js                                | No file for it. A block around the route's content does the same                                              |
-| A component suspends                                   | An `HttpClient` request the server made has not finished                                                      |
+| A component suspends                                   | A request or a resource the server started has not finished                                                   |
 | The content is ready                                   | The request finished and the application rendered the result                                                  |
 | HTML and an inline `<script>` that replaces a fallback | The block's markup in a `<template>` and an inline script that swaps it in                                    |
 | Selective hydration                                    | The block hydrates when its trigger fires. `hydrate when reviews()` fires as soon as its data has arrived     |
@@ -77,9 +77,9 @@ reads a promise, and ["Suspense does not detect when data is fetched inside an
 Effect or event handler"][suspense]. Here nothing is thrown and nothing has to
 opt in. Components make ordinary `HttpClient` requests,
 `streamHttpInterceptor` reports each one to the renderer, and the server sends
-a chunk each time one finishes. Only `HttpClient` requests are streamed for;
-any other pending work is waited for before the shell, as in Angular's own
-render.
+a chunk each time one finishes. A resource, or anything else the application
+holds in Angular's `PendingTasks`, is followed the same way. What the shell
+waits for is the route.
 
 **Data outside a block does not hold the shell back.** React waits for
 everything outside a boundary before it sends [the shell][shell], so a

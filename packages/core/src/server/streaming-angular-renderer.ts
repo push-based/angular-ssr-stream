@@ -14,6 +14,7 @@ import {
   ɵSERVER_CONTEXT,
   ɵrenderInternal,
 } from '@angular/platform-server';
+import { FOLLOWED_PENDING_TASKS } from '../client/followed-pending-tasks';
 import { SERVER_REQUEST_TRACKER } from '../client/server-request-tracker';
 import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
 import { HydrationStream } from './hydration-stream';
@@ -157,6 +158,8 @@ export async function renderStreamingAngular(
                 providers: [
                   // HTTP leaves `whenStable()` to the tracker; see step 1 above.
                   { provide: ɵREQUESTS_CONTRIBUTE_TO_STABILITY, useValue: false },
+                  // And so do pending tasks, which a `resource()` holds while it loads.
+                  FOLLOWED_PENDING_TASKS,
                   MANUAL_DEFER_BLOCKS,
                 ],
               }),

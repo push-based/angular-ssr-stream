@@ -16,6 +16,7 @@ import {
   ɵwithIncrementalHydration,
 } from '@angular/core';
 import { Observable, finalize, switchMap } from 'rxjs';
+import { FOLLOWED_PENDING_TASKS } from './followed-pending-tasks';
 import { SERVER_REQUEST_TRACKER } from './server-request-tracker';
 import {
   NGH,
@@ -469,6 +470,8 @@ const STREAMED_RENDER_PROVIDERS: Provider[] = [
       inject(SERVER_REQUEST_TRACKER, { optional: true }) === null &&
       (inject(ɵREQUESTS_CONTRIBUTE_TO_STABILITY, { skipSelf: true, optional: true }) ?? true),
   },
+  // So do pending tasks, which is what a `resource()` holds while it loads.
+  FOLLOWED_PENDING_TASKS,
   // `@defer` blocks are rendered by the renderer, between change detection passes.
   {
     provide: ɵDEFER_BLOCK_CONFIG,

@@ -270,11 +270,25 @@ replaced. That is what lets a block hydrate before the response has ended. It
 is also why the supported Angular versions are the ones
 [a check in CI proves](../getting-started/installation.md#compatibility).
 
-Analog's authors tried annotating blocks one at a time, and stopped where the
-patch grew: "That maintenance surface is exactly the line where a
-framework-carried string patch stops being reasonable." The RFC's conclusion
-applies to both projects: "the durable form is an upstream API, not a patch a
-framework maintains against private symbols."
+Annotating blocks one at a time is not something Analog ruled out. Its RFC
+describes [a prototype][rfc-single-send] that does it, so that each block is
+sent once, and reports that it works: the "single-send document hydrates
+identically to buffered". In that prototype the shell and the transfer state
+still arrive at the end, so it saves bytes and does not hydrate any sooner.
+
+The RFC defers it because of how Analog would have to carry it. Analog's patch
+is a text edit to Angular's bundled code, and this one "edits the middle of"
+an Angular function and matches several more private names: "That maintenance
+surface is exactly the line where a framework-carried string patch stops being
+reasonable." That is a verdict on the patch, not on the technique.
+
+This library uses the technique without a patch: it imports Angular's private
+functions and calls them, and rewrites none of Angular's code. A function that
+is renamed or removed then fails the build. A change in how Angular lays out
+its hydration data does not, and the check in CI is there to catch it. What
+both carry is the same risk, that Angular changes any of this in a release,
+and the RFC's conclusion applies to both projects: "the durable form is an
+upstream API, not a patch a framework maintains against private symbols."
 
 ## Side by side
 
@@ -335,6 +349,7 @@ CLI and served by `@angular/ssr`, or one with a server of its own.
 [rfc]: https://github.com/analogjs/analog/blob/v3.0.0/packages/router/RFC-streaming-ssr.md
 [rfc-cwv]: https://github.com/analogjs/analog/blob/v3.0.0/packages/router/RFC-streaming-ssr.md#core-web-vitals-over-http-throttled
 [rfc-boundary]: https://github.com/analogjs/analog/blob/v3.0.0/packages/router/RFC-streaming-ssr.md#honest-boundary
+[rfc-single-send]: https://github.com/analogjs/analog/blob/v3.0.0/packages/router/RFC-streaming-ssr.md#single-send-via-a-per-block-incremental-annotator
 [render]: https://github.com/analogjs/analog/blob/v3.0.0/packages/router/server/src/render-stream.ts
 [runtime]: https://github.com/analogjs/analog/blob/v3.0.0/packages/router/server/src/defer-reconcile-runtime.ts
 [plugin]: https://github.com/analogjs/analog/blob/v3.0.0/packages/platform/src/lib/ssr/defer-streaming-plugin.ts

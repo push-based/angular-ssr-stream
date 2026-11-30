@@ -16,6 +16,20 @@
   gap: var(--space-3) var(--space-5);
 }
 
+.toggle {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.toggle > span {
+  grid-area: 1 / 1;
+}
+
+/* Hidden, but still holding its width; out of the button's name too. */
+.toggle .off {
+  visibility: hidden;
+}
+
 .scrub {
   flex: 1 1 14rem;
   display: grid;
@@ -80,6 +94,17 @@
 
 .mock {
   min-height: 13.5rem;
+}
+
+/*
+ * A placeholder says "loading" on the line its text bars will take, at their
+ * height: filling it in changes nothing about its size, so nothing below it
+ * moves, at any width.
+ */
+.slot {
+  flex: 0 0 100%;
+  height: var(--space-4);
+  line-height: var(--space-4);
 }
 
 .lane-facts {

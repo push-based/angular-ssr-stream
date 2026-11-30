@@ -1,0 +1,185 @@
+:host {
+  /* The lanes sit side by side when the figure itself is wide enough, whatever the window is. */
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  /* Each outcome in the design system's state scales, with the 700 shade so small text passes WCAG AA on the 50 fill. The label says it in words too. */
+  --ok: var(--color-success-700);
+  --ok-bg: var(--color-success-50);
+  --stops: var(--color-info-700);
+  --stops-bg: var(--color-info-50);
+  --silent: var(--color-warning-700);
+  --silent-bg: var(--color-warning-50);
+  --breaks: var(--color-error-700);
+  --breaks-bg: var(--color-error-50);
+}
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The scenario being shown, in its row of ghost buttons. */
+.pb-btn-ghost[aria-pressed='true'] {
+  --btn-border: 1px solid var(--color-primary-600);
+  --btn-color: var(--color-primary-700);
+  --btn-color-hover: var(--color-primary-800);
+}
+
+.change,
+.lane-name,
+.stages,
+.stage-head,
+.stage-text,
+.stage-output,
+.note {
+  margin: 0;
+}
+
+.change {
+  color: var(--color-text-heading);
+}
+
+.change-name {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 0.75rem;
+  color: var(--color-neutral-600);
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@container (max-width: 620px) {
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lane {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+}
+
+.lane-name {
+  color: var(--color-text-heading);
+}
+
+.stages {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border: 1px solid var(--color-neutral-300);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+}
+
+.stage--ok {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.stage--stops {
+  border-color: var(--stops);
+  background: var(--stops-bg);
+}
+
+.stage--warns {
+  border-color: var(--silent);
+  border-style: dashed;
+  border-left-style: solid;
+  background: var(--silent-bg);
+}
+
+.stage--warns .stage-outcome {
+  color: var(--silent);
+}
+
+.stage--silent {
+  border-color: var(--silent);
+  background: var(--silent-bg);
+}
+
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.stage-where {
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.stage-outcome {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.stage--ok .stage-outcome {
+  color: var(--ok);
+}
+
+.stage--stops .stage-outcome {
+  color: var(--stops);
+}
+
+.stage--silent .stage-outcome {
+  color: var(--silent);
+}
+
+.stage--breaks {
+  border-color: var(--breaks);
+  background: var(--breaks-bg);
+}
+
+.stage--breaks .stage-outcome {
+  color: var(--breaks);
+}
+
+.stage-text {
+  color: var(--color-neutral-800);
+}
+
+.stage-output {
+  overflow-x: auto;
+  padding: var(--space-2);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-neutral-800);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-base);
+}
+
+.note {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-600);
+}

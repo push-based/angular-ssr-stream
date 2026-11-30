@@ -88,11 +88,17 @@
           @case ('response') {
             <docs-response-player class="figure" />
           }
+          @case ('analog-replay') {
+            <docs-analog-replay class="figure" />
+          }
           @case ('analog-steps') {
             <docs-analog-steps class="figure" />
           }
           @case ('analog-timeline') {
             <docs-analog-timeline class="figure" />
+          }
+          @case ('analog-patch') {
+            <docs-analog-patch class="figure" />
           }
           @default {
             <div class="prose" [innerHTML]="part.html"></div>

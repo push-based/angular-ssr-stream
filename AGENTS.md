@@ -158,11 +158,14 @@ together; the short version:
   `apps/docs/src/app/figures/`, listed in `names.ts` and placed in a page with
   `<!-- figure <name> -->`. Two have fixed times and made-up content: `race`,
   the same page sent three ways, and `response`, one response stepped through.
-  Two draw a recording (`figures/analog-recording.ts`) for the Analog
-  comparison: `analog-steps`, one page through Analog's renderer and this
-  library a moment at a time, and `analog-timeline`, a chart of when each part
-  was readable and clickable. Their numbers and the page's change together,
-  from a new recording.
+  Three draw a recording (`figures/analog-recording.ts`) for the Analog
+  comparison: `analog-replay`, one page loading through Analog buffered,
+  Analog streamed and this library on one clock at recorded speed,
+  `analog-steps`, Analog's renderer and this library a moment at a time, and
+  `analog-timeline`, a chart of when each part was readable and clickable.
+  Their numbers and the page's change together, from a new recording. A
+  fourth, `analog-patch`, follows an Angular change from the build to the
+  reader in both, read from their source rather than measured.
   A docs page is a Markdown file plus an entry in `src/app/docs/nav.ts`; a
   runtime's setup page is listed under "Runtimes" there, with its `runtime`
   facts (its adapter, if any, and its example app). Read

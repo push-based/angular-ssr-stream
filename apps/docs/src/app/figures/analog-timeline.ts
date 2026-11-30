@@ -8,10 +8,10 @@ import {
   seconds,
 } from './analog-recording';
 
-/** The right end of every bar's scale, in seconds: just past the last moment. */
-const SCALE = 1;
+const ORDER: readonly Renderer[] = ['buffered', 'analog', 'here'];
 
-const ORDER: readonly Renderer[] = ['analog', 'here'];
+/** The right end of every bar's scale, in seconds: the last moment, rounded up to a tenth. */
+const SCALE = Math.ceil(Math.max(...MOMENTS.flatMap((m) => ORDER.map((id) => m[id]))) * 10) / 10;
 
 const ROWS = MOMENTS.map((moment) => ({
   what: moment.what,
@@ -26,11 +26,11 @@ const ROWS = MOMENTS.map((moment) => ({
 
 /**
  * The `analog-timeline` figure: when each part of the page was on screen, and
- * when it answered a click, through Analog's `renderStream()` and through this
- * library. One bar per renderer, from the request to the moment, so a shorter
- * bar is sooner. This library's bars are in the accent colour and Analog's in
- * grey; every bar carries its name and its value, so the colour says nothing
- * the text does not.
+ * when it answered a click, through Analog buffered, Analog's `renderStream()`
+ * and this library. One bar per renderer, from the request to the moment, so a
+ * shorter bar is sooner. This library's bars are in the accent colour and
+ * Analog's in greys; every bar carries its name and its value, so the colour
+ * says nothing the text does not.
  *
  * The numbers are a recording (`analog-recording.ts`). The page prints them as
  * a table too.
@@ -45,6 +45,7 @@ const ROWS = MOMENTS.map((moment) => ({
     <!-- Not a heading: the figure can sit anywhere in a page's outline. -->
     <p class="title text-card-title">Seconds from the request until each thing was true</p>
     <ul class="legend">
+      <li><span class="swatch swatch--buffered" aria-hidden="true"></span>{{ names.buffered }}</li>
       <li><span class="swatch swatch--analog" aria-hidden="true"></span>{{ names.analog }}</li>
       <li><span class="swatch swatch--here" aria-hidden="true"></span>{{ names.here }}</li>
       <li>

@@ -1,5 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
-import { PIECES, RENDERERS, type Renderer, kilobytes } from './analog-recording';
+import { PIECES, RENDERERS, kilobytes } from './analog-recording';
 
 /** Who owns a piece of the drawn page: the server's HTML, or Angular. */
 type Owner = 'server' | 'hydrated';
@@ -36,7 +36,7 @@ const NOTHING_YET = 'Nothing answers a click.';
 const STEPS: Step[] = [
   {
     short: 'First flush',
-    at: '0.02 s',
+    at: '0.00 s',
     title: 'The first flush',
     analog: {
       text: 'The head, an inline runtime and an empty region go out before the app has rendered anything. Both blocks follow at once, in their loading state, and a script appends each to the region. The heading is not sent yet. The app’s script is preloaded, not run.',
@@ -78,7 +78,7 @@ const STEPS: Step[] = [
   },
   {
     short: 'Reviews’ data',
-    at: '0.3 s',
+    at: '1.0 s',
     title: 'The reviews API answers',
     analog: {
       text: 'Nothing is sent. A block goes out once, when it has rendered, and the reviews already did, in their loading state. Their data waits on the server for the rest of the page.',
@@ -89,7 +89,7 @@ const STEPS: Step[] = [
       clicks: NOTHING_YET,
     },
     here: {
-      text: 'The server renders the reviews again and sends them by themselves, with their data. A script swaps them in where their loading state was, on screen at 0.31 s. Angular hydrates that one block: it answers a click at 0.32 s.',
+      text: 'The server renders the reviews again and sends them by themselves, with their data. A script swaps them in where their loading state was, on screen at 1.01 s. Angular hydrates that one block: it answers a click at 1.02 s.',
       sent: 2,
       shell: 'hydrated',
       recommendations: 'placeholder',
@@ -99,10 +99,10 @@ const STEPS: Step[] = [
   },
   {
     short: 'Recommendations’ data',
-    at: '0.9 s',
+    at: '3.0 s',
     title: 'The recommendations API answers',
     analog: {
-      text: 'The app is stable, so the whole document goes out: the head again, the heading, and both blocks with their data. A script replaces the body with it at 0.93 s, preview and all, and only then starts the app’s script.',
+      text: 'The app is stable, so the whole document goes out: the head again, the heading, and both blocks with their data. A script replaces the body with it at 3.02 s, preview and all, and only then starts the app’s script.',
       sent: 4,
       shell: 'server',
       recommendations: 'server',
@@ -110,7 +110,7 @@ const STEPS: Step[] = [
       clicks: NOTHING_YET,
     },
     here: {
-      text: 'The recommendations arrive the same way and land above the reviews, which stay as they are: on screen at 0.91 s, answering a click at 0.92 s. Nothing else is coming, so the response ends.',
+      text: 'The recommendations arrive the same way and land above the reviews, which stay as they are: on screen and answering a click at 3.02 s. Nothing else is coming, so the response ends.',
       sent: 3,
       shell: 'hydrated',
       recommendations: 'hydrated',
@@ -120,10 +120,10 @@ const STEPS: Step[] = [
   },
   {
     short: 'Hydrated',
-    at: '0.95 s',
+    at: '3.04 s',
     title: 'Angular has the whole page',
     analog: {
-      text: 'Angular hydrates the document it was just given, all of it in one go. The button under the heading answers a click at 0.94 s, and both blocks at 0.95 s.',
+      text: 'Angular hydrates the document it was just given, all of it in one go. The button under the heading answers a click at 3.03 s, and both blocks at 3.04 s.',
       sent: 4,
       shell: 'hydrated',
       recommendations: 'hydrated',
@@ -131,7 +131,7 @@ const STEPS: Step[] = [
       clicks: 'Everything answers.',
     },
     here: {
-      text: 'Nothing is left to do. Each part was hydrated when its own data arrived, the reviews 0.6 s before the recommendations.',
+      text: 'Nothing is left to do. Each part was hydrated when its own data arrived: the shell 3 s before Analog’s page, the reviews 2 s before the recommendations.',
       sent: 3,
       shell: 'hydrated',
       recommendations: 'hydrated',
@@ -147,7 +147,8 @@ const STATE_LABEL: Record<BlockState, string> = {
   hydrated: 'hydrated',
 };
 
-const ORDER: readonly Renderer[] = ['analog', 'here'];
+// Analog streamed and this library: the buffered render sends one piece, so it has no steps.
+const ORDER: readonly ('analog' | 'here')[] = ['analog', 'here'];
 
 /**
  * The `analog-steps` figure: one page sent through Analog's `renderStream()`

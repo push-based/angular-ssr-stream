@@ -1,0 +1,278 @@
+@import './mock.css';
+
+:host {
+  /* The lanes sit side by side when the figure itself is wide enough, whatever the window is. */
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  /* What the reader has, from nothing to a page that answers. Each phase is named in the legend and under every track too. */
+  --blank: var(--color-neutral-300);
+  --preview: var(--color-warning-500);
+  --shown: var(--color-info-500);
+  --live: var(--color-success-600);
+}
+
+.controls,
+.try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.scrub {
+  flex: 1 1 14rem;
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-600);
+}
+
+.scrub input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-primary-600);
+}
+
+.now {
+  min-width: 4.5rem;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-text-heading);
+}
+
+.legend,
+.lanes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-700);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-2-5);
+  border-radius: var(--radius-base);
+}
+
+.phase--blank {
+  background: var(--blank);
+}
+
+.phase--preview {
+  background: var(--preview);
+}
+
+.phase--shown {
+  background: var(--shown);
+}
+
+.phase--live {
+  background: var(--live);
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+@container (max-width: 600px) {
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lane {
+  display: grid;
+  /* The same rows in every lane, so the tracks and the numbers line up side by side. */
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+}
+
+/* This library is the subject: its lane carries the accent. */
+.lane--here {
+  border-color: var(--color-primary-600);
+}
+
+.lane-name,
+.lane-now,
+.mock-missing,
+.preview-name,
+.results-title,
+.results-list,
+.lane-live,
+.note {
+  margin: 0;
+}
+
+.lane-name {
+  color: var(--color-text-heading);
+}
+
+.mock {
+  min-height: 13rem;
+  background: var(--color-surface-subtle);
+}
+
+.mock-missing {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--color-neutral-600);
+}
+
+/* Analog's region at the top of the body: the blocks, appended in the order they rendered. */
+.preview {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px dashed var(--color-neutral-400);
+  border-radius: var(--radius-md);
+}
+
+.preview-name {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-neutral-600);
+}
+
+/* The whole clock, left to right, with each phase where it was. */
+.track {
+  position: relative;
+  height: var(--space-4);
+  overflow: hidden;
+  background: var(--color-neutral-100);
+  border-radius: var(--radius-base);
+}
+
+.segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% * var(--from) / var(--end));
+  width: calc(100% * (var(--to) - var(--from)) / var(--end));
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% * var(--at) / var(--end));
+  width: 3px;
+  margin-left: -1px;
+  background: var(--color-text-heading);
+}
+
+.lane-now {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-700);
+}
+
+.lane-live {
+  display: grid;
+  margin: 0;
+}
+
+.lane-live-at {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-heading);
+}
+
+.lane--here .lane-live-at {
+  color: var(--color-primary-700);
+}
+
+.lane-live-what {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--color-neutral-600);
+}
+
+.click {
+  --btn-border: 1px solid var(--color-primary-600);
+  --btn-color: var(--color-primary-700);
+  --btn-color-hover: var(--color-primary-800);
+}
+
+.lane-now-name {
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.results {
+  flex: 1 1 18rem;
+  display: grid;
+  gap: var(--space-1);
+  min-height: 5.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.results-title {
+  color: var(--color-neutral-700);
+}
+
+.results-list {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.results-list div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.results-list dt {
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.results-list dd {
+  margin: 0;
+  color: var(--color-warning-700);
+}
+
+.results-list .counted {
+  color: var(--color-success-700);
+  font-weight: 600;
+}
+
+.note {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-600);
+}

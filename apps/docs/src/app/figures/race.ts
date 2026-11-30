@@ -65,8 +65,10 @@ const STRATEGIES: Strategy[] = [
   selector: 'docs-race',
   template: `
     <div class="controls">
-      <button class="pb-btn pb-btn-primary" type="button" (click)="toggle()">
-        {{ playing() ? 'Pause' : 'Play from the start' }}
+      <button class="pb-btn pb-btn-primary toggle" type="button" (click)="toggle()">
+        <!-- Both labels share one cell, so the button, and the slider beside it, keep one width. -->
+        <span [class.off]="playing()">Play from the start</span>
+        <span [class.off]="!playing()">Pause</span>
       </button>
       <label class="scrub">
         <span>Time since the request</span>
@@ -101,7 +103,7 @@ const STRATEGIES: Strategy[] = [
                   <div class="mock-part" [class.mock-part--placeholder]="part.state === 'loading'">
                     <span class="mock-label">{{ part.label }}</span>
                     @if (part.state === 'loading') {
-                      <span class="mock-state">loading</span>
+                      <span class="mock-state slot">loading</span>
                     } @else {
                       <span class="mock-bars" aria-hidden="true"></span>
                     }

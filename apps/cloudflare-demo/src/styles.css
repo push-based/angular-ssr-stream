@@ -171,15 +171,27 @@ a {
   }
 }
 
-/* The narrowest phones: the three pages and the docs still fit without scrolling. */
-@media (max-width: 380px) {
+/* Phones: the four pages and the docs still fit without scrolling. */
+@media (max-width: 420px) {
   .top-nav {
     gap: var(--space-2);
     font-size: 0.75rem;
   }
+}
 
+/* The narrowest of them. */
+@media (max-width: 380px) {
   .brand span {
     display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .top-nav {
+    gap: var(--space-1);
+    letter-spacing: 0;
+    margin-inline: calc(-1 * var(--space-5));
+    padding-inline: var(--space-3);
   }
 }
 

@@ -103,9 +103,11 @@ before it.
   the page below it moves. Give each placeholder the room its content will
   take, such as a `min-height` or a skeleton of the same size.
 - **INP** benefits from the shell hydrating early: it answers clicks while the
-  rest is still arriving. Clicks inside a block only work once it has
-  hydrated, and clicks before Angular starts are replayed for the event types
-  the shell listens to.
+  rest is still arriving. A click inside a block that has not hydrated yet
+  makes Angular hydrate it and run the click, and clicks made before Angular
+  starts are replayed when it does;
+  [Limitations](../reference/limitations.md#streaming) names the one that is
+  not.
 
 Measure on a throttled connection, where the difference is: the Performance
 panel in Chrome's DevTools, with "Slow 4G", shows the shell, each chunk and each

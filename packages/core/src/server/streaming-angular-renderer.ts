@@ -1,10 +1,12 @@
 import { ɵREQUESTS_CONTRIBUTE_TO_STABILITY } from '@angular/common/http';
 import {
+  APP_ID,
   type ApplicationConfig,
   type ApplicationRef,
   type StaticProvider,
   type Type,
   mergeApplicationConfig,
+  ɵIS_INCREMENTAL_HYDRATION_ENABLED,
 } from '@angular/core';
 import { type BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
 import {
@@ -19,7 +21,7 @@ import { SERVER_REQUEST_TRACKER } from '../client/server-request-tracker';
 import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
 import { HydrationStream } from './hydration-stream';
 import { RequestTracker } from './request-tracker';
-import { frameChunk, frameRuntime } from './stream-runtime';
+import { frameChunk, frameEventContract, frameRuntime } from './stream-runtime';
 
 /**
  * Bootstraps the application on the platform it is given: what an Angular CLI
@@ -181,14 +183,31 @@ export async function renderStreamingAngular(
 
     const serverDocument = platformRef.injector.get(PlatformState).getDocument() as Document;
     const entryScripts = takeEntryScripts(serverDocument);
+    // Looked up before the render: Angular removes it when the shell has
+    // nothing to replay.
+    const contract = serverDocument.getElementById(EVENT_DISPATCH_CONTRACT_ID);
     let rendered = await ɵrenderInternal(platformRef, applicationRef);
     if (options.transformDocument !== undefined) {
       rendered = await options.transformDocument(rendered);
     }
     const { shell, tail } = splitOpenBodyDocument(rendered);
-    warnIfEventReplayIsLost(serverDocument);
+    warnIfEventReplayIsLost(serverDocument, contract !== null);
     const stream = new HydrationStream(applicationRef, serverDocument);
     const init = stream.begin(requestTracker.pending());
+    const eventContract =
+      contract !== null &&
+      contract.parentNode === null &&
+      // Something is still to come, and it can only come into a `@defer`
+      // block with a `hydrate` trigger: without incremental hydration there is
+      // none, and with it event replay is on.
+      !requestTracker.idle &&
+      applicationRef.injector.get(ɵIS_INCREMENTAL_HYDRATION_ENABLED, false)
+        ? frameEventContract(
+            contract.outerHTML,
+            applicationRef.injector.get(APP_ID),
+            contract.getAttribute('nonce'),
+          )
+        : '';
     const styles = new ComponentStyles(serverDocument, shell);
 
     const encoder = new TextEncoder();
@@ -227,7 +246,9 @@ export async function renderStreamingAngular(
     // The runtime has to exist before the application does, and the
     // application's scripts go last so that everything they hydrate has
     // already been parsed.
-    controller.enqueue(encoder.encode(`${shell}${frameRuntime(init)}${entryScripts}`));
+    controller.enqueue(
+      encoder.encode(`${shell}${eventContract}${frameRuntime(init)}${entryScripts}`),
+    );
 
     const terminateAfterCommit = (error: unknown): Promise<void> => {
       if (terminated) {
@@ -263,6 +284,7 @@ export async function renderStreamingAngular(
           // adds the styles of components that are new to the page.
           const newStyles = styles.takeNew();
           if (flush !== null) {
+            warnIfEventReplayIsLost(serverDocument, contract !== null);
             controller.enqueue(encoder.encode(frameChunk(flush.chunk, flush.markup, newStyles)));
           } else if (newStyles !== '') {
             controller.enqueue(encoder.encode(newStyles));
@@ -379,17 +401,21 @@ export function takeEntryScripts(document: Document): string {
   return markup;
 }
 
+/** The id Angular looks its event dispatch contract script up by. */
+export const EVENT_DISPATCH_CONTRACT_ID = 'ng-event-dispatch-contract';
+
 let warnedAboutEventReplay = false;
 
 /**
  * `withEventReplay()` marks the page's listeners with `jsaction`, but only
  * queues early clicks if the template carried the event dispatch contract.
- * Angular says nothing when it didn't, so say it here, once.
+ * Angular says nothing when it didn't, so say it here, once. Asked again after
+ * every flush: a block can bring the page's first listener.
  */
-function warnIfEventReplayIsLost(document: Document): void {
+function warnIfEventReplayIsLost(document: Document, templateHasContract: boolean): void {
   if (
     warnedAboutEventReplay ||
-    document.getElementById('ng-event-dispatch-contract') !== null ||
+    templateHasContract ||
     document.querySelector('[jsaction]') === null
   ) {
     return;

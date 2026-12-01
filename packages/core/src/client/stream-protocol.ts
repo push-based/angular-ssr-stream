@@ -53,6 +53,13 @@ export interface StreamChunk {
   s: Record<string, unknown>;
   /** Requests still in flight on the server. */
   p: string[];
+  /**
+   * Event types the chunk's blocks listen for that no earlier chunk named, for
+   * event replay: whichever event contract is live has to listen for them too.
+   */
+  e?: string[];
+  /** The same, for the types that are listened for in the capture phase. */
+  ec?: string[];
   /** Nothing follows: the server render is complete. */
   done?: boolean;
   /** Set by the runtime when the response ended without a `done` chunk. */
@@ -65,6 +72,8 @@ export interface StreamInit {
   n: number;
   /** Requests in flight on the server when the shell was taken. */
   p: string[];
+  /** The application's `APP_ID`: what Angular keys its early event contract by. */
+  a: string;
 }
 
 /** Where the runtime put a block's new content. */

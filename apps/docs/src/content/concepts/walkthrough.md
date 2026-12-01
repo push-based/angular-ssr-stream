@@ -121,7 +121,7 @@ has answered yet, so every block holds its loading state.
 </script>
 <script>(()=>{ var S=window.__ngs=Object.assign({done:false,log:[],sink:null},
   {"n":5,"p":["GET …/genre/movie/list","GET …/movie/550?append_to_response=videos",
-             "GET …/movie/550/credits","GET …/movie/550/recommendations?…"]}); … })()</script>
+             "GET …/movie/550/credits","GET …/movie/550/recommendations?…"],"a":"ng"}); … })()</script>
 <script type="module" src="/src/main.ts" async></script>
 ```
 
@@ -204,9 +204,14 @@ No new bytes. `main.ts` has loaded and runs while the response is still open:
 <script>
   __ngs.push({"b":[{"id":"d0","o":1,"n":[…],"v":{…},"d":{"d0":…}}],
     "s":{"f24df949…":{ /genre/movie/list response }},
-    "p":[ 3 requests still in flight ]})
+    "p":[ 3 requests still in flight ],
+    "e":["click","submit","change"],"ec":["focus"]})
 </script>
 ```
+
+`e` and `ec` are the event types the page's listeners need replayed, for a
+click made before the block has hydrated. Only the first chunk with a block has
+them here: no later block listens for a type these do not cover.
 
 The script runs the moment the parser reaches it. It removes the block's
 current root nodes in front of `<!--ngh=d0-->`, moves the template's content

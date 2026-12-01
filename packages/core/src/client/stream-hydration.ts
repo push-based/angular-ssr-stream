@@ -1,8 +1,13 @@
-import { HttpInterceptorFn, ɵREQUESTS_CONTRIBUTE_TO_STABILITY } from '@angular/common/http';
+import {
+  HttpInterceptorFn,
+  ɵREQUESTS_CONTRIBUTE_TO_STABILITY,
+  ɵwithHttpTransferCache,
+} from '@angular/common/http';
 import {
   EnvironmentProviders,
   InjectionToken,
   NgZone,
+  PendingTasks,
   Provider,
   TransferState,
   inject,
@@ -13,9 +18,10 @@ import {
   ɵDEHYDRATED_BLOCK_REGISTRY,
   ɵDeferBlockBehavior,
   ɵIS_INCREMENTAL_HYDRATION_ENABLED,
+  ɵJSACTION_EVENT_CONTRACT,
   ɵwithIncrementalHydration,
 } from '@angular/core';
-import { Observable, finalize, switchMap } from 'rxjs';
+import { Observable, defer, finalize, switchMap } from 'rxjs';
 import { FOLLOWED_PENDING_TASKS } from './followed-pending-tasks';
 import { SERVER_REQUEST_TRACKER } from './server-request-tracker';
 import {
@@ -53,6 +59,28 @@ interface BlockRegistry {
   hydrating: Map<string, unknown>;
 }
 
+/** What Angular's HTTP transfer cache goes by; it sets `isCacheActive` to false once the app is stable. */
+interface TransferCacheOptions {
+  isCacheActive: boolean;
+}
+
+/**
+ * The token Angular keeps its transfer cache's options under. It is not
+ * exported, so it is read off the providers that install the cache; they are
+ * not run.
+ */
+const TRANSFER_CACHE_OPTIONS = (ɵwithHttpTransferCache({}) as Array<{ provide?: unknown }>)[0]
+  ?.provide as InjectionToken<TransferCacheOptions> | undefined;
+
+/**
+ * Angular's event contract once it has taken the page's events over from the
+ * early one: `instance` is set then, and gone again after `cleanUp()`, which
+ * cannot be undone.
+ */
+interface EventContractDetails {
+  instance?: { addEvent(type: string): void };
+}
+
 /**
  * The app's half of streamed hydration.
  *
@@ -74,7 +102,12 @@ interface BlockRegistry {
  *    timer, immediate, viewport — out of Angular's registry until the stream
  *    ends. Such a trigger can fire while the block's content is still on its
  *    way; it then waits the way a nested block waits for its parent, and
- *    resumes by itself on release.
+ *    resumes by itself on release;
+ *  - it keeps event replay going for what is still to hydrate. A chunk names
+ *    the event types its blocks listen for, and Angular's event contract is
+ *    told to listen for them. A click in a block that is still server markup
+ *    then makes Angular hydrate the block and run the listener, instead of
+ *    going nowhere.
  *
  * A `hydrate when` block needs no holding back. Its condition turns true off
  * data the stream delivered, and the markup for that data came in the same
@@ -88,8 +121,17 @@ interface BlockRegistry {
  */
 export class StreamHydrationClient implements StreamSink {
   private readonly transferState = inject(TransferState);
+  private readonly eventContract: EventContractDetails | null = inject(ɵJSACTION_EVENT_CONTRACT, {
+    optional: true,
+  });
+  private readonly transferCache =
+    TRANSFER_CACHE_OPTIONS === undefined
+      ? null
+      : inject(TRANSFER_CACHE_OPTIONS, { optional: true });
   private readonly runtime: StreamRuntime | null =
     (globalThis as { __ngs?: StreamRuntime }).__ngs ?? null;
+  /** From when this attaches until every held request has been let through. */
+  private streaming = false;
 
   private nghData: SerializedView[] | null = null;
   private deferData: Record<string, SerializedDeferBlock> = {};
@@ -109,6 +151,10 @@ export class StreamHydrationClient implements StreamSink {
 
   private readonly pending = new Set<string>();
   private readonly waiters = new Map<string, Set<() => void>>();
+  /** Whether this counts HTTP requests towards stability, in Angular's place. */
+  private countsRequests = false;
+  /** Runs Angular's own check for whether the event contract is still needed. */
+  private retireEventContract: (() => void) | null = null;
 
   /** Takes over from the inline runtime. Runs before anything hydrates. */
   attach(): void {
@@ -136,6 +182,9 @@ export class StreamHydrationClient implements StreamSink {
     }
     if (runtime.done) {
       this.held.clear();
+    } else {
+      this.streaming = true;
+      this.keepTransferCache();
     }
 
     runtime.sink = this;
@@ -168,6 +217,63 @@ export class StreamHydrationClient implements StreamSink {
       // state before any block renders from it.
       setTimeout(() => this.release(), 0);
     }
+  }
+
+  /**
+   * Takes over counting HTTP requests towards the application's stability, on
+   * a streamed page in the browser. Returns whether it did.
+   *
+   * Angular counts a request from the moment it is made, and a request held
+   * back here is made long before it is let through. Counted that way, the
+   * application is not stable until the slowest request the shell made has
+   * been answered, and stability is what Angular waits for before it replays
+   * the events queued so far and starts listening for itself. The shell has
+   * hydrated by then, and so has every block whose data came in. So Angular is
+   * told not to count requests, and `counted` counts each one from the moment
+   * it is let through.
+   *
+   * Angular's transfer cache goes by the same moment: it stops answering once
+   * the application is stable. See `keepTransferCache`.
+   */
+  countRequests(): boolean {
+    this.countsRequests = this.runtime !== null;
+    return this.countsRequests;
+  }
+
+  /** `request`, counted towards stability while it runs if that is left to this. */
+  counted<T>(pendingTasks: PendingTasks, request: () => Observable<T>): Observable<T> {
+    if (!this.countsRequests) {
+      return request();
+    }
+
+    return defer(() => {
+      const done = pendingTasks.add();
+      return request().pipe(finalize(done));
+    });
+  }
+
+  /**
+   * Keeps Angular's HTTP transfer cache answering for as long as the stream is
+   * open. Angular turns it off when the application is first stable, which no
+   * longer waits for the held requests: one let through after that would miss
+   * the response the stream has just put in transfer state, and go to the
+   * network for it.
+   */
+  private keepTransferCache(): void {
+    const options = this.transferCache;
+    if (options === null) {
+      return;
+    }
+
+    let active = options.isCacheActive;
+    Object.defineProperty(options, 'isCacheActive', {
+      configurable: true,
+      enumerable: true,
+      get: () => active || this.streaming,
+      set: (value: boolean) => {
+        active = value;
+      },
+    });
   }
 
   /**
@@ -245,7 +351,25 @@ export class StreamHydrationClient implements StreamSink {
         this.held.delete(blockId);
         this.gone.add(blockId);
       }
-      cleanup(blockIds);
+
+      // With no block left in it, the registry ends event replay for good:
+      // `cleanUp()` on the event contract. A held block is not in it, and is
+      // still server markup with listeners to replay. Angular finds no
+      // contract to end while there is one; `release` asks again.
+      const contract = this.eventContract;
+      const instance = contract?.instance;
+      if (contract === null || instance === undefined || this.held.size === 0) {
+        cleanup(blockIds);
+        return;
+      }
+
+      contract.instance = undefined;
+      try {
+        cleanup(blockIds);
+      } finally {
+        contract.instance = instance;
+      }
+      this.retireEventContract = () => cleanup([]);
     };
 
     return registry;
@@ -253,6 +377,14 @@ export class StreamHydrationClient implements StreamSink {
 
   /** Folds a chunk's data into what Angular will hydrate from. */
   private absorb({ chunk, swapped }: StreamLogEntry): void {
+    // Before Angular has taken the page's events over there is no instance,
+    // and the inline runtime has added the types to the early contract, which
+    // Angular reads them from. Angular skips a type it listens for already.
+    const contract = this.eventContract?.instance;
+    for (const type of [...(chunk.e ?? []), ...(chunk.ec ?? [])]) {
+      contract?.addEvent(type);
+    }
+
     for (const block of chunk.b) {
       // Always appended, even for a block that was not replaced: positions in
       // this list are what later chunks' markup refers to.
@@ -325,6 +457,9 @@ export class StreamHydrationClient implements StreamSink {
 
   /** The stream is over: hand every held block to Angular. */
   private release(): void {
+    // Every held request was let through with the last chunk, a task ago.
+    this.streaming = false;
+
     const held = [...this.held];
     this.held.clear();
 
@@ -334,6 +469,11 @@ export class StreamHydrationClient implements StreamSink {
         this.register?.(blockId, info);
       }
     }
+
+    // Kept from ending while blocks were held; see `gate`. If none of them
+    // made it into the registry, nothing else will end it.
+    this.retireEventContract?.();
+    this.retireEventContract = null;
   }
 
   /**
@@ -403,8 +543,11 @@ export const streamHttpInterceptor: HttpInterceptorFn = (req, next) => {
     return outsideAngular(inject(NgZone), () => next(req).pipe(finalize(tracker.track(key))));
   }
 
-  const released = inject(STREAM_HYDRATION_CLIENT).released(key);
-  return released === null ? next(req) : released.pipe(switchMap(() => next(req)));
+  const client = inject(STREAM_HYDRATION_CLIENT);
+  const pendingTasks = inject(PendingTasks);
+  const send = () => client.counted(pendingTasks, () => next(req));
+  const released = client.released(key);
+  return released === null ? send() : released.pipe(switchMap(send));
 };
 
 /**
@@ -464,11 +607,14 @@ function findRegistryFactory(): (() => unknown) | null {
  */
 const STREAMED_RENDER_PROVIDERS: Provider[] = [
   // HTTP leaves `whenStable()` to the tracker, so the shell doesn't wait for data.
+  // On a streamed page in the browser it leaves it to the interceptor, which
+  // only counts a request once it is let through: see `countRequests`.
   {
     provide: ɵREQUESTS_CONTRIBUTE_TO_STABILITY,
     useFactory: () =>
       inject(SERVER_REQUEST_TRACKER, { optional: true }) === null &&
-      (inject(ɵREQUESTS_CONTRIBUTE_TO_STABILITY, { skipSelf: true, optional: true }) ?? true),
+      (inject(ɵREQUESTS_CONTRIBUTE_TO_STABILITY, { skipSelf: true, optional: true }) ?? true) &&
+      !inject(STREAM_HYDRATION_CLIENT).countRequests(),
   },
   // So do pending tasks, which is what a `resource()` holds while it loads.
   FOLLOWED_PENDING_TASKS,

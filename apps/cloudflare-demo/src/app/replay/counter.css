@@ -1,0 +1,45 @@
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 2px solid var(--server);
+  border-radius: var(--radius-lg);
+  background: var(--server-bg);
+  transition:
+    border-color 0.4s,
+    background-color 0.4s;
+}
+
+.counter--live {
+  border-color: var(--hydrated);
+  background: var(--hydrated-bg);
+}
+
+.counter p {
+  margin: 0;
+}
+
+.counter-state {
+  flex: 1 1 14rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--server);
+}
+
+.counter--live .counter-state {
+  color: var(--hydrated);
+}
+
+.counter-value {
+  min-width: 2ch;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-heading);
+}

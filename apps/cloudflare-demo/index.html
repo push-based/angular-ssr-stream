@@ -106,6 +106,21 @@
         document.addEventListener('DOMContentLoaded', () =>
           demo.log('end', 'The document has finished parsing (DOMContentLoaded).'),
         );
+        // The replay page's buttons: when each was clicked, hydrated or not.
+        document.addEventListener(
+          'click',
+          (event) => {
+            const button = event.target.closest?.('[data-replay]');
+            if (button) {
+              const live = button.closest('.counter--live') !== null;
+              demo.log(
+                'click',
+                button.dataset.replay + ': clicked' + (live ? '.' : ' before Angular hydrated it.'),
+              );
+            }
+          },
+          true,
+        );
       })();
     </script>
   </head>

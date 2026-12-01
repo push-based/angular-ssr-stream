@@ -31,6 +31,14 @@ function scriptJson(value: unknown): string {
  *    so it is not counted when walking back from the anchor;
  *  - Angular resolves the markers once, for the whole application, when it
  *    bootstraps. Markup inserted afterwards has to arrive already resolved.
+ *
+ * A chunk also names the event types its blocks listen for (`e`, and `ec` for
+ * the capturing ones). Until Angular takes it over, the page's events are
+ * queued by Angular's early event contract, `window._ejsas[appId]`, which
+ * listens for the types the shell had and no others. `listen` adds a chunk's:
+ * the type to the list Angular reads when it takes over (`et`, `etc`), and the
+ * contract's own handler (`h`) to its container (`c`). Once Angular has taken
+ * over, that object is gone and the application adds the types instead.
  */
 function runtimeSource(init: StreamInit): string {
   return `(()=>{
@@ -70,8 +78,21 @@ function swap(block,base,count){
   anchor.before(content);
   return {first:first};
 }
+function listen(types,capture){
+  var early=window._ejsas&&window._ejsas[S.a],list,i;
+  if(!early||!types)return;
+  list=capture?early.etc:early.et;
+  for(i=0;i<types.length;i++){
+    if(list.indexOf(types[i])<0){
+      list.push(types[i]);
+      early.c.addEventListener(types[i],early.h,capture);
+    }
+  }
+}
 S.push=function(chunk){
   var swapped={},i,block,base,count,result;
+  listen(chunk.e,false);
+  listen(chunk.ec,true);
   for(i=0;i<chunk.b.length;i++){
     block=chunk.b[i];
     base=S.n;
@@ -97,6 +118,21 @@ document.addEventListener('DOMContentLoaded',function(){
 /** The script that installs `window.__ngs`, for the end of the shell. */
 export function frameRuntime(init: StreamInit): string {
   return `<script>${runtimeSource(init)}</script>`;
+}
+
+/**
+ * Angular's event dispatch contract and a call that starts it with no event
+ * types, for a shell Angular took the contract out of because nothing in it
+ * listens for anything. What `withEventReplay()` goes by in the browser is
+ * whether the contract was started, once, when the application starts. A block
+ * that arrives later can have listeners, and its chunk adds their types.
+ *
+ * @param contract The contract's `<script>`, as it was in the template.
+ * @param nonce The contract script's nonce, for the call.
+ */
+export function frameEventContract(contract: string, appId: string, nonce: string | null): string {
+  const attribute = nonce ? ` nonce="${nonce.replace(/"/g, '&quot;')}"` : '';
+  return `${contract}<script${attribute}>window.__jsaction_bootstrap(document.body,${scriptJson(appId)},[],[])</script>`;
 }
 
 /**

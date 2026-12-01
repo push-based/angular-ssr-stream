@@ -161,6 +161,10 @@ import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?
 When the page has listeners to replay but no contract, the renderer logs a
 warning, once.
 
+Angular takes the script back out of a page whose shell has no listeners. On a
+streamed page the renderer keeps it, since a block that arrives later can have
+one, and each chunk names the event types its blocks listen for.
+
 ### `renderStreamingAngular()`
 
 ```ts

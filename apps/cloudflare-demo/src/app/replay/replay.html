@@ -1,0 +1,110 @@
+<header class="intro">
+  <p class="text-subtitle eyebrow">Event replay on a streamed page</p>
+  <h1 class="text-hero-title">Three parts, three buttons</h1>
+  <p class="text-lead">
+    The product came with the shell. The reviews followed after {{ delay.reviews / 1000 }} second
+    and the recommendations after {{ delay.recommendations / 1000 }}. Click a button whenever you
+    can see it. A click on a part Angular has not hydrated yet makes Angular hydrate that part and
+    run the click.
+  </p>
+  <nav class="runs" aria-label="Ways to run this page">
+    <a
+      class="pb-btn pb-btn-ghost"
+      href="/replay"
+      [attr.aria-current]="bootMs === 0 && pauseMs === 3000 ? 'page' : null"
+      >Run it again</a
+    >
+    <a
+      class="pb-btn pb-btn-ghost"
+      href="/replay?boot=2000"
+      [attr.aria-current]="bootMs === 2000 ? 'page' : null"
+      >Angular starts 2 s late</a
+    >
+    <a
+      class="pb-btn pb-btn-ghost"
+      href="/replay?pause=0"
+      [attr.aria-current]="bootMs === 0 && pauseMs === 0 ? 'page' : null"
+      >No pause before hydrating</a
+    >
+  </nav>
+  @if (bootMs > 0) {
+    <p class="note">
+      <strong>Angular starts {{ bootMs / 1000 }} s late.</strong> Until then nothing on the page is
+      hydrated, the product included. Clicks are queued, and run when Angular starts.
+    </p>
+  }
+</header>
+
+<div class="frame">
+  <section class="part" aria-labelledby="product-title" data-box="Product">
+    <div class="part-head">
+      <span class="tag tag--shell">1st · shell</span>
+      <h2 id="product-title" class="text-title">Product</h2>
+    </div>
+    <p>
+      Part of the shell: it arrives first, with the page itself, and its button with it. Angular
+      hydrates it as soon as it starts.
+    </p>
+    <demo-counter name="Product" action="Add to cart" />
+  </section>
+
+  <section class="part" aria-labelledby="recommendations-title" data-box="Recommendations">
+    <div class="part-head">
+      <span class="tag tag--block">3rd · streamed</span>
+      <h2 id="recommendations-title" class="text-title">Recommendations</h2>
+    </div>
+    <p>
+      Streamed: the server sends it {{ delay.recommendations / 1000 }} seconds later, as the last
+      piece of the same response. Until then the shell holds a placeholder for it.
+    </p>
+    <div class="slot">
+      @defer (on immediate; hydrate when hydrateRecommendations()) {
+        <div data-block="Recommendations">
+          @if (recommendations()) {
+            <demo-counter name="Recommendations" action="Save for later" />
+          } @else {
+            <div class="placeholder">
+              <span class="loader" aria-hidden="true"></span>
+              <p><strong>Placeholder.</strong> The server is still fetching the recommendations.</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="reviews-title" data-box="Reviews">
+    <div class="part-head">
+      <span class="tag tag--block">2nd · streamed</span>
+      <h2 id="reviews-title" class="text-title">Reviews</h2>
+    </div>
+    <p>
+      Streamed: the server sends it {{ delay.reviews / 1000 }} second later, as the second piece of
+      the same response, ahead of the recommendations above it.
+    </p>
+    <div class="slot">
+      @defer (on immediate; hydrate when hydrateReviews()) {
+        <div data-block="Reviews">
+          @if (reviews()) {
+            <demo-counter name="Reviews" action="Mark as helpful" />
+          } @else {
+            <div class="placeholder">
+              <span class="loader" aria-hidden="true"></span>
+              <p><strong>Placeholder.</strong> The server is still fetching the reviews.</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<p class="aside">
+  @if (pauseMs > 0) {
+    A streamed part stays server HTML for {{ pauseMs / 1000 }} seconds after it lands, so there is
+    time to click it first. Normally Angular hydrates it about a millisecond later.
+  } @else {
+    No pause: Angular hydrates each streamed part as soon as it lands.
+  }
+  The event log has the time of every click, chunk and hydration.
+</p>

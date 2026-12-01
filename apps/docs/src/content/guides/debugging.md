@@ -138,8 +138,9 @@ rendered, and NG0507 that something changed the server's HTML on the way. Stream
 - **The server warns:**
   `[ssr] withEventReplay() is on, but the template has no event dispatch contract`.
   Pass `eventDispatchContract` to the handler, as each runtime's page shows.
-- **The listener is inside a streamed block, and no listener in the shell has
-  that event type.** Angular only records the event types the shell listens to.
+- **The click was on a `hydrate when` block that hydrated as Angular started.**
+  Angular hydrates such a block before it replays the clicks it queued, and
+  drops the click; see [Limitations](../reference/limitations.md#streaming).
   Add a listener of that type to the shell, or accept that those clicks are
   lost; see
   [Caveats and limitations](../reference/limitations.md#streaming).

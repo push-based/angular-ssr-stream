@@ -137,11 +137,15 @@ together; the short version:
   `packages/core/`, and verify such changes the way the README's "Verifying a
   change to the packages" describes, in both Worker apps. `docs/out-of-order-streaming/` is the
   pre-implementation research, not a description of the current code.
-- **Demo**: three pages, and only what needs a live streamed response, which
+- **Demo**: four pages, and only what needs a live streamed response, which
   the static docs cannot show. `/` (`apps/cloudflare-demo/src/app/example/`) is
   the real thing with one widget, timed as its HTML arrives and as it hydrates;
   keep it simple. `/walkthrough` and `/inspect` hold everything more involved,
-  for seeing the details and for debugging. Every box in `apps/cloudflare-demo`
+  for seeing the details and for debugging. `/replay` is for event replay: the
+  home page drawing's three parts (one in the shell, two streamed), each with a
+  button to click before Angular has hydrated it. A streamed part stays server
+  HTML for a few seconds there, and `?boot=<ms>` starts Angular late (read in
+  `src/main.ts`), so there is time to click. Every box in `apps/cloudflare-demo`
   states what is happening at that step, and no more: the why, the how, the
   code and the rules are in the docs, which each page links to
   (`src/app/links.ts`). If a change to `packages/` changes what happens, its

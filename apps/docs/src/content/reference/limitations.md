@@ -1,8 +1,11 @@
 ## Streaming
 
 - **It leans on Angular internals**: the layout of serialized hydration data,
-  `ɵannotateForHydration`, the dehydrated block registry, and
-  `DeferBlockFixture`'s way of rendering a block. This is why the supported
+  `ɵannotateForHydration`, the dehydrated block registry,
+  `DeferBlockFixture`'s way of rendering a block, and for event replay the
+  early event dispatch contract (`window._ejsas`), the event contract Angular
+  replaces it with, and the switch that turns the HTTP transfer cache off. This
+  is why the supported
   Angular versions are the ones CI checks, listed under
   [Compatibility](../getting-started/installation.md#compatibility).
 - **`hydrate when` is rendered by hand on the server.** Angular renders it during
@@ -13,13 +16,20 @@
 - **`hydrate on viewport`** blocks only take streamed markup that arrives before
   Angular starts, or after the trigger has fired; its observer cannot follow
   replaced elements.
-- **Event replay covers the shell's event types only.** `withEventReplay()` and
-  `hydrate on hover | interaction` rely on Angular's event dispatch contract,
-  which the handler adds when given `eventDispatchContract`. Angular sets it up
-  for the event types the shell listens to; an event type that first appears in
-  a streamed `@defer` block isn't recorded, so that block loses the clicks made
-  before Angular starts. When the shell has no listeners at all, Angular removes
-  the contract, and nothing is recorded.
+- **A click made before Angular starts is lost when its block hydrates as
+  Angular starts.** That is a `hydrate when` block whose chunk arrived before
+  Angular did: its condition is true from the first moment, Angular hydrates
+  the block before it replays the clicks it queued, and the click is dropped.
+  Angular does the same on a page that was not streamed. Every other click on
+  a block that has not hydrated yet is replayed: one made once Angular is
+  running, which also hydrates the block at once, and one on a block with any
+  other trigger.
+- **A click on a block that is held until the stream ends waits for it.**
+  Blocks with an `idle`, `immediate`, `timer` or `viewport` trigger are held;
+  the click hydrates the block and runs when the last chunk has arrived.
+- **Event replay needs Angular's event dispatch contract in the template**,
+  which the handler adds when given `eventDispatchContract`. So do
+  `hydrate on hover` and `hydrate on interaction`.
 - **No CSP nonce** on the inline scripts yet, so a strict Content Security
   Policy blocks the stream; see
   [Content Security Policy](../guides/production.md#content-security-policy).

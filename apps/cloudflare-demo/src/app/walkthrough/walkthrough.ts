@@ -6,8 +6,8 @@ import { DemoBackend, STEP_DELAYS, type Step, type StepData } from '../demo-back
 import { DOCS_PAGES } from '../links';
 import { HydrationStatus } from './hydration-status';
 
-/** The four steps this page shows; the example page has its own. */
-type WalkthroughStep = Exclude<Step, 'widget'>;
+/** The four steps this page shows; the other pages have their own. */
+type WalkthroughStep = Extract<Step, 'a' | 'b' | 'c' | 'd'>;
 
 /** `?scale=` multiplies every delay: 3 is slow motion, 0 sends everything at once. */
 export function readScale(value: string | null): number {

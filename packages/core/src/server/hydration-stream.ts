@@ -81,6 +81,18 @@ interface Extraction {
   signature: string;
 }
 
+/** The types in `current` that are not in `sent` yet, which they are added to. */
+function unsent(current: Set<string>, sent: Set<string>): string[] {
+  const added: string[] = [];
+  for (const type of current) {
+    if (!sent.has(type)) {
+      sent.add(type);
+      added.push(type);
+    }
+  }
+  return added;
+}
+
 export interface StreamFlush {
   chunk: StreamChunk;
   /** Markup for each block in the chunk, by client id. */
@@ -115,6 +127,8 @@ export class HydrationStream {
   private readonly sentState = new Set<string>();
   private nextBlockNumber = 0;
   private lastPending = '';
+  /** Event types a chunk has already named, bubbling and capturing. */
+  private readonly sentEvents = { regular: new Set<string>(), capture: new Set<string>() };
 
   constructor(
     private readonly appRef: ApplicationRef,
@@ -157,12 +171,14 @@ export class HydrationStream {
     this.doc.getElementById(`${this.appRef.injector.get(APP_ID)}-state`)?.remove();
     this.removeTextMarkers();
 
-    return { n: pass.views.length, p: pending };
+    return { n: pass.views.length, p: pending, a: this.appRef.injector.get(APP_ID) };
   }
 
   /** Renders whatever changed since the last flush, or null if nothing did. */
   flush(pending: string[], done: boolean): StreamFlush | null {
-    ɵannotateForHydration(this.appRef, this.doc);
+    // The pass also says which event types the document's listeners need
+    // replayed: the whole document's, every time.
+    const replay = ɵannotateForHydration(this.appRef, this.doc);
     const pass = this.read((block) => ({
       clientId: `d${this.nextBlockNumber++}`,
       // Created after the shell: the client only gets it as part of a block
@@ -212,6 +228,20 @@ export class HydrationStream {
     }
 
     const chunk: StreamChunk = { b: blocks, s: state, p: pending };
+    if (blocks.length > 0) {
+      // Angular registered the shell's event types when it wrote the shell,
+      // and only those. A block can bring a listener for a type nothing in the
+      // shell listens for, so the chunk names it. The shell's own types are
+      // not known here and are named once more; the client skips what it has.
+      const regular = unsent(replay.regular, this.sentEvents.regular);
+      const capture = unsent(replay.capture, this.sentEvents.capture);
+      if (regular.length > 0) {
+        chunk.e = regular;
+      }
+      if (capture.length > 0) {
+        chunk.ec = capture;
+      }
+    }
     if (done) {
       chunk.done = true;
     }

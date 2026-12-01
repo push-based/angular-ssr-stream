@@ -36,10 +36,13 @@ it runs.
 | `b[].d`   | Defer info for this block and every block nested in it                                                                                                               |
 | `s`       | Transfer state entries added since the previous flush (TMDB responses)                                                                                               |
 | `p`       | Requests still in flight on the server, as `METHOD url`                                                                                                              |
+| `e`       | Event types the chunk's blocks listen for that no earlier chunk named, for event replay. Left out when there are none.                                               |
+| `ec`      | The same, for the event types listened for in the capture phase                                                                                                      |
 | `done`    | The server render is complete; nothing follows                                                                                                                       |
 | `aborted` | Never sent. The runtime adds it when the document ends without a `done` chunk.                                                                                       |
 
-The shell carries `StreamInit` (`n`, `p`) inline in the runtime script.
+The shell carries `StreamInit` (`n`, `p`, and `a`, the application's `APP_ID`)
+inline in the runtime script.
 
 ## What the server does on each flush
 
@@ -61,6 +64,8 @@ flush:
    - **block ids**, since a pass numbers blocks from `d0` in the order it
      meets them. Each block keeps the id the client first saw it under.
 4. Adds only the transfer state keys the client does not have yet.
+5. Names the event types the pass found listeners for that no chunk has named
+   yet. The first chunk names the shell's once more: they are not known here.
 
 A flush is skipped when nothing changed: no block, no new state, the same
 pending list, and not done.
@@ -82,6 +87,10 @@ calls it while the parser is still running. For each block it:
 Before Angular attaches, chunks are queued in `__ngs.log`. After that they go
 straight to the app.
 
+It also adds the chunk's event types to Angular's early event contract, for as
+long as that is what queues the page's events; see
+[Event replay](#event-replay).
+
 **`StreamHydrationClient`**
 ([`stream-hydration.ts`](../../../../../packages/core/src/client/stream-hydration.ts)) keeps
 Angular in step:
@@ -100,6 +109,36 @@ Angular in step:
   waits for its parent, and resumes when it is released. `hydrate when` blocks
   are never held: their condition only turns true from data that arrived in
   the same chunk as their markup.
+
+## Event replay
+
+With `withEventReplay()`, Angular's server marks every listener with a
+`jsaction` attribute, and a small script in the template, the event dispatch
+contract, queues the events of the types the page listens for until Angular
+has started. Angular then takes the queue over, replays it, and keeps
+listening for as long as a block is still server markup: an event inside such
+a block makes it hydrate the block and run the listener. Four things keep that
+working on a streamed page.
+
+- **The contract is always there.** Angular takes the script back out of a
+  shell that has no listeners, and decides once, when it starts, whether replay
+  is on: by whether the contract was started. So when something is still to
+  come, the renderer puts the script back, started with no event types.
+- **A chunk brings its event types.** Angular registered the shell's types and
+  no others. The inline runtime adds a chunk's to the early contract
+  (`window._ejsas[appId]`): the type to the lists Angular reads when it takes
+  over, and the contract's handler to its container. Once Angular has taken
+  over, `StreamHydrationClient` adds them to Angular's own event contract.
+- **Angular takes over when the shell has hydrated.** It waits for the
+  application to be stable, and a request counts from the moment it is made.
+  A held request would keep that waiting for the slowest piece of data, so on a
+  streamed page the interceptor counts a request from the moment it lets it
+  through. Angular's transfer cache goes by the same moment, and stops
+  answering once the application is stable; it is kept on until the stream is
+  done, or a request let through later would go to the network.
+- **The contract outlives a held block.** Angular ends event replay for good
+  when its registry has no block left in it. A held block is not in it, so the
+  client keeps replay going until the stream is done.
 
 ## When something goes wrong
 

@@ -65,3 +65,7 @@ li {
 .kind--chunk {
   color: var(--chunk);
 }
+
+.kind--click {
+  color: var(--placeholder);
+}

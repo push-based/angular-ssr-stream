@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { type BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication, ɵisHostAllowed } from '@angular/platform-server';
-import { renderStreamingAngular } from './streaming-angular-renderer';
+import { EVENT_DISPATCH_CONTRACT_ID, renderStreamingAngular } from './streaming-angular-renderer';
 
 export interface StreamingAppOptions {
   /** The application's root component. */
@@ -55,8 +55,6 @@ export type StreamingHandler<Context = void> = (
   request: Request,
   context: Context,
 ) => Promise<Response>;
-
-const EVENT_DISPATCH_CONTRACT_ID = 'ng-event-dispatch-contract';
 
 /**
  * `document` with the event dispatch contract in a script right after

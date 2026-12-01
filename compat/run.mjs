@@ -314,6 +314,18 @@ async function checkResponses(origin) {
         data !== undefined && data.at >= 1500 && data.text.includes('Answered by the server'),
         data ? `${Math.round(data.at)} ms` : 'no chunk',
       );
+      // Event replay. The fixture's only listener is the widget's button, so
+      // Angular takes its event dispatch contract out of the shell; the
+      // renderer has to put it back, and the chunk has to name the click.
+      check(
+        `GET ${path} ${attempt}: the shell starts the event contract`,
+        shell !== undefined &&
+          shell.text.includes('__jsaction_bootstrap(document.body,"ng",[],[])'),
+      );
+      check(
+        `GET ${path} ${attempt}: the chunk names its event types`,
+        data !== undefined && data.text.includes('"e":["click"]'),
+      );
     }
   }
 

@@ -11,6 +11,7 @@ import { setPageHead } from './page-head';
 const PAGES = [
   { path: '/', label: 'Example' },
   { path: '/walkthrough', label: 'Walkthrough' },
+  { path: '/replay', label: 'Replay' },
   { path: '/inspect', label: 'Inspector' },
 ];
 
@@ -98,8 +99,8 @@ export class App {
   /** The page to mark in the menu. */
   protected readonly current = currentPage(this.path);
 
-  /** Only the walkthrough and the inspector have the log; the example times its own three steps. */
-  protected readonly showLog = /^\/(walkthrough|inspect)\b/.test(this.path);
+  /** Every page but the example has the log; the example times its own three steps. */
+  protected readonly showLog = /^\/(walkthrough|replay|inspect)\b/.test(this.path);
 
   constructor() {
     setPageHead();

@@ -35,6 +35,15 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./inspector/inspector').then((m) => m.Inspector),
   },
+  {
+    path: 'replay',
+    title: `Event replay on a streamed page${DEMO}`,
+    data: {
+      description:
+        'One streamed Angular page in three parts, each with a button: a click on a part that has not hydrated yet makes Angular hydrate it and run the click.',
+    },
+    loadComponent: () => import('./replay/replay').then((m) => m.Replay),
+  },
   // Where the example used to live. The Worker answers both with a 301 before
   // the app is asked; this is for a build that runs without it.
   { path: 'example', redirectTo: '' },

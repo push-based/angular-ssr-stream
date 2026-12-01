@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, PLATFORM_ID, Service, inject, signal } from '@angular/core';
 
-export type DemoEventKind = 'shell' | 'boot' | 'chunk' | 'hydrate' | 'end';
+export type DemoEventKind = 'shell' | 'boot' | 'chunk' | 'hydrate' | 'click' | 'end';
 
 export interface DemoEvent {
   /** Milliseconds since navigation started. */
@@ -51,6 +51,7 @@ const LABELS: Record<DemoEventKind, string> = {
   boot: 'angular',
   chunk: 'chunk',
   hydrate: 'hydrated',
+  click: 'click',
   end: 'done',
 };
 

@@ -287,7 +287,7 @@ export const DOCS: DocSection[] = [
     id: 'guides',
     title: 'Guides',
     description:
-      'Making a page stream, checking that it does, getting it through a proxy, and running it in production.',
+      'Making a page stream, checking and testing that it does, getting it through a proxy, and running it in production.',
     groups: [
       {
         pages: [
@@ -325,6 +325,15 @@ export const DOCS: DocSection[] = [
             description:
               'What you see when a page does not stream or hydrate, how to confirm the cause, and what to change.',
             load: () => import('../../content/guides/debugging.md'),
+          },
+          {
+            dir: 'guides',
+            slug: 'testing',
+            title: 'Testing',
+            headline: 'Testing streamed Angular SSR',
+            description:
+              'Component tests in a browser environment, server render tests in Node that read the stream chunk by chunk, and end-to-end tests that see the page hydrate.',
+            load: () => import('../../content/guides/testing.md'),
           },
           {
             dir: 'guides',

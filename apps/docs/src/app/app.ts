@@ -23,7 +23,7 @@ import { filter } from 'rxjs';
 import logo from '@angular-ssr-stream/press-kit/symbol/angular-ssr-stream-symbol.svg?no-inline';
 import pushBased from '@angular-ssr-stream/design-system/pushbased-logo.svg?no-inline';
 import { ALL_PAGES, DOCS, type DocSection } from './docs/nav';
-import { DEMO, MOVIES, REPO } from './links';
+import { DEMO, MOVIES, PUSH_BASED, REPO } from './links';
 import { trackPageHead } from './page-head';
 import { DocsSearch } from './search/search';
 
@@ -173,8 +173,11 @@ import { DocsSearch } from './search/search';
           </div>
         </nav>
         <p class="bottom-by">
-          <a href="https://push-based.io/">
-            Built by
+          <a [href]="pushBasedSite">
+            <!-- One flex item, so the link's gap only parts the words from the logo. -->
+            <span
+              >Built with <span class="bottom-heart" role="img" aria-label="love">❤</span> by</span
+            >
             <img [ngSrc]="pushBased" alt="PushBased" width="86" height="32" />
           </a>
         </p>
@@ -187,6 +190,7 @@ import { DocsSearch } from './search/search';
 export class App {
   protected readonly logo = logo;
   protected readonly pushBased = pushBased;
+  protected readonly pushBasedSite = PUSH_BASED;
   protected readonly docs = DOCS;
   protected readonly demo = DEMO;
   protected readonly movies = MOVIES;

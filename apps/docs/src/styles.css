@@ -1873,6 +1873,11 @@ pre.mermaid[data-processed] svg {
   display: block;
 }
 
+/* The red of the logo's lower bowl, dark enough to read on the footer. */
+.bottom-heart {
+  color: var(--color-secondary-700);
+}
+
 @media (max-width: 900px) {
   .bottom-inner {
     grid-template-columns: minmax(0, 1fr);

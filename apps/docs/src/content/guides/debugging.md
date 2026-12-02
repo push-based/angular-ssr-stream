@@ -173,7 +173,8 @@ for it, the browser reports a script with the wrong MIME type.
 
 ## Verifying in a browser
 
-`curl` shows the server's half. For the browser's:
+`curl` shows the server's half. For the browser's, by hand (to keep either
+checked on every change, see [Testing](testing.md)):
 
 1. **Use a dev build.** Angular only checks that hydrated nodes match in dev
    mode. There, `ngDevMode.hydratedNodes` counts the nodes it claimed, and a

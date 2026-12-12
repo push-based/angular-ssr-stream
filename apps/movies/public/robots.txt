@@ -1,0 +1,5 @@
+# A demo of streamed server-side rendering, not a movie database: every page
+# is rendered on request from TMDB's API, and a crawl costs a render per page.
+# The Worker refuses crawlers as well (src/crawlers.ts).
+User-agent: *
+Disallow: /

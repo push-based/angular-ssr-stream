@@ -198,7 +198,11 @@ together; the short version:
   file to the kit instead.
 - **Server entry**: each Worker app's `src/worker.ts`, a Workers `fetch` handler. It
   runs in workerd: no `node:fs`, no `window`, no Node globals. Check any new
-  server-side dependency against that before reaching for it.
+  server-side dependency against that before reaching for it. The movies
+  Worker answers crawlers with `403` before rendering (`src/crawlers.ts`, by
+  `User-Agent`) and its `public/robots.txt` disallows everything: a crawl
+  costs a render per page. A check that sends a crawler's `User-Agent` gets
+  that `403`, not the page.
 - **Angular version is pinned to exactly `22.3.0-rc.0`** in every project.
   Do not bump any `@angular/*` package on its own; ngp imports private
   `@angular/compiler-cli` APIs and only works against that exact release.

@@ -5,7 +5,7 @@ import { map } from 'rxjs';
 import { optimizedFetch } from '../shared/cdk/optimized-fetch';
 import { rxActions } from '@rx-angular/state/actions';
 import { withLoadingEmission } from '../shared/cdk/loading/withLoadingEmissions';
-import { mergeKeyedContext } from '../shared/cdk/loading/merge-keyed-context';
+import { accumulateKeyedContext } from '../shared/cdk/loading/merge-keyed-context';
 import { PersonResource, PersonResponse } from '../data-access/api/resources/person.resource';
 import { AppInitializer } from '../shared/cdk/app-initializer';
 import { WithContext } from '../shared/cdk/loading/context.interface';
@@ -50,8 +50,8 @@ export class PersonState extends RxState<State> implements AppInitializer {
             );
           },
         ),
+        accumulateKeyedContext<PersonResponse>(),
       ),
-      (oldState, newPartial) => mergeKeyedContext(oldState?.person, newPartial),
     );
   }
 

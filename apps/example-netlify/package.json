@@ -22,7 +22,7 @@
     "@angular/compiler-cli": "22.3.0-rc.0",
     "@netlify/edge-functions": "^4.0.4",
     "@netlify/functions": "^6.1.2",
-    "@push-based/vite-plugin-ngp": "^0.4.3",
+    "@push-based/vite-plugin-ngp": "^0.4.7",
     "@types/node": "^20.19.43",
     "typescript": "~6.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",

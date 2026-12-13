@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@angular/compiler-cli": "22.3.0-rc.0",
-    "@push-based/vite-plugin-ngp": "^0.4.3",
+    "@push-based/vite-plugin-ngp": "^0.4.7",
     "@types/koa": "^3.0.3",
     "@types/koa-static": "^4.0.4",
     "@types/node": "^20.19.43",

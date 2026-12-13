@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@angular/compiler-cli": "22.3.0-rc.0",
-    "@push-based/vite-plugin-ngp": "^0.4.3",
+    "@push-based/vite-plugin-ngp": "^0.4.7",
     "@types/node": "^20.19.43",
     "highlight.js": "^11.12.0",
     "marked": "^18.3.0",

@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@angular/compiler-cli": "22.3.0-rc.0",
-    "@push-based/vite-plugin-ngp": "^0.4.3",
+    "@push-based/vite-plugin-ngp": "^0.4.7",
     "@types/node": "^20.19.43",
     "nitro": "3.0.261103-rc",
     "typescript": "~6.0.2",

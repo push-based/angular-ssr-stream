@@ -1,0 +1,58 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+.hint {
+  color: var(--color-neutral-600);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.pb-btn {
+  justify-self: start;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+}
+
+li {
+  display: grid;
+  gap: var(--space-1-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.where code {
+  overflow-wrap: anywhere;
+  color: var(--color-text-heading);
+}
+
+.numbers {
+  display: grid;
+  gap: var(--space-0-5);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-neutral-600);
+}

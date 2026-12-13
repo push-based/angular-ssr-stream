@@ -80,6 +80,19 @@ together; the short version:
   GitHub Pages), `libs/design-system` (`@angular-ssr-stream/design-system`,
   private) the design system the demo and the docs share, and `press-kit`
   (`@angular-ssr-stream/press-kit`, private) the logo.
+- **Fragment navigation (a spike, not published)**: `libs/fragments`
+  (`@angular-ssr-stream/fragments`) renders the routed component alone on a
+  client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
+  and `createFragmentHandler()`. `apps/movies` uses it, and
+  `apps/fragments-demo` (`pnpm dev:fragments`, not deployed: it has no
+  `deploy` script, so CI leaves it alone) shows it with an in-process fake API.
+  Both build with `fragmentsBuild()` in their `vite.config.ts`, which gives the
+  browser bundle and the Worker one build id; a server of another build
+  answers a fragment request with `204`. It is a lib because its outlet is a
+  decorated directive; it builds on `packages/core`, which is why a `type:lib`
+  project may depend on a `type:package` one. What was measured and what does not work yet is in
+  `docs/partial-html-updates/fragment-navigation.md`; keep that record and
+  `libs/fragments/README.md` true when the lib changes.
 - **Runtime examples**: each adapter has one `apps/example-<runtime>` (private,
   not deployed) that renders the same page, `libs/stream-example`
   (`@angular-ssr-stream/stream-example`): a shell sent at once and one widget whose

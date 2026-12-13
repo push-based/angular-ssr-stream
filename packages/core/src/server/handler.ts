@@ -7,6 +7,7 @@ import {
 import { type BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication, ɵisHostAllowed } from '@angular/platform-server';
 import { EVENT_DISPATCH_CONTRACT_ID, renderStreamingAngular } from './streaming-angular-renderer';
+import { nameTemplates } from './template-ids';
 
 export interface StreamingAppOptions {
   /** The application's root component. */
@@ -106,7 +107,15 @@ export function createBufferedRender({
 
   return (url, document) =>
     renderApplication(
-      (context: BootstrapContext) => bootstrapApplication(rootComponent, bufferedConfig, context),
+      async (context: BootstrapContext) => {
+        const applicationRef = await bootstrapApplication(rootComponent, bufferedConfig, context);
+        // Before Angular serializes the views, which is where it would name
+        // their templates by count: a name sticks to the template for the
+        // life of the process, for every later render, streamed ones included.
+        await applicationRef.whenStable();
+        nameTemplates(applicationRef);
+        return applicationRef;
+      },
       { document, url, allowedHosts: [...allowedHosts] },
     );
 }

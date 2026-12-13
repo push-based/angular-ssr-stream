@@ -12,3 +12,5 @@ export {
   type StreamingRootComponent,
   renderStreamingAngular,
 } from './streaming-angular-renderer';
+export { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
+export { nameTemplates } from './template-ids';

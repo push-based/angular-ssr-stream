@@ -1,0 +1,812 @@
+# Fragment navigation, built: a library, the movies app and a demo
+
+_Written 2026-12-13. Follows [fragment-rendering.md](./fragment-rendering.md),
+which asked whether Angular can render and hydrate one component without its
+page, and answered from a spike. This record is the first real implementation:
+what was built, what a browser showed, what broke on the way, and how it is
+meant to join out-of-order streaming._
+
+Everything here was run on this repository at Angular 22.3.0-rc.0, Node 26.15,
+on one laptop. Where a statement is my reading and not something I ran, it says
+so.
+
+## Summary
+
+1. **It works, in a real app, with ordinary Angular code.** In `apps/movies`,
+   a click from the list to a movie fetches one fragment
+   (`/_fragment/detail/movie/<id>`), the browser keeps all 341 elements the
+   server rendered, Angular hydrates 30 components and 656 nodes on them, and
+   the browser makes no request to TMDB. Console empty, two rounds per server
+   process, dev mode and production build.
+2. **It is router-level.** The app wraps its routes once,
+   `provideRouter(fragmentRoutes(ROUTES))`, and uses `<fragment-outlet />` as
+   its root outlet. Every route gets it; no route opts in.
+3. **Nothing in Angular is patched or subclassed.** The outlet implements the
+   router's public `RouterOutletContract`. Hydration is triggered through
+   `createComponent({ hostElement })`, which is public. The library uses six
+   private exports; they are listed in [section 6](#6-what-it-leans-on-in-angular).
+4. **The server renders the routed component and nothing above it**: no root
+   component, no shell, no `index.html`. For the movie page that is a 69 kB
+   response where the document is 136 kB.
+5. **This version is buffered.** The fragment is sent when the render is
+   stable, so its first byte comes later than a streamed document's (29 ms
+   against 10 ms locally for the movie page). Streaming a fragment is the next
+   step, and the data model was chosen for it: [section 5](#5-how-fragments-and-out-of-order-streaming-join).
+6. **Three things broke on the way**, none in Angular: a reducer in the movies
+   app's store that loses a response when it arrives synchronously, the order
+   in which the transfer cache has to be switched on, and one more case of the
+   template-id problem the earlier record found. See [section 4](#4-what-broke-on-the-way).
+7. **It was then made fit to merge**, the same day: a navigation that is
+   replaced gives its fetch up, the route's code loads while the fragment
+   does, a fragment that could not match is not used (a page or a fragment
+   with counted template ids, a server of another build), and the cases the
+   first pass left unrun were run: a fragment while the page's stream is open,
+   a page from the buffered fallback, a tab open across a deployment. An
+   independent review of the code then found nine things; six were fixed and
+   three are written down as limits. See
+   [section 8](#8-what-was-added-to-make-it-mergeable).
+
+## 1. What was built
+
+| Piece                     | Where                                                      | What it does                                                                                           |
+| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `renderFragment()`        | `libs/fragments/src/server/render-fragment.ts`             | Renders the root outlet's component for one URL, in an empty document.                                 |
+| `createFragmentHandler()` | `libs/fragments/src/server/fragment-handler.ts`            | Answers `/_fragment/*` with the payload as JSON; null for any other request.                           |
+| `fragmentRoutes()`        | `libs/fragments/src/fragment-routes.ts`                    | Puts the routes under one route whose resolver fetches the fragment.                                   |
+| `FragmentClient`          | `libs/fragments/src/fragment-client.ts`                    | Decides whether a navigation needs a fragment, fetches it, and folds it into Angular's hydration data. |
+| `FragmentOutlet`          | `libs/fragments/src/fragment-outlet.ts`                    | The root outlet. Creates the component on the fragment's markup, or the usual way.                     |
+| `nameTemplates()`         | `packages/core/src/server/template-ids.ts`                 | Template ids that are the same in every server process. Now also used by the streaming renderer.       |
+| `fragmentsBuild()`        | `libs/fragments/src/vite.ts`                               | A Vite plugin: one build id in the browser bundle and the server bundle (section 8.3).                 |
+| Movies integration        | `apps/movies/src/app/app.config.ts`, `app.ts`, `worker.ts` | Three edits: the routes, the outlet, the Worker entry. And the plugin in `vite.config.ts`.             |
+| Demo                      | `apps/fragments-demo` (`pnpm dev:fragments`)               | Three pages on a fake API, with a log of what each navigation did and a switch to turn fragments off.  |
+
+The wire format is one JSON object, `FragmentPayload` in
+`libs/fragments/src/protocol.ts`:
+
+```ts
+interface FragmentPayload {
+  url: string; // where the server's router ended up
+  build?: string; // the server's build, when the app builds with fragmentsBuild()
+  styles?: string[]; // the stylesheets of the markup's components (section 8.7)
+  markup: string; // the routed component's host element, outerHTML
+  state: Record<string, unknown>; // the render's TransferState
+  events: string[]; // event types to replay
+}
+```
+
+## 2. How it works, and why each choice
+
+### 2.1 The server: a router with no outlet
+
+`renderFragment()` does this, in order:
+
+1. `platformServer()` with the document `<html><head></head><body></body></html>`.
+2. `createApplication(config, { platformRef })`: no root component. The config
+   is the page's own server config, plus the provider that stops `@defer`
+   blocks rendering by themselves (`MANUAL_DEFER_BLOCKS` from core).
+3. `router.navigateByUrl(path)`. Guards, resolvers, redirects and lazy routes
+   run as for a page. The router has no outlet to activate and accepts that: it
+   still records the route in `ChildrenOutletContexts`.
+4. Read the primary context: its `route`, its `injector` (the route's
+   environment injector) and its `children`.
+5. `createComponent(route.component, …)` with those, and an element injector
+   that provides `ActivatedRoute` and `ChildrenOutletContexts`, which is what
+   `RouterOutlet` gives the component it creates.
+6. Append the host to `<body>`, `attachView`, tick, wait for stability, render
+   `hydrate when` blocks (`ServerDeferBlocks` from core), name the templates,
+   `ɵannotateForHydration`, and serialize `host.outerHTML` and the transfer
+   state.
+
+Why no root component: it is the point. The earlier record measured what the
+layers above a page cost and showed the router runs without them
+([fragment-rendering.md §5](./fragment-rendering.md#5-a-routed-page-without-its-layouts)).
+The cost is that a page which injects a component above the outlet cannot be
+rendered this way. It fails on the server, the handler answers 500, and the
+browser renders the route itself.
+
+### 2.2 The hook: a resolver on a route around the routes
+
+```ts
+export function fragmentRoutes(routes: Routes): Routes {
+  return [
+    {
+      path: '',
+      runGuardsAndResolvers: 'always',
+      resolve: { [FRAGMENT]: loadFragment },
+      children: routes,
+    },
+  ];
+}
+```
+
+The router waits for resolvers before it activates anything, which is exactly
+when a fragment has to arrive. A route with no path and no component adds no
+URL segment and no outlet level: its children are activated in the outlets
+that were there. `runGuardsAndResolvers: 'always'` makes the resolver run on
+every navigation, and the key is a symbol so it is in nobody's way in `data`.
+
+The resolver, `FragmentClient.prepare()`, fetches nothing when:
+
+| Case                                         | How it knows                                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| On the server                                | `PLATFORM_ID`                                                                            |
+| The page load                                | `router.navigated` is false                                                              |
+| Angular is not hydrating                     | No `__nghData__` in `TransferState`, which is what Angular's own check goes by           |
+| The page's templates have counted ids        | A `t<number>` id anywhere in `__nghData__` (section 8.2)                                 |
+| The router keeps the root outlet's component | `RouteReuseStrategy.shouldReuseRoute()` down the primary children, as the router does it |
+
+When it does fetch, it first asks for the lazy components the navigation leads
+to (`routeConfig.loadComponent`, called in the application's injector). The
+router loads those after resolvers, which would be after the fragment; asked
+for here, the code and the fragment travel together. And the fetch carries an
+`AbortSignal`: the next navigation's `prepare()` aborts it, and a `prepare()`
+that finds another navigation in progress when its fetch returns leaves what is
+staged and reported alone.
+
+The alternative I had proposed first, a `resolve` on each route that wants
+fragments, was dropped on the user's direction: it makes fragments a property
+of single routes, and the router-level form needs less from the app.
+
+### 2.3 The outlet: the public contract, implemented whole
+
+`RouterOutlet` cannot be extended for this without reaching into fields
+TypeScript marks private (`activated`, `location`, `parentContexts`), and the
+injector class it uses is not exported. The router publishes
+`RouterOutletContract` for outlets that are not `RouterOutlet`, so
+`FragmentOutlet` implements it: `activateWith`, `deactivate`, `detach`,
+`attach`, and registration with `ChildrenOutletContexts`.
+
+Its ordinary path is the stock outlet's, line for line in effect:
+`viewContainer.createComponent(component, { index, injector, environmentInjector })`.
+That is what hydrates the page load, and what runs when there is no fragment.
+
+Its fragment path:
+
+```ts
+outletElement.after(host); // Angular only hydrates a connected element
+const ref = createComponent(component, { hostElement: host, environmentInjector, elementInjector });
+viewContainer.insert(ref.hostView);
+```
+
+Left out of this version: named outlets, the `activate`/`deactivate` outputs,
+and `withComponentInputBinding()` (its binder is not exported).
+
+### 2.4 The client data: one list, shared with the stream
+
+A fragment's markup refers to hydration data by position (`ngh="3"`), numbered
+from zero in its own render. Of the ways to give that data to Angular that the
+earlier record tried
+([§4.1](./fragment-rendering.md#41-the-ways)), this uses **merged**: the
+fragment's entries go on the end of the application's own `__nghData__`, and
+the `ngh` attributes in the markup are moved up by the list's previous length.
+
+`FragmentClient.adopt()` does, before the component exists:
+
+1. Parse the markup into a `<template>`. Scripts in it do not run.
+2. Check the host matches the component's selector
+   (`reflectComponentType()`). If the server's router went somewhere else, the
+   fragment is dropped.
+3. Append the hydration data; rebase `ngh` attributes.
+4. Rename the fragment's `@defer` blocks. The server numbers them `d0`, `d1`,
+   …, and so did the page. The client gives each a new id from 1 000 000 up, in
+   the anchor comments (`<!--ngh=d0-->`), the `ngb` attributes, the `di` field
+   of every serialized view and the keys and `p` (parent) fields of
+   `__nghDeferData__`, which is merged into the application's.
+5. Resolve Angular's text markers: `<!--ngetn-->` becomes an empty text node,
+   `<!--ngtns-->` is removed. Angular does this once for the whole document at
+   bootstrap, so markup that arrives later has to arrive resolved. The stream's
+   inline runtime does the same for chunks.
+6. Put the rest of the transfer state (the HTTP responses) in the
+   application's `TransferState`, and turn Angular's HTTP transfer cache back
+   on until the application is next stable. Angular switched it off when the
+   page was first stable. Afterwards the fragment's responses are removed, so a
+   later window cannot answer from them.
+7. Tell the event contract, if event replay is still going, which event types
+   the markup listens for.
+
+Why merged and not a `TransferState` of the fragment's own: a streamed chunk
+for a block inside the fragment would have to find the block in the same list
+and registry the page's chunks use. See section 5.
+
+### 2.5 Template ids
+
+The earlier record found that Angular names templates `t0`, `t1`, … from a
+per-process counter, and that a fragment from another process then fails to
+match ([§4.3](./fragment-rendering.md#43-template-ids-the-one-thing-that-breaks)).
+The fix from the spike is now `nameTemplates()` in core. It runs before every
+annotation: in `renderStreamingAngular`, in each `HydrationStream.flush`, and
+in `renderFragment`. It derives the offset of a view's own slots
+(`bindingStartIndex - decls`) instead of hard-coding Angular's `HEADER_OFFSET`.
+
+This changes the page stream's output: template ids in a streamed page are now
+names like `c2060624494.2` (the component's id and the slot) and no longer
+`t7`. Full page loads in the movies app
+hydrate as before (341 of 341 elements on the movie page, 248 of 248 on the
+list).
+
+## 3. What a browser showed
+
+Headless Chrome over the DevTools protocol, each sequence twice per server
+process. "Kept" counts elements that were created from the fragment's markup
+and are still in the page afterwards; a re-created element is a new object.
+Hydrated counts are Angular's own dev-mode status on each element.
+
+### 3.1 Movies, dev mode
+
+| Step                                     | Requests the browser made          | Elements kept | Hydrated  | Console |
+| ---------------------------------------- | ---------------------------------- | ------------- | --------- | ------- |
+| Page load, `/list/category/popular`      | (document)                         |               | 248 / 248 | empty   |
+| Click a movie                            | `/_fragment/detail/movie/1584720`  | 341 / 341     | 341 / 341 | empty   |
+| Click a genre link inside the movie page | `/_fragment/list/genre/35`         | 248 / 248     | 248 / 248 | empty   |
+| `history.back()`                         | `/_fragment/detail/movie/1584720`  | 341 / 341     | 341 / 341 | empty   |
+| Click the page's Back button             | `/_fragment/list/category/popular` | 248 / 248     | 248 / 248 | empty   |
+
+No request to `api.themoviedb.org` in any step. The movie fragment hydrated 30
+components and 656 nodes by Angular's counters. Its three `@defer` blocks, one
+nested in another, all hydrated through their `hydrate when` triggers.
+
+Other routes, navigated through the router: `/detail/person/<id>` (223 / 223),
+`/list/search/alien` (248 / 248), `/page-not-found` (7 / 7), and
+`/nothing/here`, which the app redirects to the popular list: the browser's
+router redirects first and the fragment is fetched for the final URL.
+`/list/search/alien` to `/list/category/top_rated` is one route with other
+parameters, so the router keeps the component, no fragment is fetched, and the
+browser asks TMDB itself. The same holds from one movie to another.
+
+Apart from Angular's NG02956 preconnect warning, which the app logged before
+this work.
+
+**Run again on 2026-12-13, after the branch was rebased onto the redesigned
+movie browser** (`88565aa`), which added `withViewTransitions()` and a
+`TitleStrategy` to the router and more `hydrate when` blocks to the pages. Same
+sequence, twice: the list is 246 / 246, the movie page (`/detail/movie/1003596`)
+415 / 415 with 29 components and 818 nodes hydrated by the fragment, the genre
+list 246 / 246; one `/_fragment/…` request per step, none to TMDB, console
+empty. The tab title follows each fragment navigation ("Science Fiction ·
+angular-ssr-stream movie browser"), set by the page's own code as it hydrates.
+The view transition was on for all of it; what it looks like while it runs was
+not looked at, only the page after it. The Worker's crawler block from main now
+comes before the fragment handler too, so a crawler gets its `403` for a
+fragment as for a page; read from the code, not requested.
+
+### 3.2 Production builds
+
+`vp build` and `vp preview` for both apps, same sequences: every fragment
+navigation keeps all its elements (341 and 248 in movies; 39, 42 and 35 in the
+demo), listeners work, console empty. Production has no hydration status to
+read; kept elements with an unchanged element count is the evidence, since
+without hydration Angular would render a second set of children into the host.
+
+### 3.3 The demo
+
+`apps/fragments-demo`, dev mode and production build:
+
+| Navigation                        | Log says | Fragment              | API requests from the browser |
+| --------------------------------- | -------- | --------------------- | ----------------------------- |
+| Page load `/`                     | document |                       | 0                             |
+| Trail (data takes 250 and 600 ms) | fragment | 3.0 kB, after ~615 ms | 0                             |
+| Next trail (same route, other id) | browser  | none: route reused    | 2                             |
+| How it works (no data)            | fragment | 3.3 kB, after ~10 ms  | 0                             |
+| Trails                            | fragment | 1.7 kB, after ~165 ms | 0                             |
+| Trail, with the switch off        | browser  | none: switched off    | 2                             |
+| Back, forward                     | fragment |                       | 0                             |
+
+The Save button on a trail, which has a click listener, works on a page that
+came as a fragment.
+
+### 3.4 Size and time, movies, production build
+
+Local `workerd`, warm, median of 7 requests with curl. TMDB answers in about
+20 ms from here, which is most of every number.
+
+| Response                           | Bytes   | First byte | Complete |
+| ---------------------------------- | ------- | ---------- | -------- |
+| `/detail/movie/1584720`, document  | 136 157 | 9.6 ms     | 36.3 ms  |
+| `/_fragment/detail/movie/1584720`  | 69 148  | 29.3 ms    | 31.1 ms  |
+| `/list/category/popular`, document | 107 507 | 7.6 ms     | 25.7 ms  |
+| `/_fragment/list/category/popular` | 46 597  | 22.1 ms    | 22.3 ms  |
+
+The movie fragment is about 40 kB of markup, 25 kB of HTTP responses and
+1.4 kB of hydration data, as JSON. Uncompressed in every row: the local server does
+not compress.
+
+What the table says: a fragment is about half the bytes, and it finishes a
+little sooner. What it does not say is that fragments are faster to the first
+paint. The document is streamed and shows its shell at 10 ms; the fragment
+shows nothing until 29 ms. That is the price of buffering, not of fragments.
+
+## 4. What broke on the way
+
+### 4.1 A response that arrives in the same turn as its request
+
+After the first working navigation, the movie page's main block stayed
+unhydrated: its trigger is `hydrate when movie()`, and `movie()` stayed null in
+the browser, though the cast and the recommendations loaded.
+
+The cause is in the movies app's store, not in the fragment path. The store is
+an `RxState`, and it applies what it is given on RxJS's `queueScheduler`.
+`MovieState` merged each emission into the state in a `connect()` projection,
+`(oldState, update) => …`. A fragment's responses come from Angular's transfer
+cache, which answers synchronously, inside the router-state emission that
+asked. The three emissions of `withLoadingEmission()` (`{ loading: true }`,
+`{ value }`, `{ loading: false }`) were then all projected from the state as it
+was before the first, and the last replaced the value. Observed directly:
+`movies: { loading: false, value: {} }`.
+
+On a page load this does not show, because the stream holds each request until
+its response has arrived, which puts it in a later turn.
+
+Fixed in the app: the merging moved from the projection into the stream
+(`accumulateKeyedContext()` in
+`apps/movies/src/app/shared/cdk/loading/merge-keyed-context.ts`, a `scan`), in
+all five places that had the pattern (`movie.state.ts`, `discover.state.ts`,
+`person.state.ts`). Each slice is written only by its own `connect`, so the
+result is the same when responses are asynchronous.
+
+The general point for the library's docs: **with fragments, HTTP responses can
+arrive synchronously on a client-side navigation.** Until now that only
+happened during the first hydration.
+
+### 4.2 The cache has to be on before the component exists
+
+The first version switched the transfer cache on after `createComponent`. A
+component that asks for its data in its constructor, which the movie page does
+on a second visit because its adapter replays the id, then went to the network
+for what the fragment had just brought (two TMDB requests on `history.back()`).
+The cache is now switched on in `adopt()`, before the component is created.
+
+### 4.3 The buffered fallback names templates the old way
+
+`createBufferedRender` in core, the fallback when a streamed render fails
+before its first byte, calls Angular's `renderApplication`, which offers no
+place to run `nameTemplates()`. A page from the fallback therefore has `tN`
+template ids, and a fragment that lands in it has stable ones. By the earlier
+record's result that means an assertion in dev mode and re-rendered `@if` and
+`@for` views in production. **Since reproduced and fixed: section 8.2.** At
+the time I could not make the fallback happen for a page and then navigate (the first request after a dev-server
+restart sometimes falls back with the known "malformed tail" error, sometimes
+not, and did so identically with all of this work taken out).
+
+That fallback has a cause and a fix on main since: `8fed82b`, a shell holding
+an `İ` (a Turkish film title in the popular list) made the renderer cut the
+document one character before `</body>`. The branch has it after the rebase. The mismatch described here
+is still there for any other reason a render falls back.
+
+## 5. How fragments and out-of-order streaming join
+
+Not built. This is the design the data model was chosen for; my analysis.
+
+Today the two share the server-side pieces already: `MANUAL_DEFER_BLOCKS`,
+`ServerDeferBlocks` and `nameTemplates()`, all from core. On the client they
+share the two things that matter:
+
+- **One `__nghData__` list.** A streamed chunk appends its blocks' data to the
+  end and rebases its markup (`StreamBlock.n`, the inline runtime's `S.n`). A
+  fragment does the same thing to the same list. `FragmentClient` already
+  moves the runtime's counter (`window.__ngs.n`) when it appends, so a fragment
+  that lands while the page's stream is still open does not shift the chunks
+  that follow.
+- **One block registry and one `__nghDeferData__`.** A fragment's blocks are
+  registered with Angular under ids no page uses.
+
+A streamed fragment would then be:
+
+1. **A shell**: the payload as it is now, taken when the route's structure
+   exists and not when everything is stable. `hydrate when` blocks whose data
+   is not there yet hold their placeholders. The request tracker and the
+   stability overrides `renderStreamingAngular` uses apply unchanged.
+2. **Chunks**: the existing `StreamChunk` format, one per flush, produced by
+   the existing `HydrationStream`. The response becomes a stream of JSON lines
+   (or the fetch is kept open and chunks are read off it); `HydrationStream`
+   needs to start from a component's view and not a document's, which is the
+   one real change on the server.
+3. **On the client**, `FragmentClient` hands each chunk to
+   `StreamHydrationClient` (`STREAM_HYDRATION_CLIENT` in core), which already
+   knows how to replace a block's markup in front of its anchor, rewrite the
+   block's data in place, hold the HTTP requests the server is still making,
+   and keep the transfer cache on while a stream is open. Two things it needs
+   that it does not have: block ids translated through the fragment's rename
+   map, and its index of views (`indexViews`) told about the fragment's views.
+
+What would not carry over as it is: the inline runtime swaps markup before
+Angular starts, which a fragment never needs (Angular is running), so chunks
+would go straight to the sink. And the router shows the new page only when the
+resolver returns, so the resolver would return at the shell, not at the end.
+
+One thing a streamed fragment inherits from the page stream, seen in the demo
+(section 8.5): a block is sent again whole when anything in its own content
+changes, and the browser declines a block it has already hydrated. Content
+that depends on a slower response has to be inside the nested block that waits
+for it, all of it.
+
+## 6. What it leans on in Angular
+
+Public API: `createApplication`, `createComponent` with `hostElement`,
+`platformServer`, `INITIAL_CONFIG`, `TransferState`, `Injector.create`,
+`reflectComponentType`, `ViewContainerRef`, `Router`, `ChildrenOutletContexts`,
+`RouterOutletContract`, `RouteReuseStrategy`, `ResolveFn`.
+
+Private exports (`ɵ`), all present in 22.3.0-rc.0:
+
+| Export                     | Used for                                                      | Also used by core |
+| -------------------------- | ------------------------------------------------------------- | ----------------- |
+| `ɵannotateForHydration`    | Writing `ngh` attributes and hydration data for one component | yes               |
+| `ɵSERVER_CONTEXT`          | Labelling the render                                          | yes               |
+| `ɵisHostAllowed`           | The host guard on the endpoint                                | yes               |
+| `ɵJSACTION_EVENT_CONTRACT` | Adding the fragment's event types to event replay             | yes               |
+| `ɵwithHttpTransferCache`   | Finding the token of the transfer cache's options             | yes               |
+| `ɵCONTAINER_HEADER_OFFSET` | Walking view containers in `nameTemplates()`                  | yes               |
+
+And knowledge of Angular's formats, none of it an API: the `ngh` and `ngb`
+attributes, the `ngetn` / `ngtns` / `ngh=dN` comments, the `c`, `di` and `p`
+fields of serialized views and defer data, the `__nghData__` and
+`__nghDeferData__` keys, and in `nameTemplates()` the positions of `TVIEW`,
+`HOST` and `CONTEXT` in a view and the `ssrId` field of a template. The
+streaming renderer depends on the same formats already; this adds the template
+names and the block renaming to that list.
+
+## 7. Limits
+
+- **Buffered**: section 5.
+- **One level**: the fragment is the root outlet's content. A layout route
+  with its own outlet is part of the fragment (its `<router-outlet />` hydrates
+  normally), but the fragment is then the whole layout, not the inner page.
+  Read from the code; neither app has such a route.
+- **Nothing above the outlet exists on the server.** A page that injects a
+  parent component, or relies on something the root component or the shell
+  sets up when created, renders differently or fails there. The earlier
+  record's "parents, no DOM" mode is the known way to close this
+  ([§5](./fragment-rendering.md#5-a-routed-page-without-its-layouts)).
+- **`@defer` triggers other than `hydrate when`** are set up by Angular once,
+  at bootstrap (`bootstrapIncrementalHydration`). A block with only `hydrate
+  on viewport`, `on timer`, `on idle`, `on interaction` or `on hover` in a
+  fragment would stay server markup. Read from Angular's source; not run.
+- **Event replay** inside a fragment only works while Angular's event contract
+  is still alive, which is until the page's last dehydrated block has
+  hydrated. After that, a click on a fragment block that has not hydrated yet
+  is not queued. With a buffered fragment and the transfer cache the window is
+  a few milliseconds.
+- **The transfer cache is on for everyone while a fragment hydrates**,
+  including for responses the page load left in `TransferState`. A request
+  made in that window for a URL the page load also fetched gets the page
+  load's answer. The fragment's own responses are removed afterwards; the page
+  load's are Angular's and are left alone.
+- **Hydration data is never freed.** Each fragment appends to `__nghData__`,
+  and positions are what markup refers to, so entries cannot be removed. About
+  1.4 kB per visit to the movie page.
+- **Styles are sent with every fragment**, whether the browser has them or
+  not: 1.8 to 2.9 kB gzipped on the movies pages measured (section 8.7). The
+  server does not know what the tab has.
+- **Server-only views are not cleaned up.** When the server rendered a view
+  the browser does not create (an `@if` branch that is false in the browser),
+  Angular removes its nodes in `cleanupDehydratedViews()`, which it runs once
+  when the application first becomes stable and again whenever a `@defer`
+  block finishes hydrating. Neither is exported. A fragment with no `@defer`
+  block that differs that way keeps the server's nodes. Read from Angular's
+  source, not run; with the fragment's HTTP responses answered from its
+  transfer state the two renders see the same data.
+- **The application's own resolvers run before the fragment's state is in.**
+  The fragment is fetched in a resolver on the outer route, and the router
+  runs the routes' own resolvers after it, before the outlet activates
+  anything. A request made in a route's resolver therefore goes to the
+  network although the server made it too. Read from the code; neither app has
+  a resolver.
+- **No fragments with `withEnabledBlockingInitialNavigation()`.** That
+  feature holds every navigation until a root component is bootstrapped, and a
+  fragment render has none. Angular already calls the feature a contradiction
+  with hydration (NG05001), which fragments need. The render is given up after
+  ten seconds (section 8.7).
+- **One build id per build process.** `fragmentsBuild()` keeps the id in
+  `process.env`, so a build that runs the browser and server bundles in two
+  processes needs `FRAGMENTS_BUILD` set for both.
+- **Caching** is off (`cache-control: no-store`). A fragment is as personal as
+  the page it belongs to.
+- **The request does not reach the render.** `createFragmentHandler()` passes
+  the URL and nothing else, as core's `createStreamingHandler()` does for a
+  page. `renderFragment()` takes `platformProviders`, for a caller that wants
+  to provide `REQUEST` or a locale itself.
+- **A tab open across a deployment** gets no fragments until it is reloaded,
+  when the app builds with `fragmentsBuild()` (section 8.3). Without the
+  plugin nothing is compared, and such a tab hydrates markup from newer
+  components than its own.
+- **The same route with other parameters** is not a fragment navigation: the
+  router keeps the component. In the movies app that is a click from one movie
+  to a recommended one.
+
+## 8. What was added to make it mergeable
+
+_2026-12-13, after the branch was rebased onto the redesigned movie browser.
+Each subsection says what was run; where something was only read, it says so._
+
+### 8.1 A fragment while the page's own stream is open
+
+The first pass kept the inline runtime's counter in step for this and never ran
+it. Two runs, each twice per server process, console empty in all of them.
+
+**The demo, production build** (`stream-open-check.mjs`). `/trail/2` keeps its
+stream open for 600 ms, and Angular has hydrated the shell after about 110 ms.
+A click at that moment:
+
+| Navigation, stream still open | Elements from the fragment kept | Stream when the fragment was in | Then                                                                |
+| ----------------------------- | ------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
+| To `/how` (no data)           | 42 / 42                         | open (`__ngs.done` false)       | The stream ends; back to the trail by fragment, 39 / 39; Save works |
+| To `/` (one request, 150 ms)  | 35 / 35                         | open when asked for             | The same                                                            |
+
+**Movies, dev mode** (`movies-stream-open-check.mjs`), with the shell's genre
+list held back six seconds by a temporary wrapper around the Worker's `fetch`,
+so a chunk of the page's stream arrives after the fragment has been hydrated:
+
+| Moment                                    | What is on the page                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| List hydrated, stream open                | List 246 / 246 hydrated; no genre links yet; runtime counter 9                                           |
+| Click a movie                             | One request, the fragment; movie page 415 / 415 from the fragment, 415 hydrated; counter 15; stream open |
+| Six seconds: the genre chunk, stream ends | 19 genre links in the side drawer; counter 16; drawer 159 elements, 140 hydrated and 19 without a status |
+| Control: the same page, no navigation     | Drawer 159 elements, 140 hydrated and 19 without a status                                                |
+| Click a genre                             | Fragment, list 246 / 246 hydrated                                                                        |
+
+The drawer counts the same with and without a fragment in between, which is
+the point: the chunk that came after the fragment found its place in the list
+the fragment had added to. (The 19 are the icons' inner elements, one for each
+genre link, in both runs.)
+
+### 8.2 Counted template ids: the fallback, and what refuses them
+
+Section 4.3 could not reproduce a page from the buffered fallback. With a
+temporary switch in core's handler that throws before the streamed render
+(taken out again), in the demo, dev mode, a fresh server process:
+
+| Step                                | Before the fix                                                 | After                                  |
+| ----------------------------------- | -------------------------------------------------------------- | -------------------------------------- |
+| Page from the fallback              | 5 counted ids (`t0` …) in its hydration data                   | 0                                      |
+| Navigate from it                    | (would mismatch; refused by the guard below once that existed) | Fragment, 39 / 39 and 42 / 42 hydrated |
+| A streamed page later, same process | 5 counted ids on `/`, 1 on `/trail/3`: the names stuck         | 0                                      |
+| Navigate from that streamed page    | The same                                                       | Fragment, 39 / 39 and 42 / 42 hydrated |
+
+The second row of that is the finding. Angular keeps a template's id on the
+template, for the life of the process, and `nameTemplates()` only names what
+has no id. So one fallback render, typically the first request a process ever
+serves, gave its templates counted ids that every later streamed page from that
+process then carried.
+
+What changed:
+
+1. **The fallback names its templates too.** `createBufferedRender()` hands
+   `renderApplication` a bootstrap function that waits for the application to
+   be stable and calls `nameTemplates()` before it returns the application.
+   Angular serializes after that.
+2. **`nameTemplates()` cannot fail a render.** It reads private view arrays. If
+   an Angular release lays them out differently, it warns once and leaves the
+   ids to Angular: pages hydrate as before, and fragments are refused by the
+   next two points.
+3. **`nameTemplates()` takes another pass** when it met a view whose own
+   template had no name yet, which is a template instantiated outside the view
+   that declares it and visited first. Read from the code; neither app has one.
+4. **The browser refuses a page with counted ids.** `FragmentClient.prepare()`
+   looks through `__nghData__` (each entry once; the list only grows) and
+   fetches nothing when a template goes by `t<number>`. The report's reason is
+   `templates not named`. Observed with the switch above, before point 1: the
+   log said the browser rendered the page, console empty.
+5. **The browser refuses a fragment with counted ids**, in `adopt()`, before
+   anything of it is taken in. Read from the code; with point 1 in place I had
+   no server that produces one.
+
+### 8.3 A tab that is open across a deployment
+
+A fragment only fits a page of the same build. After a deployment an open tab
+still runs the old components; a fragment from the new server has the new
+ones' markup and hydration data. Production does not validate what it
+hydrates, so that would not fail loudly.
+
+`fragmentsBuild()` (`@angular-ssr-stream/fragments/vite`) defines one id for
+the build, `FRAGMENT_BUILD`, in the browser bundle and the server bundle. The
+browser sends it with each fragment request (`x-fragment-build`), and a server
+of another build answers `204` without rendering. The payload carries the
+server's id as well, for a loader that does not send the header. Without the
+plugin the id is null on both sides and nothing is compared.
+
+The first version of the plugin made the id when the plugin was created. The
+two bundles then had different ids: Vite creates the plugins once for each
+environment it builds. Read off the built files (`dist/ssr/index.js` and
+`dist/client/assets/index-*.js`). The id now lives in the build process's
+environment (`FRAGMENTS_BUILD`, which can also be set from outside, to a commit
+hash for instance), and both bundles of both apps were checked to hold the
+same one.
+
+Run (`deploy-skew-check.mjs`, the demo's production build):
+
+| Request to `/_fragment/how` | Answer         |
+| --------------------------- | -------------- |
+| No build header             | `200`, payload |
+| The server's own build      | `200`, payload |
+| Another build               | `204`, empty   |
+
+| Step, one tab                                | Fragment response | Page                                                       |
+| -------------------------------------------- | ----------------- | ---------------------------------------------------------- |
+| Build one: a trail, back to the trails       | `200`, `200`      | Fragment both times                                        |
+| Build two deployed; the tab clicks the trail | `204`             | Rendered by the browser, "data from the browser"; no error |
+| The tab clicks back to the trails            | `204`             | The same                                                   |
+| The tab reloads, clicks the trail            | `200`             | Fragment                                                   |
+
+What it does not cover: the tab's lazy chunks. A route the old tab has not
+visited needs a file of the old build, which a deployment may have removed.
+That is true of any Angular app with lazy routes, with or without fragments.
+
+### 8.4 Smaller changes
+
+- **A replaced navigation gives its fetch up.** `FragmentLoader` takes an
+  `AbortSignal`. Run in the demo's build: a click on a trail and, 100 ms later,
+  on "How it works" ends on `/how` by fragment, 42 / 42, console empty.
+- **The route's code loads with the fragment.** In the demo's build the two
+  requests of a navigation go out together (`/assets/how-….js`,
+  `/_fragment/how`); before, the chunk was asked for when the fragment had
+  arrived. Not timed: both take a few milliseconds here.
+- **The demo is not deployed by a merge.** CI runs `nx affected -t deploy` on
+  main, and the demo's `package.json` had a `deploy` script copied from the
+  streaming demo. Removed; `wrangler.jsonc` stays for the local build.
+- **The movies Worker refuses a crawler's fragment request** like its page
+  request, since the rebase. Read from the code.
+
+### 8.5 The demo's own pages
+
+On a direct load of a trail page, in dev mode, 11 of its 39 elements had no
+hydration status: the reports list had been rendered by the browser. The tag
+beside the "Trail reports" heading depended on the reports and sat outside the
+nested block that waits for them. When the reports arrived, the outer block's
+own content had changed, so the server sent the outer block again, whole; the
+browser had hydrated that block 350 ms earlier and declined it, as it is meant
+to. With the heading and the tag inside the nested block, the second chunk is
+the nested block alone (`d1`), and the page load hydrates 39 / 39. The same on
+the trails page, 35 / 35. This is the page stream's rule, not a fragment's: a
+fragment of the same page always hydrated 39 / 39, because it arrives whole.
+
+### 8.6 Checks run on the final state
+
+| Check                                                                              | Result                                                    |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `demo-check.mjs`, dev, twice                                                       | Section 3.3's table, and the page loads now 35 / 35       |
+| `demo-check.mjs`, production build with the build id, twice                        | The same navigations, all elements kept                   |
+| `movies-check.mjs`, dev, twice                                                     | 415 / 415, 246 / 246, one request per step, console empty |
+| axe (WCAG A and AA, best practice), the demo's pages, 1280 and 390 px, both themes | 0 violations in 16 runs, no horizontal overflow           |
+| `stream-open-check.mjs` and `deploy-skew-check.mjs`, after the review's fixes      | As in sections 8.1 and 8.3                                |
+| `styles-check.mjs`, movies production build, twice each way                        | Section 8.7                                               |
+| `vp check`                                                                         | 0 errors                                                  |
+| `nx run-many -t typecheck build`                                                   | All 31 projects                                           |
+| Angular compatibility (`compat/run.mjs`) with the changed core                     | 12 rows passed, twice; `next` did not install             |
+
+The twelve rows: 19.2.22, 19.2, 20.3.21, 20.3, 21.2.13, 21.2, 22.0, 22.1, 22.2
+and 22.3 zoneless, and 19.2 and 22.3 with Zone.js. The `next` row stopped at
+`npm install`: Angular 22.4.0-next.1 is outside the packages' peer range. That
+is the row CI lets fail, and it has nothing to do with this change.
+
+The compatibility run matters because `nameTemplates()` now runs in every
+streamed render of the published core, on every Angular version it supports.
+The fixture has no fragments; what the run shows is that naming templates does
+not disturb a streamed page on those versions.
+
+### 8.7 An independent review, and what it changed
+
+A second reader was given the code and no conclusions. It found nine things.
+The races between `prepare`, `take` and `adopt`, the markup rewrite, the
+template naming and the handler's path handling it found sound.
+
+| #   | Finding                                                                                                              | What was done                                                                                               |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | With `withEnabledBlockingInitialNavigation()` the server's navigation never ends, and the request hangs              | The render has a deadline (`timeoutMs`, 10 s) and so has the fetch. Run, below                              |
+| 2   | The server's router can end on another URL than the browser's, on a component with the same selector                 | A payload whose `url` is not the URL asked for is not used. Read, not run: no route here redirects that way |
+| 3   | Server-only views are not cleaned up                                                                                 | A limit, section 7. Angular's function is not exported, and copying it means more private API               |
+| 4   | A fragment's state overwrote keys the page already had, and deleted them afterwards                                  | Only keys that were not there are dropped again                                                             |
+| 5   | The application's own resolvers run before the fragment's state is in                                                | A limit, section 7                                                                                          |
+| 6   | The outlet removed the old page's host itself, which cuts a leave animation short                                    | Removed. Angular takes the host out, because the view is in the outlet's container. Run, below              |
+| 7   | A component first met inside a `@defer` block that has not hydrated is unstyled until the block's code has loaded    | The fragment brings the stylesheets. Run, below                                                             |
+| 8   | The build id is per build process                                                                                    | A limit, section 7                                                                                          |
+| 9   | An error while the markup is taken in (a Trusted Types policy refusing `innerHTML`) left the navigation with no page | The outlet catches it and renders the route. Read, not run                                                  |
+
+**The stylesheets (7), run.** `styles-check.mjs` loads the movies list from
+the production build, opens a movie by fragment, and counts the fragment's
+elements whose component scope (`_ngcontent-…`) no `<style>` in the document
+mentions, in the task the fragment lands in.
+
+| Payload                | Scopes without a stylesheet as the fragment lands | Elements | Three seconds later |
+| ---------------------- | ------------------------------------------------- | -------- | ------------------- |
+| Stylesheets taken out  | 6 of 13                                           | 230      | 1 scope, 1 element  |
+| Stylesheets in, as now | 1 of 13                                           | 1        | 1 scope, 1 element  |
+
+Twice each, the same numbers. The one scope left is there in every case: a
+component whose styles do not mention its own scope. Locally the 230 elements
+are unstyled for milliseconds; on a network it is as long as the blocks' code
+takes to load. Angular adds its own copy of a stylesheet when it creates the
+component (17 `<style>` elements in the head against 13), and removes that
+copy with the component; the fragment's copy stays, and the next fragment
+that brings the same text adds nothing.
+
+What it costs, same build, gzip:
+
+| Fragment                 | With stylesheets | Without | Stylesheets        |
+| ------------------------ | ---------------- | ------- | ------------------ |
+| `/list/category/popular` | 10.0 kB          | 8.2 kB  | 6, 6.8 kB of text  |
+| `/detail/movie/<id>`     | 14.7 kB          | 11.8 kB | 8, 12.2 kB of text |
+| `/list/genre/28`         | 10.3 kB          | 8.5 kB  | 6, 6.8 kB of text  |
+
+In dev the stylesheets are `<link>` elements, 98 bytes for the demo's one
+styled page.
+
+**The deadline (1), run.** With `withEnabledBlockingInitialNavigation()` and
+`timeoutMs: 1500` put into the demo for the test, `/_fragment/how` answered
+500 after 1.52 s, twice, the server logged
+`[fragments] the render did not finish in time`, and the page requests after
+it were served as before. Angular itself logs NG05001 for the combination with
+hydration. The browser side was not finished under that setup, because the
+demo does not work with a contradiction in its config; the browser's own
+ten-second limit on the fetch is read, not run.
+
+**The host (6), run.** Without the outlet's `host.remove()`, `demo-check.mjs`
+shows one page in `<main>` after every step, twice, and `movies-check.mjs`
+shows the old page gone. A leave animation itself was not run.
+
+**One more case, seen by chance.** On the first request to a freshly started
+server, the check's click came before the router's first navigation had
+ended. The library treats that navigation as the page load, fetches nothing,
+and the browser rendered `/how` itself: 42 elements, one page, console empty.
+From the second load on the same click was a fragment navigation.
+
+## Not verified / open
+
+- A redirect on the server that the browser's router does not make, a Trusted
+  Types policy, a leave animation on a page, and the browser's ten-second
+  limit on a fragment fetch: section 8.7 says which of the review's fixes were
+  read and not run.
+
+- A navigation while the page's stream is open, to a page whose fragment needs
+  a request the page's stream is still waiting on. The two cases run in
+  section 8.1 do not overlap that way.
+- Page and fragment from two different server processes, in this
+  implementation. The spike showed stable template names make it work
+  ([fragment-rendering.md §4.2](./fragment-rendering.md#42-results)); here both
+  came from one `workerd` process each time.
+- A `@defer` block whose deferred dependencies bring their own providers,
+  inside a fragment. Angular treats `RouterOutlet`'s injector specially there
+  (`__ngOutletInjector`), and `FragmentOutlet`'s is a plain `Injector.create`.
+- A custom `RouteReuseStrategy` that detaches and re-attaches views. `detach`
+  and `attach` are implemented and were never called.
+- Zone.js. Both apps are zoneless.
+- Deployed Workers. Everything ran in local `workerd`; nothing was deployed.
+  The movies Worker runs on the Free plan's 10 ms CPU limit, and a fragment
+  render's CPU time there is not measured.
+- Whether the duplicated TMDB requests on a movie-to-movie navigation (each
+  URL twice) predate this work. They are made by the app when the router
+  reuses the component, where no fragment code runs.
+
+## Running it
+
+```bash
+pnpm dev:fragments   # the demo, apps/fragments-demo
+pnpm dev             # movies, with fragment navigation
+```
+
+Open a fragment by itself: `/_fragment/trail/2` in the demo,
+`/_fragment/detail/movie/<id>` in movies.
+
+The browser checks are in [`spike/navigation/`](./spike/navigation/), on a
+small DevTools-protocol driver (`cdp.mjs`). They need Chrome, and print what
+each step left on the page; each file's first lines say what to start.
+
+| Script                         | What it drives                                                               | Section |
+| ------------------------------ | ---------------------------------------------------------------------------- | ------- |
+| `demo-check.mjs`               | The demo: every kind of navigation, twice. Dev, or `DEV=0` for a build.      | 3.3     |
+| `movies-check.mjs`             | Movies: list, movie, genre, back, back, twice. Dev.                          | 3.1     |
+| `stream-open-check.mjs`        | The demo's build: a fragment while the stream is open; a replaced navigation | 8.1     |
+| `movies-stream-open-check.mjs` | Movies, dev, with the shell's genre list held back by a temporary patch      | 8.1     |
+| `deploy-skew-check.mjs`        | The demo built twice, with one tab open across the two builds                | 8.3     |
+| `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                 | 8.7     |
+
+Judge hydration in dev mode: only there does Angular validate node matches and
+mark each element (`element.__ngDebugHydrationInfo__.status`). Repeat every
+request at least twice per server process: Angular's server-side `hydrate when`
+problem (NG0600) only shows from the second request on.
+
+## Sources
+
+Code in this repository, at the paths given above. Angular behaviour is from
+the 22.3.0-rc.0 bundles in `node_modules` (`@angular/core`, `@angular/router`,
+`@angular/platform-server`), and from what the runs above showed; the earlier
+records in this folder hold the line references.

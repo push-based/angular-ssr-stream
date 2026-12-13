@@ -942,3 +942,7 @@ In reading order.
 20. Framework docs for comparison: [Next.js prefetching](https://nextjs.org/docs/app/guides/prefetching),
     [Turbo Streams](https://turbo.hotwired.dev/handbook/streams),
     [Astro server islands](https://docs.astro.build/en/guides/server-islands/).
+21. [Web fragments on Ryan Carniato's stream](./web-fragments-stream.md)
+    (2025-10-24) and its [transcript](./web-fragments-stream-transcript.md).
+    Micro-frontends that stream into the live page, from the people running
+    them on Cloudflare's dashboard, and what they want from the platform.

@@ -845,6 +845,12 @@ the running application or as a separately bootstrapped root sharing an
 environment injector is an Angular question; no platform feature makes either
 easier.
 
+Both were since run in a browser, together with rendering the fragment on the
+server without its page and the template ids that differ per process:
+[fragment-rendering.md](./fragment-rendering.md). What was then
+built from it, a router-level library tried in the movies app and a demo, is in
+[fragment-navigation.md](./fragment-navigation.md).
+
 ### 7.7 In one table
 
 | Platform piece                               | Fetch            | Swap                    | Stream               | Hydrate in isolation | Where it is today                         |

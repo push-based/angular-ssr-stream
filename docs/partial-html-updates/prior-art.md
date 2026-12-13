@@ -169,7 +169,13 @@ Source read at [131575e](https://github.com/withastro/astro/tree/131575e703d4a4b
 - **(c) Insertion.** The inline `replaceServerIsland` (L265-L290):
 
   ```js
-  if (!s || !r || r.status !== 200 || r.headers.get("content-type")?.split(";")[0].trim() !== "text/html") return;
+  if (
+    !s ||
+    !r ||
+    r.status !== 200 ||
+    r.headers.get('content-type')?.split(';')[0].trim() !== 'text/html'
+  )
+    return;
   html = await r.text();
   // remove fallback nodes and the start comment …
   s.before(document.createRange().createContextualFragment(html));
@@ -400,7 +406,7 @@ Grouped by project, with the commit or tag read on 2026-12-13.
 
 ## Not verified / open
 
-- **Angular, not tried in a browser:** hydrating a second root bootstrapped into an already stable application (whether unclaimed dehydrated views are cleaned up); hydrating a fragment fetched after startup inside the **same** application by merging its state; an Angular component as an Astro `server:defer` island with hydration. Why PR #67830 was closed is not stated on the PR.
+- **Angular:** an Angular component as an Astro `server:defer` island with hydration was not tried. Why PR #67830 was closed is not stated on the PR. Two items that were open here were since run in a browser and are recorded in [fragment-rendering.md](./fragment-rendering.md#4-hydrating-the-fragment-in-a-browser): a second root in an already stable application hydrates, and a fragment fetched after startup hydrates inside the **same** application, with its state in a `TransferState` on a child injector and no merge. Whether dehydrated views a late root leaves unclaimed are cleaned up is still open.
 - **Analog:** the exact HTML a hydrated astro-angular island emits was read from source, not observed on the wire. `@analogjs/tanstack-angular-start` was not read in depth.
 - **Astro:** whether a server-island response re-emits the `<astro-island>` definition and directive scripts or assumes them from the page (inferred from the endpoint and changelog, not observed); where the `prefix` attribute read by the React and Vue renderers is generated; whether `<astro-island>` works inside a `partial = true` page fetched by htmx.
 - **Fresh:** whether HTTP caching of `fresh-partial` responses is documented; no prefetch support found. `main`'s last commit is 2026-06-03 while the repository was pushed to on 2026-10-17, so a newer branch may exist.

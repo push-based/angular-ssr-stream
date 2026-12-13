@@ -84,8 +84,8 @@ together; the short version:
   (`@angular-ssr-stream/fragments`) renders the routed component alone on a
   client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
   and `createFragmentHandler()`. `apps/movies` uses it, and
-  `apps/fragments-demo` (`pnpm dev:fragments`, not deployed: it has no
-  `deploy` script, so CI leaves it alone) shows it with an in-process fake API.
+  `apps/fragments-demo` (`pnpm dev:fragments`, deployed by CI like the other
+  demos) shows it with an in-process fake API.
   Both build with `fragmentsBuild()` in their `vite.config.ts`, which gives the
   browser bundle and the Worker one build id; a server of another build
   answers a fragment request with `204`. It is a lib because its outlet is a

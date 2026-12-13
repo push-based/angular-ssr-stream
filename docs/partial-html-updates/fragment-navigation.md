@@ -640,9 +640,12 @@ That is true of any Angular app with lazy routes, with or without fragments.
   requests of a navigation go out together (`/assets/how-….js`,
   `/_fragment/how`); before, the chunk was asked for when the fragment had
   arrived. Not timed: both take a few milliseconds here.
-- **The demo is not deployed by a merge.** CI runs `nx affected -t deploy` on
-  main, and the demo's `package.json` had a `deploy` script copied from the
-  streaming demo. Removed; `wrangler.jsonc` stays for the local build.
+- **The demo was not deployed by the merge.** CI runs `nx affected -t deploy`
+  on main, and the demo's `package.json` had a `deploy` script copied from the
+  streaming demo. It was taken out for the merge, so that a new public Worker
+  was a decision and not a side effect, and put back the day after
+  (2026-12-14): the demo is at
+  <https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/>.
 - **The movies Worker refuses a crawler's fragment request** like its page
   request, since the rebase. Read from the code.
 

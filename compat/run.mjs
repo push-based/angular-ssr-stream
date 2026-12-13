@@ -56,11 +56,15 @@ function resolveAngular(input) {
   return version;
 }
 
-/** The newest version of a CLI package in the same minor as Angular. */
+/**
+ * The newest version of a CLI package in the same minor as Angular. For a
+ * prerelease that is the newest one up to Angular's own: the CLI packages
+ * can publish a `next` later than `@angular/core` does.
+ */
 function sameMinor(pkg, version) {
   const [major, minor] = version.split('.');
   const prerelease = version.includes('-');
-  const spec = prerelease ? version : `~${major}.${minor}.0`;
+  const spec = prerelease ? `>=${major}.${minor}.0-0 <=${version}` : `~${major}.${minor}.0`;
   return view(`${pkg}@${spec}`, 'version') ?? version;
 }
 

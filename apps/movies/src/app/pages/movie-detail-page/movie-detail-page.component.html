@@ -1,168 +1,138 @@
 <article class="movie-detail-wrapper">
   @defer (on immediate; hydrate when movie()) {
     @if (movie(); as movie) {
-      <ui-detail-grid [style.opacity]="!!movie ? 1 : 0">
-        <div detailGridMedia>
-          <img
-            class="aspectRatio-2-3 fit-cover"
-            [ngSrc]="movie.imgSrc"
-            [ngSrcset]="movie.imgSrcset"
-            [sizes]="movie.imgSizes"
-            priority="high"
-            [width]="movie.imgWidth"
-            [height]="movie.imgHeight"
-            alt="poster movie"
-            [title]="movie.title"
-            data-uf="hero-img"
-          />
+      <button type="button" class="back-button" data-uf="back" (click)="back()">
+        <fast-svg name="back" size="18" />
+        Back
+      </button>
+      <ui-detail-hero
+        [poster]="movie"
+        [posterAlt]="movie.title + ' poster'"
+        [backdrop]="movie.backdrop_path"
+      >
+        <div detailHeroHeading>
+          <h1 class="hero-title" data-uf="header-main">{{ movie.title }}</h1>
+          @if (movie.tagline) {
+            <p class="hero-tagline" data-uf="header-sub">{{ movie.tagline }}</p>
+          }
+          <ul class="hero-meta">
+            @if (movie.meta.rating) {
+              <li class="hero-rating">
+                <span aria-hidden="true">★</span>
+                {{ movie.meta.rating }}
+                <span class="sr-only">out of 10</span>
+              </li>
+            }
+            @if (movie.meta.year) {
+              <li>{{ movie.meta.year }}</li>
+            }
+            @if (movie.meta.runtime) {
+              <li>{{ movie.meta.runtime }}</li>
+            }
+            @if (movie.meta.language) {
+              <li>{{ movie.meta.language }}</li>
+            }
+          </ul>
         </div>
-        <div detailGridDescription>
-          <header>
-            <h1 data-uf="header-main">{{ movie.title }}</h1>
-            <h2 data-uf="header-sub">{{ movie.tagline }}</h2>
-          </header>
-          <section class="movie-detail--basic-infos">
-            <ui-star-rating [rating]="movie.vote_average" [showRating]="true"></ui-star-rating>
-            <div class="movie-detail--languages-runtime-release">
-              <strong>{{ movie.languages_runtime_release }}</strong>
-            </div>
-          </section>
-          <section>
-            <h3>The Genres</h3>
-            <div class="movie-detail--genres">
-              @for (genre of movie.genres; track genre.name) {
-                <a class="movie-detail--genres-link" [routerLink]="['/list/genre/', genre.id]">
-                  <fast-svg name="genre" style="margin-right: 0.5rem"></fast-svg>
-                  {{ genre.name }}
-                </a>
-              }
-            </div>
-          </section>
-          <section>
-            <h3>The Synopsis</h3>
-            <p>{{ movie.overview || 'There is no synopsis available...' }}</p>
-          </section>
-          <section>
-            <h3>The Cast</h3>
-            <div class="movie-detail--cast-list">
-              <button
-                aria-label="Scroll cast left"
-                (mousedown)="move(70)"
-                type="button"
-                role="button"
-                class="cast-list--btn"
-              >
-                «
-              </button>
-              <div #castListWrapper class="cast-list">
-                <!-- Nested, so the cast streams in without resending the block around it. -->
-                @defer (on immediate; hydrate when castList().value.length > 0) {
-                  @for (c of castList().value; track c.cast_id; let idx = $index) {
-                    <a
-                      [routerLink]="['/detail/person/', c.id]"
-                      (click)="$event.preventDefault()"
-                      [attr.data-uf]="'cast-' + idx"
-                      class="movie-detail--cast-actor"
-                      [attr.aria-label]="c.name"
-                    >
-                      <picture>
-                        <img
-                          [ngSrc]="c.imgSrc"
-                          [ngSrcset]="c.imgSrcset"
-                          [sizes]="c.imgSizes"
-                          [width]="c.imgWidth"
-                          [height]="c.imgHeight"
-                          [alt]="c.name"
-                          [title]="c.name"
-                        />
-                      </picture>
-                    </a>
-                  }
-                  @if (castList().loading) {
-                    <div class="loader"></div>
-                  }
-                }
-              </div>
-              <button
-                aria-label="Scroll cast right"
-                (mousedown)="move(-70)"
-                type="button"
-                role="button"
-                class="cast-list--btn"
-              >
-                »
-              </button>
-            </div>
-          </section>
-          <section class="movie-detail--ad-section-links">
-            @if (movie.homepage) {
-              <a class="btn" target="_blank" rel="noopener noreferrer" [href]="movie.homepage">
-                Website
-                <fast-svg class="btn__icon" name="website"></fast-svg>
-              </a>
-            }
-            @if (movie.imdb_id) {
-              <a class="btn" [target]="movie.target" rel="noopener noreferrer" [href]="movie.href">
-                IMDB
-                <fast-svg class="btn__icon" name="imdb"></fast-svg>
-              </a>
-            }
-            @if (movie.videoUrl) {
-              <button
-                type="button"
-                class="btn"
-                (mouseover)="ui.iframe('load')"
-                (focus)="ui.iframe('load')"
-                (click)="$event.preventDefault(); ui({ dialog: 'show', iframe: 'load' })"
-              >
-                Trailer
-                <fast-svg class="btn__icon" name="play"></fast-svg>
-              </button>
-            }
 
-            <dialog class="video" #trailerDialog id="trailer-dialog">
-              <button
-                aria-controls="trailer-dialog"
-                class="close functionality-only-button"
-                (click)="ui.dialog('close')"
-              >
-                &nbsp;
-              </button>
-              <!--
-            **🚀 Perf Tip for less resource usage:**
-            only render iframe if the user needs it (e.g. `@if` or `*ngIf`)
-            *ngIf="initIframe$ | async;"
-            -->
-              <!--
-            **🚀 Perf Tip for LCP:**
-            To get out the best performance use the native HTML attribute loading="lazy" instead of a directive.
-            This avoids bootstrap and template evaluation time and reduces scripting time in general.
-            -->
-              @if (loadIframe()) {
-                <iframe
-                  [bypassSrc]="movie.videoUrl"
-                  loading="lazy"
-                  width="460"
-                  height="230"
-                ></iframe>
-              }
-            </dialog>
-            <button aria-label="Back" data-uf="back" class="btn primary-button" (click)="back()">
-              <fast-svg class="btn__icon" name="back" size="1em"></fast-svg>&nbsp;Back
+        @if (movie.genres.length) {
+          <ul class="hero-chips" aria-label="Genres">
+            @for (genre of movie.genres; track genre.id) {
+              <li>
+                <a [routerLink]="['/list/genre/', genre.id]">{{ genre.name }}</a>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="hero-actions">
+          @if (movie.videoUrl) {
+            <button
+              type="button"
+              class="hero-action hero-action--primary"
+              (mouseover)="ui.iframe('load')"
+              (focus)="ui.iframe('load')"
+              (click)="ui({ dialog: 'show', iframe: 'load' })"
+            >
+              <fast-svg name="play" size="16" />
+              Trailer
             </button>
-          </section>
+          }
+          @if (movie.homepage) {
+            <a
+              class="hero-action"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="movie.homepage"
+            >
+              <fast-svg name="website" size="20" />
+              Website
+            </a>
+          }
+          @if (movie.imdb_id) {
+            <a
+              class="hero-action"
+              [target]="movie.target"
+              rel="noopener noreferrer"
+              [href]="movie.href"
+            >
+              <fast-svg name="imdb" size="20" />
+              IMDb
+            </a>
+          }
         </div>
-      </ui-detail-grid>
+      </ui-detail-hero>
+
+      <section class="detail-section">
+        <h2 class="detail-section-title">Synopsis</h2>
+        <p class="detail-prose">{{ movie.overview || 'There is no synopsis available.' }}</p>
+      </section>
+
+      <section class="detail-section">
+        <h2 class="detail-section-title">Cast</h2>
+        <!-- Nested, so the cast streams in without resending the block around it. -->
+        @defer (on immediate; hydrate when castList().value.length > 0) {
+          @if (castList().value.length) {
+            <ui-cast-list [cast]="castList().value" />
+          } @else if (castList().loading) {
+            <div class="loader"></div>
+          } @else {
+            <p>No cast information available.</p>
+          }
+        }
+      </section>
+
+      <dialog class="video" #trailerDialog id="trailer-dialog" (close)="ui.iframe('unload')">
+        <button
+          type="button"
+          aria-label="Close trailer"
+          class="close"
+          (click)="ui.dialog('close')"
+        ></button>
+        <!--
+          **🚀 Perf Tip for less resource usage:**
+          only render iframe if the user needs it (e.g. `@if (loadIframe())`).
+          Closing the dialog unloads it again, which also stops playback.
+        -->
+        @if (loadIframe()) {
+          <iframe
+            [bypassSrc]="movie.videoUrl"
+            loading="lazy"
+            width="460"
+            height="230"
+            [title]="movie.title + ' trailer'"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        }
+      </dialog>
     } @else {
       <div class="loader"></div>
     }
   }
 </article>
 <article class="recommendations">
-  <header>
-    <h1>Recommended</h1>
-    <h2>Movies</h2>
-  </header>
+  <h2 class="detail-section-title">More like this</h2>
   @defer (on immediate; hydrate when !recommendations().loading) {
     <ui-movie-list
       (paginate)="paginateRecommendations()"

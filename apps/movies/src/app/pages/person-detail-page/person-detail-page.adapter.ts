@@ -6,7 +6,14 @@ import { infiniteScroll } from '../../shared/cdk/infinite-scroll/infiniteScroll'
 import { rxActions } from '@rx-angular/state/actions';
 import { RouterState } from '../../shared/router/router.state';
 import { combineLatestWith, map, switchMap, withLatestFrom } from 'rxjs';
-import { W300H450 } from '../../data-access/images/image-sizes';
+import {
+  DETAIL_POSTER_SIZES,
+  DETAIL_POSTER_SRCSET,
+  POSTER_GRID_SIZES,
+  POSTER_GRID_SRCSET,
+  W300H450,
+} from '../../data-access/images/image-sizes';
+import { formatDate } from '../../shared/cdk/format/format';
 import { ImageTag } from '../../shared/cdk/image/image-tag.interface';
 import { addImageTag } from '../../shared/cdk/image/image-tag.transform';
 import { getIdentifierOfTypeAndLayoutUtil } from '../../shared/router/get-identifier-of-type-and-layout.util';
@@ -18,7 +25,19 @@ import { DiscoverResource } from '../../data-access/api/resources/discover.resou
 
 import { Movie } from '../../state/movie.state';
 
-export type MoviePerson = TMDBPersonModel & ImageTag;
+/** The facts in the hero's meta line. Each is empty when TMDB has no value. */
+export interface PersonMeta {
+  /** e.g. "Acting". */
+  department: string;
+  /** e.g. "Born 18 December 1963". */
+  born: string;
+  /** e.g. "Died 4 April 2023"; empty for living people. */
+  died: string;
+  /** e.g. "Shawnee, Oklahoma, USA". */
+  birthplace: string;
+}
+
+export type MoviePerson = TMDBPersonModel & ImageTag & { meta: PersonMeta };
 export type Actions = {
   paginate: void;
   toggleSorting: boolean;
@@ -33,12 +52,27 @@ export interface PersonDetailPageAdapterState {
   activeSorting: string;
 }
 
+function toPersonMeta(person: TMDBPersonModel): PersonMeta {
+  const born = formatDate(person.birthday);
+  const died = formatDate(person.deathday);
+
+  return {
+    department: person.known_for_department ?? '',
+    born: born && `Born ${born}`,
+    died: died && `Died ${died}`,
+    birthplace: person.place_of_birth ?? '',
+  };
+}
+
 function transformToPersonDetail(_res: TMDBPersonModel): MoviePerson {
-  return addImageTag(_res, {
+  const res = _res as MoviePerson;
+  res.meta = toPersonMeta(res);
+
+  return addImageTag(res, {
     pathProp: 'profile_path',
     dims: W300H450,
-    sizes: `(min-width: 901px) 15vw, 42vw`,
-    srcset: '154w, 185w, 342w, 500w, 780w',
+    sizes: DETAIL_POSTER_SIZES,
+    srcset: DETAIL_POSTER_SRCSET,
   });
 }
 
@@ -46,8 +80,8 @@ function transformToMovieModel(_res: TMDBMovieModel): Movie {
   return addImageTag(_res, {
     pathProp: 'poster_path',
     dims: W300H450,
-    sizes: '(min-width: 600px) 21vw, 15vw',
-    srcset: '185w, 342w',
+    sizes: POSTER_GRID_SIZES,
+    srcset: POSTER_GRID_SRCSET,
   });
 }
 
@@ -67,8 +101,9 @@ export class PersonDetailAdapter extends RxState<PersonDetailPageAdapterState> {
   readonly routedPersonCtx$ = this.routerPersonId$.pipe(
     switchMap(this.personState.personByIdCtx),
     map((ctx: WithContext<TMDBPersonModel>): WithContext<MoviePerson> => {
-      ctx.value &&
-        ((ctx as unknown as { value: unknown }).value = transformToPersonDetail(ctx.value));
+      if (ctx.value) {
+        (ctx as unknown as { value: unknown }).value = transformToPersonDetail(ctx.value);
+      }
       return ctx as unknown as WithContext<MoviePerson>;
     }),
   );

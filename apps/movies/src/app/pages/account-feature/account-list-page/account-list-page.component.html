@@ -5,7 +5,7 @@
   </header>
 
   <ui-grid-list>
-    @for (list of lists(); track trackById($index, list)) {
+    @for (list of lists(); track list.id) {
       <a
         class="ui-grid-list-item"
         [routerLink]="['/detail/list', list.id, list.number_of_items ? 'view' : 'add-remove-items']"

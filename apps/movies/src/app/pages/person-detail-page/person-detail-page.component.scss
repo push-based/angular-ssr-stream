@@ -1,42 +1,40 @@
-@use '../../ui/component/button/button';
 @use '../../ui/component/loader/loader';
-@use '../../ui/component/aspect-ratio/aspect-ratio';
-@use '../../ui/token/mixins/flex';
+@use '../../ui/pattern/detail-hero/detail-page';
 
 :host {
   width: 100%;
   display: block;
 }
 
-.movie-detail {
-  @media only screen and (max-width: 1500px) {
-    &--grid-item {
-      padding: 3rem;
-    }
-  }
-
-  &--ad-section-links {
-    .section--content {
-      @include flex.d-flex;
-      margin-right: auto;
-    }
-
-    .btn {
-      margin-right: 2rem;
-      @media only screen and (max-width: 1300px) {
-        margin-right: 1rem;
-      }
-    }
-
-    > .btn:last-child {
-      margin-right: 0;
-      float: right;
-    }
-  }
+// Six lines until "Read more" is pressed. Paragraph breaks are dropped
+// while clamped, so the cut never lands on a blank line.
+.biography-clamped {
+  display: -webkit-box;
+  white-space: normal;
+  overflow: hidden;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
 }
 
-.movie-detail--section {
-  margin-bottom: 3rem;
+.biography-toggle {
+  min-height: 44px;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--palette-secondary-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: 2px;
+  }
 }
 
 .select-wrapper {
@@ -85,5 +83,9 @@
 }
 
 .option .functionality-only-button {
+  display: block;
   width: 100%;
+  border: none;
+  background: none;
+  text-align: left;
 }

@@ -1,0 +1,32 @@
+// A quiet "← Back" control at the top of a detail page: text and icon in the
+// link colour, with the same hover tint and focus ring as the toolbar's
+// icon buttons.
+//
+// Global (used from styles.scss) rather than part of `_button.scss`, which
+// pages pull into their own stylesheets: this way it ships once.
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 1.6rem;
+  padding: 0 14px 0 10px;
+  border: none;
+  border-radius: 20px;
+  background-color: transparent;
+  color: var(--palette-secondary-main);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+
+  &:hover {
+    background-color: rgba(var(--palette-secondary-main-rgb), 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: 2px;
+  }
+}

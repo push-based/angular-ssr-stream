@@ -1,12 +1,20 @@
 <article>
-  <header>
-    @defer (on immediate; hydrate when headings().main) {
-      <h1 data-uf="header-main">{{ headings().main }}</h1>
-      <h2 data-uf="header-sub">{{ headings().sub }}</h2>
-    }
-  </header>
+  @defer (on immediate; hydrate when heading()) {
+    <h1 class="page-title" data-uf="header-main">{{ heading() }}</h1>
+  }
   @defer (on immediate; hydrate when listReady()) {
-    <ui-movie-list (paginate)="paginate()" [movies]="movies$"> </ui-movie-list>
+    @if (featured(); as movie) {
+      <ui-billboard [movie]="movie" [kicker]="featuredKicker()" />
+    }
+    <!--
+      With a billboard, its backdrop is the LCP image and gets the priority
+      fetch. The posters below it lazy-load so they don't compete with it.
+    -->
+    <ui-movie-list
+      (paginate)="paginate()"
+      [movies]="gridMovies()"
+      [withImgPriority]="featured() ? 0 : 2"
+    />
     @if (loading()) {
       <div class="loader"></div>
     }

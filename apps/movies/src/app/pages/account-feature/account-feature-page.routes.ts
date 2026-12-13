@@ -15,14 +15,17 @@ const ROUTES: Routes = [
     children: [
       {
         path: 'my-lists',
+        title: 'My lists',
         loadComponent: () => import('./account-list-page/account-list-page.component'),
       },
       {
         path: 'list/create',
+        title: 'New list',
         loadComponent: () => import('./list-create-page/list-create-page.component'),
       },
       {
         path: 'list/detail/:id',
+        title: 'My list',
         loadChildren: () => import('./list-detail-page/list-detail-page.routes'),
       },
     ],

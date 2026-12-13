@@ -1,0 +1,139 @@
+// The side menu's footer, pinned below its scrolling navigation. It is its own
+// component so the app shell's stylesheet stays within its size budget.
+
+:host {
+  display: block;
+}
+
+// Styled like the navigation rows above it (`.navigation a` in the app shell).
+.menu-footer--link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--palette-text-secondary);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background-color: var(--palette-action-hover);
+    color: var(--palette-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: -2px;
+  }
+
+  img {
+    flex: none;
+  }
+}
+
+// Shared focus ring for the footer's inline links and logos.
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+// Pinned below the scrolling navigation: source link, data attribution and
+// the credit.
+.menu-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--palette-divider);
+}
+
+// TMDB asks apps using its data to show its logo. The logo takes the text
+// colour, so it reads on both themes.
+.tmdb-attribution {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-left: 12px;
+  color: var(--palette-text-secondary);
+  transition: color 150ms ease-out;
+
+  &:hover {
+    color: var(--palette-text-primary);
+  }
+
+  @include focus-ring;
+}
+
+// "Made with ❤ by Chris / from push-based", modeled on the user-flow docs
+// footer credit. Two lines, so the logo gets a line of its own to centre on
+// instead of sitting on the text baseline.
+.made-by {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--palette-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 20px;
+
+  a {
+    color: var(--palette-secondary-main);
+    font-size: inherit;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    @include focus-ring;
+  }
+}
+
+.made-by-from {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// Brand red, one shade darker on light backgrounds to keep 4.5:1 contrast.
+.made-by-heart {
+  color: var(--pb-secondary-700);
+
+  :host-context(body.dark) & {
+    color: var(--pb-secondary-600);
+  }
+}
+
+// The logo's colours per theme, the same pairs the user-flow docs use.
+.made-by .made-by-brand {
+  display: inline-flex;
+  align-items: center;
+  --pb-logo-mark: var(--pb-brand-navy);
+  --pb-logo-red: var(--pb-secondary-600);
+  --pb-logo-word: var(--pb-brand-navy);
+  transition: opacity 150ms ease-out;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  :host-context(body.dark) & {
+    --pb-logo-mark: var(--pb-primary-300);
+    --pb-logo-word: var(--pb-neutral-100);
+  }
+}
+
+.pb-logo {
+  display: block;
+  width: auto;
+  height: 20px;
+}

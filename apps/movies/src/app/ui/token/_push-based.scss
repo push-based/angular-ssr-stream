@@ -1,0 +1,35 @@
+// push-based design system colours, as used by the user-flow docs
+// (push-based/user-flow, packages/docs/src/tokens.scss).
+//
+// Only the shades this app uses are listed. Components don't read these
+// directly: `_dark-light-mode.scss` maps them onto the `--palette-*` roles.
+
+:root {
+  --pb-primary-300: #c3b5fd;
+  --pb-primary-400: #a48afb;
+  --pb-primary-500: #875bf7;
+  --pb-primary-600: #7839ee;
+  --pb-primary-700: #6927da;
+
+  --pb-secondary-600: #ff003c;
+  --pb-secondary-700: #d70033;
+
+  --pb-neutral-50: #f8fafc;
+  --pb-neutral-100: #eef2f6;
+  --pb-neutral-200: #e3e8ef;
+  --pb-neutral-300: #cdd5df;
+  --pb-neutral-400: #9aa4b2;
+  --pb-neutral-500: #697586;
+  --pb-neutral-600: #4b5565;
+  --pb-neutral-700: #364152;
+  --pb-neutral-800: #202939;
+  --pb-neutral-900: #121926;
+  --pb-neutral-950: #0d121c;
+
+  --pb-warning-300: #fcd34d;
+  --pb-warning-400: #fbbf24;
+  --pb-warning-600: #d97706;
+  --pb-warning-800: #92400e;
+
+  --pb-brand-navy: #2d0064;
+}

@@ -1,64 +1,50 @@
 @use '../ui/token/mixins/media';
 @use '../ui/token/mixins/flex';
 
-.profile-button {
-  outline: none;
-  border: none;
-  color: var(--palette-secondary-main);
-  background-color: var(--palette-background-default);
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-
-  .focus-overlay {
-    position: absolute;
-    border-radius: 100%;
-    width: 200%;
-    height: 200%;
-  }
-
-  &:hover {
-    .focus-overlay {
-      background-color: rgba(var(--palette-secondary-main-rgb), 0.05);
-    }
-  }
-}
-
 .account-menu-dropdown {
   position: relative;
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--palette-background-default);
 
-  svg {
-    z-index: 2;
-    fill: var(--palette-secondary-main);
-  }
-
-  &:hover {
+  // Opens on hover (a tap, on touch screens) and when the button or a menu
+  // entry has keyboard focus.
+  &:hover,
+  &:focus-within {
     .profile-menu-content {
       visibility: visible;
       pointer-events: auto;
     }
   }
 
+  // Transparent, with the panel inside it. Its top padding is the gap under
+  // the button, and still counts as hovering, so the menu stays open while
+  // the pointer crosses over to it.
   .profile-menu-content {
     visibility: hidden;
-    width: 200px;
-    background: var(--palette-background-default);
     pointer-events: none;
     position: absolute;
     right: 0;
-    top: 30px;
-    min-width: 160px;
-    box-shadow: var(--theme-shadow-dropdown);
-    border: 1px solid var(--palette-divider);
-    background-color: var(--palette-background-paper);
+    top: 100%;
+    width: 220px;
+    padding-top: 8px;
     z-index: 1300;
   }
+}
+
+.profile-menu-panel {
+  padding: 6px;
+  border: 1px solid var(--palette-divider);
+  border-radius: 12px;
+  background-color: var(--palette-background-paper);
+  box-shadow: var(--theme-shadow-dropdown);
+}
+
+.profile-menu-loading {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--palette-text-secondary);
+  font-size: var(--text-sm);
 }
 
 .ui-toolbar {
@@ -86,6 +72,9 @@
       rgb(0 0 0 / 12%) 0 1px 10px 0;
     background-color: var(--palette-background-paper);
     height: 64px;
+    // Fixed on top of every page, so it shouldn't fade with the page during
+    // a page transition (`_view-transitions.scss`).
+    view-transition-name: toolbar;
   }
 
   @include media.isSmall {
@@ -96,11 +85,6 @@
   @include media.isXSmall {
     height: 56px;
     padding: 0 16px;
-    background-color: hsl(0deg 0% 0% / 0%);
-  }
-
-  &--action {
-    color: var(--palette-secondary-main);
   }
 
   &--widget-container {
@@ -108,10 +92,9 @@
     padding: 2rem;
     margin-left: auto;
 
-    > :not(:first-child) {
-      margin-left: 12px;
-      margin-right: 12px;
-    }
+    // The toolbar controls are all 44px icon buttons (`.icon-button`), whose
+    // round hover area already spaces the icons apart.
+    gap: 4px;
 
     a {
       @include flex.d-flex-v;
@@ -120,8 +103,13 @@
 
     @include media.isMobile {
       padding: 0;
-      > :not(:first-child) {
-        margin: 0 0 0 8px;
+    }
+
+    // On phones the open search needs the theme toggle's room, or it pushes
+    // the account button off screen. The toggle returns when the search closes.
+    @include media.isSmall {
+      &:has(ui-search-bar.opened) ui-dark-mode-toggle {
+        display: none;
       }
     }
   }
@@ -131,20 +119,49 @@ ui-side-drawer {
   grid-area: sidenav;
 }
 
-.menu-footer {
+// One row of the side menu: an icon and a label on a rounded, full-width
+// target, 44px tall for touch. `menu-footer` repeats it for its GitHub link.
+.navigation a {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--palette-text-secondary);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background-color: var(--palette-action-hover);
+    color: var(--palette-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: -2px;
+  }
 }
 
 .content-wrapper {
   grid-area: content;
 }
 
+// Room for the fixed toolbar on phones and tablets, matching its height
+// (64px, 56px on small phones) so pages start right under it.
 @include media.isMobile {
   .content-wrapper {
-    padding-top: 72px;
+    padding-top: 64px;
+  }
+}
+
+@include media.isSmall {
+  .content-wrapper {
+    padding-top: 56px;
   }
 }
 
@@ -152,6 +169,9 @@ ui-side-drawer {
   min-height: calc(100vh - 72px);
   width: 100%;
   contain: layout;
+  // Page transitions (`_view-transitions.scss`) animate this element on its
+  // own, while the menu and toolbar around it stay still.
+  view-transition-name: page;
 }
 
 :host {
@@ -165,83 +185,74 @@ ui-side-drawer {
   }
 }
 
-.tmdb-mark {
-  @include flex.d-flex-h;
-  margin: 16px 8px;
-
-  > img {
-    height: 3rem;
-  }
-}
-
-.navigation,
-.navigation-header {
-  @include media.isDesktop {
-    border-right: 1px solid var(--palette-action-disabled-background);
-  }
-}
-
 .navigation-header {
   display: none;
-  width: 100%;
-  height: 18rem;
-  margin-bottom: 2rem;
   place-items: center;
-
-  .logo-img {
-    max-width: 75%;
-  }
+  padding: 8px 0 24px;
+  border-radius: 12px;
 
   @include media.isDesktop {
     display: grid;
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: -2px;
+  }
+
+  // The ticket fills only the middle of its square icon: at 150px, a band of
+  // about 39px above and below is empty. Pull the rows up into it.
+  fast-svg {
+    display: block;
+    margin-block: -36px;
+  }
 }
 
 .navigation {
-  @include flex.d-flex;
+  display: flex;
   flex-direction: column;
+  gap: 2px;
   flex: 1;
   overflow: auto;
   /* At either end of the list, a drag stops there instead of moving the page. */
   overscroll-behavior: contain;
-  font-size: var(--text-md);
-  font-weight: bold;
   contain: content;
+  scrollbar-width: thin;
+  scrollbar-color: var(--palette-divider) transparent;
 
   a {
-    outline: none;
-    display: block;
-    margin-bottom: 0.5rem;
-    color: var(--palette-primary-dark);
+    // Off-screen rows skip rendering until scrolled to; 44px is their height.
     content-visibility: auto;
-    contain-intrinsic-size: 20px;
+    contain-intrinsic-size: auto 44px;
 
-    &.active,
-    &:active {
+    &.active {
+      background-color: rgba(var(--palette-secondary-main-rgb), 0.14);
       color: var(--palette-secondary-main);
-    }
-
-    &:hover {
-      text-decoration: underline;
     }
   }
 
   &--menu-item {
-    padding: 1rem 2rem;
-    line-height: 1;
     display: flex;
     align-items: center;
+    gap: 12px;
   }
 
   &--menu-item-icon {
-    margin-right: 5px;
-    width: 0.875em;
-    height: auto;
+    flex: none;
+    width: 20px;
+    height: 20px;
   }
 
   &--headline {
-    color: var(--palette-text-primary);
-    margin: 4rem 0 1rem 1rem;
-    font-size: var(--text-sm);
+    margin: 24px 12px 8px;
+    color: var(--palette-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    &:first-child {
+      margin-top: 8px;
+    }
   }
 }

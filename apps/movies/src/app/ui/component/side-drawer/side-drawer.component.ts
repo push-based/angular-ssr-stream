@@ -1,4 +1,4 @@
-import { Component, model, ViewEncapsulation } from '@angular/core';
+import { Component, model } from '@angular/core';
 
 import { BackdropComponent } from '../backdrop/backdrop.component';
 
@@ -6,13 +6,12 @@ import { BackdropComponent } from '../backdrop/backdrop.component';
   imports: [BackdropComponent],
   selector: 'ui-side-drawer',
   template: `
-    <ui-backdrop (click)="opened.set(false)" [opened]="opened()"></ui-backdrop>
+    <ui-backdrop (click)="opened.set(false)" [opened]="opened()" />
     <div class="side-drawer" [class.opened]="opened()">
-      <ng-content></ng-content>
+      <ng-content />
     </div>
   `,
-  styleUrls: ['./side-drawer.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated,
+  styleUrl: './side-drawer.component.scss',
 })
 export class SideDrawerComponent {
   readonly opened = model(false);

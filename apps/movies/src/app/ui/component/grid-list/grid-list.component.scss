@@ -1,57 +1,51 @@
-@use '../../../ui/token/mixins/flex';
+// A dense, poster-wall grid. Column widths here must stay in step with
+// `POSTER_GRID_SIZES` in `data-access/images/image-sizes.ts`, which tells the
+// browser how wide each poster is drawn.
 
 :host {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 35rem));
-  gap: 4rem 2rem;
-  place-content: space-between space-evenly;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 3.2rem 1.6rem;
   align-items: start;
-  margin: 4rem 0;
+  margin: 2rem 0 4rem;
   position: relative;
   contain: layout;
 
   @media only screen and (max-width: 600px) {
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 23rem));
-    justify-content: space-around;
-    gap: 4rem 1.5rem;
-  }
-
-  @media only screen and (max-width: 500px) {
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 18rem));
-    gap: 4rem 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.2rem;
   }
 
   &::ng-deep {
     .ui-grid-list-item {
-      @include flex.d-flex;
-      align-items: stretch;
+      display: flex;
       flex-direction: column;
-      transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) 0s;
+      align-items: stretch;
+      border-radius: 0.8rem;
+      outline-offset: 4px;
+      transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
-      &:after {
-        content: '';
-        position: absolute;
-        z-index: -99;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        transform: scaleY(0);
-        transform-origin: center top;
-        background-color: var(--palette-background-paper);
-        box-shadow:
-          rgb(0 0 0 / 20%) 0 2px 1px -1px,
-          rgb(0 0 0 / 14%) 0px 1px 1px 0px,
-          rgb(0 0 0 / 12%) 0px 1px 3px 0px;
+      img {
+        border-radius: 0.8rem;
       }
 
-      &:hover {
-        transform: scale(1.03);
-
-        &:after {
-          transform: scale(1);
-        }
+      // The whole tile scales, not just the poster: items use
+      // `content-visibility`, which would clip a poster growing past its tile.
+      // `transform` runs on the compositor, without layout or paint.
+      &:hover,
+      &:focus-visible {
+        transform: scale(1.04);
       }
+
+      &:focus-visible {
+        outline: 3px solid var(--palette-secondary-main);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::ng-deep .ui-grid-list-item {
+      transition: none;
     }
   }
 }

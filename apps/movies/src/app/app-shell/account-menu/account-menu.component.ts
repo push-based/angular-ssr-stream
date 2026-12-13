@@ -1,4 +1,4 @@
-import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { rxActions } from '@rx-angular/state/actions';
 import { AuthEffects } from '../../auth/auth.effects';
 import { RouterLink } from '@angular/router';
@@ -10,8 +10,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
   imports: [RouterLink],
   selector: 'ct-account-menu',
   templateUrl: './account-menu.component.html',
-  styleUrls: ['./account-menu.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated,
+  styleUrl: './account-menu.component.scss',
 })
 export default class AccountMenuComponent {
   private readonly authEffects = inject(AuthEffects);

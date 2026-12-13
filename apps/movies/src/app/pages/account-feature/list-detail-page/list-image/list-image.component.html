@@ -1,5 +1,5 @@
 <ui-grid-list class="movies-list--grid">
-  @for (movie of posters(); track trackByPosterId($index, movie)) {
+  @for (movie of posters(); track movie.id) {
     <button
       class="ui-grid-list-item"
       [class.selected]="movie.selected"
@@ -17,8 +17,7 @@
         [ngSrcset]="adapter.srcset"
         width="355"
         height="200"
-        alt="poster movie"
-        [title]="movie.title"
+        alt=""
       />
       <div class="movies-list--details">
         <h3 class="movies-list--details-title">

@@ -1,32 +1,34 @@
 import { selectSlice } from '@rx-angular/state/selections';
-import { Component, computed, inject, ViewEncapsulation } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { MovieListPageAdapter, MovieListPageModel } from './movie-list-page.adapter';
 import { MovieListComponent } from '../../ui/pattern/movie-list/movie-list.component';
-
-type Heading = { main: string; sub: string };
+import { BillboardComponent } from '../../ui/pattern/billboard/billboard.component';
+import { PageTitle } from '../../shared/router/page-title';
 
 @Component({
-  imports: [MovieListComponent],
+  imports: [MovieListComponent, BillboardComponent],
   selector: 'ct-movies-list',
   templateUrl: './movie-list-page.component.html',
-  styleUrls: ['./movie-list-page.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated,
+  styleUrl: './movie-list-page.component.scss',
 })
 export default class MovieListPageComponent {
   private readonly adapter = inject(MovieListPageAdapter);
+  private readonly pageTitle = inject(PageTitle);
 
   readonly movies$ = this.adapter.movies$;
   readonly loading$ = this.adapter.select('loading');
   private readonly route = toSignal(this.adapter.select(selectSlice(['identifier', 'type'])));
   private readonly genres = toSignal(this.adapter.select('genres'));
   /**
-   * Categories and searches take their heading from the URL, so it is in the
-   * shell. A genre needs its name from TMDB, so its heading streams in with
-   * the genre list.
+   * The page heading and tab title, e.g. "Popular" or "Science Fiction".
+   *
+   * Categories and searches take it from the URL, so it is in the shell. A
+   * genre needs its name from TMDB, so its heading streams in with the genre
+   * list.
    */
-  readonly headings = computed(() => toHeading(this.route(), this.genres()));
+  readonly heading = computed(() => toHeading(this.route(), this.genres()));
   readonly loading = toSignal(this.loading$, { initialValue: false });
 
   /**
@@ -39,21 +41,64 @@ export default class MovieListPageComponent {
     initialValue: false,
   });
 
+  private readonly movies = toSignal(this.movies$.pipe(map((movies) => movies ?? [])), {
+    initialValue: [],
+  });
+
+  /**
+   * Categories and genres open with the top movie as a billboard. Search
+   * results don't: a "#1 result" isn't a pick worth featuring.
+   */
+  readonly featured = computed(() =>
+    this.route()?.type === 'search' ? undefined : this.movies()[0],
+  );
+
+  /** The grid skips the featured movie so it isn't shown twice. */
+  readonly gridMovies = computed(() => {
+    const movies = this.movies();
+    return this.featured() ? movies.slice(1) : movies;
+  });
+
+  readonly featuredKicker = computed(() => `#1 in ${this.heading()}`);
+
+  constructor() {
+    effect(() => {
+      const heading = this.heading();
+      if (heading) {
+        this.pageTitle.set(heading);
+      }
+    });
+  }
+
   paginate() {
     this.adapter.paginate();
   }
 }
 
+/**
+ * The heading for a list route:
+ * - a category, from its identifier: "top_rated" → "Top rated"
+ * - a genre, by name, once the genres are there: "Science Fiction"
+ * - a search, with the query: Results for "matrix"
+ */
 function toHeading(
   route: Pick<MovieListPageModel, 'type' | 'identifier'> | undefined,
   genres: MovieListPageModel['genres'] | undefined,
-): Heading {
+): string {
   if (!route) {
-    return { main: '', sub: '' };
+    return '';
   }
   const { identifier, type } = route;
-  // a genre identifier is an id, mapped to its name once the genres are there
-  const main = type === 'genre' ? (genres?.[identifier]?.name ?? '') : identifier;
 
-  return { main: main.replace(/[-_]/, ' '), sub: type };
+  if (type === 'genre') {
+    return genres?.[identifier]?.name ?? '';
+  }
+  if (type === 'search') {
+    return `Results for “${identifier}”`;
+  }
+  return capitalize(identifier.replace(/[-_]/g, ' '));
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

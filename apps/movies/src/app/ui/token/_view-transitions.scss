@@ -1,0 +1,53 @@
+// Page transitions, started by the router (`withViewTransitions()` in
+// `app.config.ts`). Browsers without the API navigate without animation.
+//
+// View transition pseudo-elements live on the document, so these rules must be
+// global: component styles can't reach them.
+//
+// Only the page content moves (`view-transition-name: page`, on `.content` in
+// the app shell). The menu and the phone toolbar have names of their own, so
+// they hold still instead of fading out and back in with the page.
+//
+// The motion is a vertical shared-axis transition: the old page fades out
+// while drifting up, then the new one fades in rising from below. They don't
+// overlap, so two pages never sit half-visible on top of each other. Only
+// opacity and transform animate, which run on the compositor. It ends within
+// 300ms because the page doesn't take taps while a transition runs.
+
+$page-shift: 24px;
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-$page-shift);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY($page-shift);
+  }
+}
+
+// The old and new pages are usually different heights. Without this the group
+// would also animate its box from one height to the other; the slide is enough.
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: 100ms cubic-bezier(0.4, 0, 1, 1) both page-out;
+}
+
+::view-transition-new(page) {
+  animation: 200ms cubic-bezier(0, 0, 0.2, 1) 100ms both page-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

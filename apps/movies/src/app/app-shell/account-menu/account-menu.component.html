@@ -1,27 +1,22 @@
 @if (loggedIn()) {
-  <div><a [routerLink]="['account/list/create']">Create New List</a></div>
-  <div><a [routerLink]="['account/my-lists']">My Lists</a></div>
-  <div>
-    <a
-      data-uf="profile-menu-item-signout"
-      (click)="ui.signOut($event)"
-      title="sign out"
-      [routerLink]="'/list/category/popular'"
-    >
-      Logout
-    </a>
-  </div>
+  <a class="menu-item" [routerLink]="['account/list/create']">Create new list</a>
+  <a class="menu-item" [routerLink]="['account/my-lists']">My lists</a>
+  <a
+    class="menu-item"
+    data-uf="profile-menu-item-signout"
+    (click)="ui.signOut($event)"
+    [routerLink]="'/list/category/popular'"
+  >
+    Log out
+  </a>
 } @else {
-  <div><p>Guest Profile</p></div>
-  <div>
-    <button
-      type="button"
-      class="functionality-only-button"
-      data-uf="profile-menu-item-login"
-      (click)="ui.signIn($event)"
-      title="sign in"
-    >
-      Login
-    </button>
-  </div>
+  <p class="menu-label">Browsing as a guest</p>
+  <button
+    type="button"
+    class="menu-item"
+    data-uf="profile-menu-item-login"
+    (click)="ui.signIn($event)"
+  >
+    Log in with TMDB
+  </button>
 }

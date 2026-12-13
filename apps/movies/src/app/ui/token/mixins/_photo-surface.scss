@@ -1,0 +1,31 @@
+// A dark panel with text laid over a photo: the list billboard and the detail
+// hero. It stays dark whatever the page theme, because the dark scrim over the
+// photo is what keeps the text readable.
+
+/// Push-based neutral-950.
+$scrim: rgb(13, 18, 28);
+
+/// Re-points the theme tokens at light-on-dark values inside the panel, so
+/// global rules (`h1`, `section`, links) and projected content read correctly
+/// on the photo without per-element overrides.
+@mixin dark-surface {
+  --palette-text-primary: #fff;
+  --palette-text-secondary: rgba(255, 255, 255, 0.8);
+  --palette-secondary-main: var(--pb-primary-300);
+  --palette-secondary-main-rgb: 195, 181, 253;
+
+  background-color: $scrim;
+  color: var(--palette-text-primary);
+}
+
+/// Two gradients over the photo: one from the left, behind the text, and one
+/// from the bottom so the text still reads on narrow screens, where it covers
+/// the full width. Use it on a pseudo-element that covers the panel.
+@mixin scrim {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba($scrim, 0.92) 0%, rgba($scrim, 0.6) 40%, rgba($scrim, 0) 75%),
+    linear-gradient(0deg, rgba($scrim, 0.9) 0%, rgba($scrim, 0) 55%);
+}

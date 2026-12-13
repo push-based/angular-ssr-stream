@@ -1,101 +1,113 @@
-@use '../../token/mixins/flex';
+// A search button that widens into a search field when tapped.
+//
+// Closed, it looks like the toolbar's other icon buttons (`.icon-button`, whose
+// size and hover tint it reuses). Open, it is a tinted pill.
+//
+// Sizes are in px, not rem: the root font size is 57.5–62.5%, so rem values
+// came out at a 28px button and 7.7px text on phones. The text is 16px because
+// iOS Safari zooms the whole page into any focused input with smaller text.
 
 :host {
   display: contents;
+  --search-open-width: min(300px, 60vw);
+  // Shorter than the 44px button, so the open field sits inside the 56px
+  // phone header with room above and below. Still above the 24px minimum.
+  --search-open-height: 40px;
 }
 
 .form {
-  position: relative;
-  @include flex.d-flex-vh;
-  box-shadow: var(--theme-shadow-1);
-  background-color: var(--palette-secondary-dark);
-  border: 1px solid var(--palette-secondary-main);
-  width: 2rem;
+  display: flex;
+  align-items: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border: 1px solid transparent;
+  border-radius: calc(var(--icon-button-size) / 2);
+  background-color: transparent;
   cursor: pointer;
-  padding: 2rem;
-  height: 2rem;
   outline: none;
-  border-radius: 100px;
+  // The input inside stays laid out while the button is closed; strict
+  // containment clips it and keeps its layout from leaking to the toolbar.
   contain: strict;
-  transform: translateZ(0px);
-  will-change: width;
-  transition: width var(--theme-anim-duration-standard) var(--theme-anim-easing-easeInOut);
+  transition:
+    width var(--theme-anim-duration-standard) var(--theme-anim-easing-easeInOut),
+    background-color var(--theme-anim-duration-short) var(--theme-anim-easing-easeOut);
+
+  &:hover {
+    background-color: var(--icon-button-hover);
+  }
+
+  // Keyboard focus on the closed button, like the other icon buttons.
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: 2px;
+  }
 }
 
 .magnifier-button {
-  line-height: 0;
-  pointer-events: none;
-  cursor: none;
-  background-color: transparent;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--icon-button-size);
+  height: 100%;
+  padding: 0;
   border: none;
-  outline: none;
-  color: var(--palette-secondary-contrast-text);
+  background: transparent;
+  color: var(--palette-secondary-main);
+  // Sizes the icon, which is `1.125em`, to about 18px: the search glyph fills
+  // its whole box, so it would look larger than the 24px icons beside it.
+  font-size: 16px;
+  // Closed, a tap anywhere on the circle opens the form instead of submitting.
+  pointer-events: none;
 }
 
 .input {
-  font-size: var(--text-md);
-  font-weight: 300;
-  background-color: transparent;
-  width: 100%;
-  margin-left: 0;
-  color: var(--palette-secondary-contrast-text);
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  appearance: none;
   border: none;
-  transition: margin-left var(--theme-anim-duration-standard) var(--theme-anim-easing-easeInOut);
-}
-
-input:focus,
-input:active {
+  background: transparent;
+  color: var(--palette-text-primary);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
   outline: none;
+
+  &::placeholder {
+    color: var(--palette-text-secondary);
+  }
 }
 
-input::placeholder {
-  color: var(--palette-secondary-contrast-text);
-}
+:host.opened {
+  // While typing, the field's border is its focus indicator: a ring outside
+  // it would no longer fit the phone header.
+  .form {
+    width: var(--search-open-width);
+    height: var(--search-open-height);
+    border-radius: calc(var(--search-open-height) / 2);
+    background-color: var(--icon-button-hover);
+    cursor: auto;
 
-:host.opened .form {
-  width: 30rem;
-  cursor: auto;
-}
+    &:focus-within {
+      border-color: var(--palette-secondary-main);
+    }
+  }
 
-:host.opened .magnifier-button {
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-:host.opened .input {
-  margin-left: 1rem;
-  //cursor: pointer;
-}
-
-@media only screen and (max-width: 1300px) {
   .magnifier-button {
-    font-size: 1rem;
+    pointer-events: auto;
+    cursor: pointer;
   }
 
+  // Closed, the input has no width at all, so it is neither seen nor tapped;
+  // it is also out of the tab order (see the template) until the form opens.
   .input {
-    font-size: 1.25rem;
+    padding-right: 16px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .form {
-    padding: 1.5rem;
-    border: 1px solid hsl(0deg 0% 0% / 0%);
-    background-color: var(--palette-secondary-main);
-  }
-}
-
-@media only screen and (max-width: 900px) {
-  .input {
-    font-size: 1rem;
-  }
-}
-
-@media only screen and (max-width: 600px) {
-  .input {
-    font-size: 0.875rem;
-  }
-}
-
-@media only screen and (max-width: 500px) {
-  .form {
-    max-width: 16rem;
+    transition: none;
   }
 }

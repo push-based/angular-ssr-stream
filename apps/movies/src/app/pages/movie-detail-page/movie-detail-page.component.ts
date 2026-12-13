@@ -1,18 +1,19 @@
 import { selectSlice } from '@rx-angular/state/selections';
-import { Location, NgOptimizedImage } from '@angular/common';
-import { Component, ElementRef, inject, ViewEncapsulation, viewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, mergeWith } from 'rxjs';
 import { MovieCast, MovieDetailAdapter } from './movie-detail-page.adapter';
 import { rxActions } from '@rx-angular/state/actions';
 import { rxEffects } from '@rx-angular/state/effects';
-import { DetailGridComponent } from '../../ui/component/detail-grid/detail-grid.component';
-import { StarRatingComponent } from '../../ui/pattern/star-rating/star-rating.component';
+import { DetailHeroComponent } from '../../ui/pattern/detail-hero/detail-hero.component';
+import { CastListComponent } from '../../ui/pattern/cast-list/cast-list.component';
 import { MovieListComponent } from '../../ui/pattern/movie-list/movie-list.component';
 import { BypassSrcDirective } from '../../shared/cdk/bypass-src.directive';
 import { FastSvgComponent } from '@push-based/ngx-fast-svg';
 import { RouterLink } from '@angular/router';
 import { Movie } from '../../state/movie.state';
+import { PageTitle } from '../../shared/router/page-title';
 
 type CastListContext = {
   value: MovieCast[];
@@ -27,22 +28,21 @@ type RecommendationContext = {
 @Component({
   imports: [
     RouterLink,
-    NgOptimizedImage,
-    DetailGridComponent,
-    StarRatingComponent,
+    DetailHeroComponent,
+    CastListComponent,
     MovieListComponent,
     BypassSrcDirective,
     FastSvgComponent,
   ],
   selector: 'ct-movie',
   templateUrl: './movie-detail-page.component.html',
-  styleUrls: ['./movie-detail-page.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated,
+  styleUrl: './movie-detail-page.component.scss',
 })
 export default class MovieDetailPageComponent {
   private readonly location = inject(Location);
   private readonly adapter = inject(MovieDetailAdapter);
   private readonly effects = rxEffects();
+  private readonly pageTitle = inject(PageTitle);
 
   private readonly movieCtx$ = this.adapter.routedMovieCtx$;
   readonly ui = rxActions<{
@@ -97,28 +97,21 @@ export default class MovieDetailPageComponent {
     },
   );
 
-  readonly trailerDialog = viewChild<ElementRef>('trailerDialog');
-
-  readonly castListWrapper = viewChild<ElementRef<HTMLElement>>('castListWrapper');
+  readonly trailerDialog = viewChild<ElementRef<HTMLDialogElement>>('trailerDialog');
 
   constructor() {
+    effect(() => {
+      const title = this.movie()?.title;
+      if (title) {
+        this.pageTitle.set(title);
+      }
+    });
+
     this.effects.register(this.ui.dialog$.pipe(map((v) => v === 'show')), (openDialog) =>
       openDialog
         ? this.trailerDialog()?.nativeElement?.showModal()
         : this.trailerDialog()?.nativeElement.close(),
     );
-  }
-
-  move(increment: number) {
-    const castListWrapper = this.castListWrapper();
-    if (castListWrapper) {
-      const scrollLeft = castListWrapper.nativeElement.scrollLeft;
-      const newScrollLetf = scrollLeft - increment;
-      castListWrapper.nativeElement.scrollLeft =
-        newScrollLetf > 0
-          ? Math.max(0, newScrollLetf)
-          : Math.min(newScrollLetf, castListWrapper.nativeElement.children.length * increment);
-    }
   }
 
   back() {

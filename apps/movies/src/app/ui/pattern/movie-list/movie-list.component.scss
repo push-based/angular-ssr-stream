@@ -1,26 +1,41 @@
-@use '../../token/mixins/flex';
 @use '../../component/aspect-ratio/aspect-ratio';
 
-.movies-list {
-  contain: content;
-  &--details {
-    @include flex.d-flex-v;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 1.5rem 3rem;
-    @media only screen and (max-width: 500px) {
-      padding: 1.5rem;
-    }
+// Rating and title sit under the poster, left-aligned, like a streaming
+// service's catalogue rather than a framed card. The rating comes first so it
+// lines up across a row whatever the title's length.
+.movies-list--details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding-top: 0.8rem;
 
-    &-title {
-      text-align: center;
-      margin-bottom: 1rem;
-      line-height: 1.4;
-    }
+  // Smaller than the detail page's stars: five of them fit a phone tile.
+  ui-star-rating {
+    --star-size: 16px;
+  }
+
+  &-title {
+    margin: 0;
+    color: var(--palette-text-primary);
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+
+    // Two lines at most, so long titles keep every row the same height.
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 }
 
+// Off-screen tiles skip rendering until they scroll near. `auto` makes the
+// browser remember each tile's real height once it has been drawn, so the
+// scrollbar doesn't jump.
 .ui-grid-list-item {
   content-visibility: auto;
-  contain-intrinsic-size: 450px;
+  contain-intrinsic-size: auto 320px;
 }

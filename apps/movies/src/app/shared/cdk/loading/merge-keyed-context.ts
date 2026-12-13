@@ -1,3 +1,4 @@
+import { type Observable, scan } from 'rxjs';
 import { WithContext } from './context.interface';
 
 /**
@@ -22,4 +23,28 @@ export function mergeKeyedContext<T>(
   }
 
   return next;
+}
+
+/**
+ * `mergeKeyedContext` over every emission of a keyed fetch: what a store
+ * connects as the slice.
+ *
+ * The merging is done here, in the stream, and not in a projection given to
+ * `connect()`. A projection is handed the store's state, and the store applies
+ * what it is given on a queue: when a response arrives in the same turn as the
+ * action that asked for it, the three emissions of `withLoadingEmission()` are
+ * all projected from the state as it was before the first, and the last of
+ * them, `{ loading: false }`, replaces the value. That is how responses arrive
+ * from Angular's HTTP transfer cache, which answers synchronously.
+ */
+export function accumulateKeyedContext<T>(seed?: WithContext<Record<string, T>>) {
+  return (
+    updates$: Observable<Partial<WithContext<Record<string, T>>>>,
+  ): Observable<WithContext<Record<string, T>>> =>
+    updates$.pipe(
+      scan(
+        (slice, update) => mergeKeyedContext(slice, update),
+        seed as WithContext<Record<string, T>>,
+      ),
+    );
 }

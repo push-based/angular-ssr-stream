@@ -4,7 +4,7 @@ import { map } from 'rxjs';
 import { optimizedFetch } from '../shared/cdk/optimized-fetch';
 import { rxActions } from '@rx-angular/state/actions';
 import { withLoadingEmission } from '../shared/cdk/loading/withLoadingEmissions';
-import { mergeKeyedContext } from '../shared/cdk/loading/merge-keyed-context';
+import { accumulateKeyedContext } from '../shared/cdk/loading/merge-keyed-context';
 import {
   DiscoverResource,
   TMDBDiscoverResponse,
@@ -55,8 +55,8 @@ export class DiscoverState extends RxState<State> implements AppInitializer {
               withLoadingEmission(),
             ),
         ),
+        accumulateKeyedContext<TMDBDiscoverResponse>(),
       ),
-      (oldState, newPartial) => mergeKeyedContext(oldState?.genreMovies, newPartial),
     );
 
     this.connect(
@@ -70,8 +70,8 @@ export class DiscoverState extends RxState<State> implements AppInitializer {
               withLoadingEmission(),
             ),
         ),
+        accumulateKeyedContext<TMDBDiscoverResponse>(),
       ),
-      (oldState, newPartial) => mergeKeyedContext(oldState?.personMovies, newPartial),
     );
   }
 

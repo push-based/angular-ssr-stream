@@ -1,12 +1,12 @@
 import { RxState } from '@rx-angular/state';
-import { patch, toDictionary } from '@rx-angular/cdk/transformations';
+import { toDictionary } from '@rx-angular/cdk/transformations';
 import { inject, Service } from '@angular/core';
 import { filter, map } from 'rxjs';
 import { optimizedFetch } from '../shared/cdk/optimized-fetch';
 import { AppInitializer } from '../shared/cdk/app-initializer';
 import { rxActions } from '@rx-angular/state/actions';
 import { withLoadingEmission } from '../shared/cdk/loading/withLoadingEmissions';
-import { mergeKeyedContext } from '../shared/cdk/loading/merge-keyed-context';
+import { accumulateKeyedContext } from '../shared/cdk/loading/merge-keyed-context';
 import {
   CategoryResponse,
   MovieResource,
@@ -70,14 +70,8 @@ export class MovieState extends RxState<MovieModel> implements AppInitializer {
             );
           },
         ),
+        accumulateKeyedContext<MovieResponse>({ value: {}, loading: false }),
       ),
-      (oldState, newPartial) => {
-        const resultState = patch(oldState?.movies || { value: {}, loading: false }, newPartial);
-        if (resultState.value && oldState?.movies?.value) {
-          resultState.value = patch(oldState.movies.value, resultState.value);
-        }
-        return resultState;
-      },
     );
 
     this.connect(
@@ -96,8 +90,8 @@ export class MovieState extends RxState<MovieModel> implements AppInitializer {
               withLoadingEmission(),
             ),
         ),
+        accumulateKeyedContext<CategoryResponse>(),
       ),
-      (oldState, newPartial) => mergeKeyedContext(oldState?.categoryMovies, newPartial),
     );
   }
 

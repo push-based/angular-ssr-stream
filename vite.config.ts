@@ -18,7 +18,8 @@ export default defineConfig({
             { sourceTag: 'type:app', onlyDependOnLibsWithTags: ['type:package', 'type:lib'] },
             // Published packages can't reach into the private libs.
             { sourceTag: 'type:package', onlyDependOnLibsWithTags: ['type:package'] },
-            { sourceTag: 'type:lib', onlyDependOnLibsWithTags: ['type:lib'] },
+            // A private lib may build on a published package; `libs/fragments` does.
+            { sourceTag: 'type:lib', onlyDependOnLibsWithTags: ['type:lib', 'type:package'] },
             // The core runs anywhere: it never imports an adapter.
             { sourceTag: 'runtime:agnostic', onlyDependOnLibsWithTags: ['runtime:agnostic'] },
             {

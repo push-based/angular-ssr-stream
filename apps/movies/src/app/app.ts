@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { FragmentOutlet } from '@angular-ssr-stream/fragments';
 import { AppShellComponent } from './app-shell/app-shell.component';
 
 @Component({
   selector: 'app-root',
   template: `
     <app-shell>
-      <router-outlet />
+      <fragment-outlet />
     </app-shell>
   `,
-  imports: [RouterOutlet, AppShellComponent],
+  imports: [FragmentOutlet, AppShellComponent],
 })
 export class App {}

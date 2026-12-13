@@ -1,3 +1,4 @@
+import { fragmentsBuild } from '@angular-ssr-stream/fragments/vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { defineConfig, lazyPlugins } from 'vite-plus';
@@ -13,5 +14,8 @@ export default defineConfig({
       ],
     }),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    // One id for the browser bundle and the Worker, so a tab from before a
+    // deployment is not handed fragments of the new build.
+    fragmentsBuild(),
   ]),
 });

@@ -10,7 +10,7 @@ examples need no network and the delay is fixed.
 
 An example app supplies only what differs between runtimes: `index.html`,
 `src/main.ts`, its `app.config.ts` (the stream's providers come from
-`@push-based/angular-ssr-stream-core`, which a `type:lib` project can't import)
+`@push-based/angular-ssr-stream-core`, which this lib does not depend on)
 and its server entry.
 
 ```ts

@@ -59,6 +59,7 @@ to npm under `@push-based/`:
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `apps/movies`              | The TMDB movie browser. Deployed as the `angular-ssr-stream` Worker.                                       |
 | `apps/cloudflare-demo`     | Streamed hydration, step by step, with no external API. The `angular-ssr-stream-demo` Worker.              |
+| `apps/fragments-demo`      | Fragment navigation, a spike: one page's component rendered on the server per navigation. Not deployed.    |
 | `apps/docs`                | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                            |
 | `packages/core`            | `@push-based/angular-ssr-stream-core`: the streaming renderer, its inline runtime and the client.          |
 | `packages/cloudflare`      | `@push-based/angular-ssr-stream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding. |
@@ -72,6 +73,7 @@ to npm under `@push-based/`:
 | `apps/example-angular-cli` | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.            |
 | `compat`                   | An Angular CLI app and the script that checks the packages against one Angular version, for CI.            |
 | `libs/stream-example`      | `@angular-ssr-stream/stream-example`: the page every example renders, a shell and one slow widget.         |
+| `libs/fragments`           | `@angular-ssr-stream/fragments`: the fragment navigation spike: outlet, routes helper, server handler.     |
 | `libs/design-system`       | `@angular-ssr-stream/design-system`: the PushBased design system the demo and the docs share. Private.     |
 | `press-kit`                | The logo in every form: symbol, lockups, favicons and the social preview, with how to use them.            |
 | `nx.json`                  | Task defaults, cache inputs and outputs, and the release group.                                            |
@@ -145,9 +147,10 @@ toolchain more than a normal Angular app:
 
 ```bash
 pnpm install
-pnpm dev          # the movie browser
-pnpm dev:demo     # the demo
-pnpm dev:docs     # the docs
+pnpm dev            # the movie browser
+pnpm dev:demo       # the demo
+pnpm dev:fragments  # the fragment navigation demo
+pnpm dev:docs       # the docs
 ```
 
 The dev server runs each Worker in workerd, so SSR behaves as it does in
@@ -158,13 +161,14 @@ under `allowBuilds` in `pnpm-workspace.yaml`.
 
 At the root:
 
-| Script          | What it does                                                           |
-| --------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`      | `nx run movies:dev`                                                    |
-| `pnpm dev:demo` | `nx run cloudflare-demo:dev`                                           |
-| `pnpm dev:docs` | `nx run docs:dev`                                                      |
-| `pnpm build`    | `nx run-many -t build`: every app and package, with Nx's task cache    |
-| `pnpm ready`    | `vp check` (format, lint, type-aware lint, boundaries), then the build |
+| Script               | What it does                                                           |
+| -------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`           | `nx run movies:dev`                                                    |
+| `pnpm dev:demo`      | `nx run cloudflare-demo:dev`                                           |
+| `pnpm dev:fragments` | `nx run fragments-demo:dev`                                            |
+| `pnpm dev:docs`      | `nx run docs:dev`                                                      |
+| `pnpm build`         | `nx run-many -t build`: every app and package, with Nx's task cache    |
+| `pnpm ready`         | `vp check` (format, lint, type-aware lint, boundaries), then the build |
 
 Nx infers each project's targets from its `package.json` scripts, so run them
 as `pnpm nx <target> <project>` (`pnpm nx build movies`), or across the

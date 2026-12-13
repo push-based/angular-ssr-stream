@@ -22,6 +22,7 @@ import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
 import { HydrationStream } from './hydration-stream';
 import { RequestTracker } from './request-tracker';
 import { frameChunk, frameEventContract, frameRuntime } from './stream-runtime';
+import { nameTemplates } from './template-ids';
 
 /**
  * Bootstraps the application on the platform it is given: what an Angular CLI
@@ -186,6 +187,8 @@ export async function renderStreamingAngular(
     // Looked up before the render: Angular removes it when the shell has
     // nothing to replay.
     const contract = serverDocument.getElementById(EVENT_DISPATCH_CONTRACT_ID);
+    // So that a fragment another process renders later names them the same.
+    nameTemplates(applicationRef);
     let rendered = await ɵrenderInternal(platformRef, applicationRef);
     if (options.transformDocument !== undefined) {
       rendered = await options.transformDocument(rendered);

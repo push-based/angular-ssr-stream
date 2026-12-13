@@ -231,3 +231,34 @@ Angular's `renderApplication`, with incremental hydration switched off: the
 fallback for a streaming render that fails before it commits. `@defer` blocks
 are left for the client to render from the transfer state this render fills.
 See [When something goes wrong](../concepts/internals.md#when-something-goes-wrong).
+
+### Building blocks of the renderer
+
+```ts
+function nameTemplates(appRef: ApplicationRef): void;
+
+const MANUAL_DEFER_BLOCKS: Provider;
+
+class ServerDeferBlocks {
+  constructor(appRef: ApplicationRef);
+  render(): Promise<void>;
+}
+```
+
+Three pieces of the renderer, for code that renders Angular for hydration on
+the server itself. A page does not need them: `createStreamingHandler()` and
+`renderStreamingAngular()` use all three.
+
+- `nameTemplates()` gives the templates of the application's views ids that
+  are the same in every server process, before Angular serializes them. See
+  [Template names](../concepts/internals.md#template-names).
+- `MANUAL_DEFER_BLOCKS` is a provider that stops `@defer` blocks from rendering
+  by themselves on the server, and `ServerDeferBlocks.render()` then renders
+  every block with a `hydrate` trigger that has appeared since its last call,
+  between change detection passes. That is how the renderer avoids NG0600 from
+  a `hydrate when` block.
+
+They read Angular's internals and are exported for the fragment navigation
+spike in the repository
+([`libs/fragments`](../../../../../libs/fragments/README.md)).
+Treat them as unstable.

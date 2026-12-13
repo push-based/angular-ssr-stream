@@ -44,6 +44,28 @@ it runs.
 The shell carries `StreamInit` (`n`, `p`, and `a`, the application's `APP_ID`)
 inline in the runtime script.
 
+### Template names
+
+Hydration data refers to each template (the content of an `@if`, a `@for`, a
+`@defer` block, an `<ng-template>`) by an id. Angular's own are `t0`, `t1`, …:
+a counter in the server process, in the order that process first serialized
+them. The renderer names them before Angular does, in
+[`template-ids.ts`](../../../../../packages/core/src/server/template-ids.ts):
+`c2060624494.2` is the template in slot 2 of the component with that id, and a
+template inside it adds its own slot, `c2060624494.2.0`.
+
+These names are the same in every server process and in every render. One
+response always agrees with itself, so a page does not need that. Markup that
+another render sends to the same page later does, because the browser keeps
+the name it first learned for a template. The fragment navigation spike in the
+repository
+([`libs/fragments`](../../../../../libs/fragments/README.md))
+is built on it.
+
+The buffered fallback names its templates the same way. If naming fails on
+some release of Angular, the server warns once and the ids are Angular's again:
+a page hydrates as it did.
+
 ## What the server does on each flush
 
 [`streaming-angular-renderer.ts`](../../../../../packages/core/src/server/streaming-angular-renderer.ts)

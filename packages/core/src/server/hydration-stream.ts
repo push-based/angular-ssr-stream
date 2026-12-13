@@ -15,6 +15,7 @@ import {
   type StreamChunk,
   type StreamInit,
 } from '../client/stream-protocol';
+import { nameTemplates } from './template-ids';
 
 const NGH_DATA_KEY = makeStateKey<SerializedView[]>(NGH.dataKey);
 const NGH_DEFER_KEY = makeStateKey<Record<string, SerializedDeferBlock>>(NGH.deferKey);
@@ -178,6 +179,7 @@ export class HydrationStream {
   flush(pending: string[], done: boolean): StreamFlush | null {
     // The pass also says which event types the document's listeners need
     // replayed: the whole document's, every time.
+    nameTemplates(this.appRef);
     const replay = ɵannotateForHydration(this.appRef, this.doc);
     const pass = this.read((block) => ({
       clientId: `d${this.nextBlockNumber++}`,

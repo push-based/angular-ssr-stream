@@ -364,9 +364,17 @@ export class ComponentStyles {
 /**
  * Splits the serialized document at the closing `</body>`, so the first flush
  * can leave the body open for chunks to be appended into.
+ *
+ * The tag is found in the document itself, case-insensitively, and not by an
+ * index into `document.toLowerCase()`: lowercasing can change a string's
+ * length (`İ`, U+0130, becomes two code units), and an index from the
+ * lowercased copy would then cut the original in the wrong place.
  */
 export function splitOpenBodyDocument(document: string): OpenBodyDocument {
-  const terminalBodyIndex = document.toLowerCase().lastIndexOf('</body>');
+  let terminalBodyIndex = -1;
+  for (const match of document.matchAll(/<\/body>/gi)) {
+    terminalBodyIndex = match.index;
+  }
 
   if (terminalBodyIndex === -1) {
     throw new Error('Rendered document is missing a terminal </body></html> tail');

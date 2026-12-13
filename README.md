@@ -321,9 +321,11 @@ apart flush by flush, and the wire format. Their source is Markdown under
    the buffered render; look for the `[ssr]` log line.
 4. **Separate the steps to see the ordering.** TMDB answers in about 70 ms
    locally, so every chunk usually lands before anything interesting can
-   happen. To see a block hydrate after its chunk arrives, add a temporary
-   `delay()` in the server branch of `streamHttpInterceptor`, a different one
-   per URL. Remove it afterwards.
+   happen. To see a block hydrate after its chunk arrives, delay TMDB's answers
+   with a temporary wrapper around `globalThis.fetch` in the Worker entry, a
+   different delay per URL, and restart the dev server to remove it. Not in an
+   interceptor: there a delay lands on the wrong side of Angular's transfer
+   cache, and the chunks carry either every response at once or none.
 5. **Do not run the dev server and `preview` at the same time.** Both start
    workerd's inspector on port 9232, and the second one fails silently.
 

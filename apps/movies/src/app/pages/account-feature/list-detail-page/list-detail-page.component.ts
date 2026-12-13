@@ -8,7 +8,7 @@ import { ListDetailAdapter } from './list-detail-page.adapter';
   imports: [RouterLink, RouterOutlet, FastSvgComponent, RouterLinkActive],
   selector: 'ct-list-detail-page',
   templateUrl: './list-detail-page.component.html',
-  styleUrls: ['./list-detail-page.component.scss'],
+  styleUrl: './list-detail-page.component.scss',
 })
 export default class ListDetailPageComponent {
   public readonly adapter = inject(ListDetailAdapter);

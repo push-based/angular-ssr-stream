@@ -4,8 +4,12 @@
 @use 'app/ui/token/variables/zIndex';
 @use 'app/ui/token/variables/animations';
 @use 'app/ui/token/variables/shadow';
+@use 'app/ui/token/push-based';
 @use 'app/ui/token/dark-light-mode';
 @use 'app/ui/token/typography';
+@use 'app/ui/token/view-transitions';
+@use 'app/ui/component/icon-button/icon-button';
+@use 'app/ui/component/button/back-button';
 
 * {
   box-sizing: border-box;
@@ -25,9 +29,12 @@ body {
     color var(--duration) var(--timing),
     background-color var(--duration) var(--timing);
 
+  // Containment and a view transition name both make `.content` a stacking
+  // context, which would trap an open modal below the toolbar.
   &.modal-visible {
     .content {
       contain: none;
+      view-transition-name: none;
     }
   }
 }
@@ -39,10 +46,6 @@ body {
   html:has(.side-drawer.opened) {
     overflow: hidden;
   }
-}
-
-body.dark img:not([src*='.svg']) {
-  filter: var(--image-filter);
 }
 
 .select-wrapper {
@@ -82,4 +85,15 @@ body.dark img:not([src*='.svg']) {
       z-index: 1090;
     }
   }
+}
+
+// Visually hidden, still read by screen readers (e.g. "out of 10" after a
+// rating). Global so it ships once instead of in every component that needs it.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -4,7 +4,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { tmdbContentTypeInterceptor } from './data-access/api/tmdbContentTypeInterceptor';
 import { tmdbReadAccessInterceptor } from './auth/tmdb-http-interceptor.feature';
 import { provideTmdbImageLoader } from './data-access/images/image-loader';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy, withViewTransitions } from '@angular/router';
+import { PageTitleStrategy } from './shared/router/page-title';
 import { ROUTES } from './routes';
 import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
 import {
@@ -24,7 +25,12 @@ export const appConfig: ApplicationConfig = {
     ),
     provideTmdbImageLoader(),
     provideFastSVG({ url: (name: string) => `assets/svg-icons/${name}.svg` }),
-    provideRouter(ROUTES),
+    // Cross-fades between pages; the animation is in `ui/token/_view-transitions.scss`.
+    // The first navigation only hydrates the server-rendered page, so it isn't animated.
+    provideRouter(ROUTES, withViewTransitions({ skipInitialTransition: true })),
+    // Tab titles: "Fight Club · angular-ssr-stream movie browser" (see
+    // `shared/router/page-title.ts`).
+    { provide: TitleStrategy, useClass: PageTitleStrategy },
     provideClientHydration(
       withEventReplay(),
       // Every TMDB request carries the read access token, and Angular leaves

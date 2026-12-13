@@ -1,60 +1,76 @@
 <article>
   @defer (on immediate; hydrate when personCtx()?.value) {
     @if (personCtx()?.value; as person) {
-      <ui-detail-grid>
-        <div detailGridMedia>
-          <img
-            class="aspectRatio-2-3 fit-cover"
-            [ngSrc]="person.imgSrc"
-            [ngSrcset]="person.imgSrcset"
-            [sizes]="person.imgSizes"
-            [width]="person.imgWidth"
-            [height]="person.imgHeight"
-            priority="high"
-            alt="poster movie"
-            [title]="person?.name"
-            data-uf="hero-img"
-          />
-        </div>
-        <div detailGridDescription>
-          <header>
-            <h1>{{ person.name }}</h1>
-            <h2>{{ person.birthday }}</h2>
-          </header>
-          <section>
-            <h3>The Biography</h3>
-            <p>{{ person.biography || 'There is no synopsis available...' }}</p>
-          </section>
-          <section class="movie-detail--ad-section-links">
-            @if (person.imdb_id) {
-              <a
-                class="btn"
-                target="_blank"
-                rel="noopener noreferrer"
-                [href]="'https://www.imdb.com/person/' + person.imdb_id"
-              >
-                IMDB
-                <fast-svg class="btn__icon" name="imdb"></fast-svg>
-              </a>
+      <button type="button" class="back-button" data-uf="back" (click)="back()">
+        <fast-svg name="back" size="18" />
+        Back
+      </button>
+      <ui-detail-hero [poster]="person" [posterAlt]="person.name">
+        <div detailHeroHeading>
+          <h1 class="hero-title" data-uf="header-main">{{ person.name }}</h1>
+          <ul class="hero-meta">
+            @if (person.meta.department) {
+              <li>{{ person.meta.department }}</li>
             }
-            <button aria-label="Back" class="btn primary-button" (click)="back()">
-              <fast-svg name="back" size="1em"></fast-svg>&nbsp; Back
-            </button>
-          </section>
+            @if (person.meta.born) {
+              <li>{{ person.meta.born }}</li>
+            }
+            @if (person.meta.died) {
+              <li>{{ person.meta.died }}</li>
+            }
+            @if (person.meta.birthplace) {
+              <li>{{ person.meta.birthplace }}</li>
+            }
+          </ul>
         </div>
-      </ui-detail-grid>
+
+        @if (person.imdb_id) {
+          <div class="hero-actions">
+            <a
+              class="hero-action"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="'https://www.imdb.com/name/' + person.imdb_id"
+            >
+              <fast-svg name="imdb" size="20" />
+              IMDb
+            </a>
+          </div>
+        }
+      </ui-detail-hero>
+
+      <section class="detail-section">
+        <h2 class="detail-section-title">Biography</h2>
+        @if (person.biography) {
+          <p
+            id="person-biography"
+            class="detail-prose"
+            [class.biography-clamped]="biographyClamped()"
+          >
+            {{ person.biography }}
+          </p>
+          @if (biographyIsLong()) {
+            <button
+              type="button"
+              class="biography-toggle"
+              aria-controls="person-biography"
+              [attr.aria-expanded]="biographyExpanded()"
+              (click)="biographyExpanded.set(!biographyExpanded())"
+            >
+              {{ biographyExpanded() ? 'Show less' : 'Read more' }}
+            </button>
+          }
+        } @else {
+          <p>There is no biography available.</p>
+        }
+      </section>
     } @else {
       <div class="loader"></div>
     }
   }
 </article>
 <article>
-  <header>
-    @defer (on immediate; hydrate when personCtx()?.value) {
-      <h1>{{ personCtx()?.value?.name || '...' }} in</h1>
-    }
-    <h2>Movies</h2>
-  </header>
+  <h2 class="detail-section-title">Filmography</h2>
   @if (sortingModel(); as sorting) {
     <label for="sort">Sort</label>
     <div class="select-wrapper">
@@ -85,8 +101,7 @@
     </div>
   }
   @defer (on immediate; hydrate when !infiniteScrollRecommendations().loading) {
-    <ui-movie-list (paginate)="paginate()" [movies]="infiniteScrollRecommendations().results">
-    </ui-movie-list>
+    <ui-movie-list (paginate)="paginate()" [movies]="infiniteScrollRecommendations().results" />
     @if (infiniteScrollRecommendations().loading) {
       <div class="loader"></div>
     }

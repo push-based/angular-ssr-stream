@@ -1,62 +1,69 @@
+// Theme tokens. The theme is a `light` or `dark` class on <body>, set by
+// `ui-dark-mode-toggle` (dark is the default).
+//
+// Colours come from the push-based design system (`_push-based.scss`) and
+// follow the user-flow docs: slate neutrals, with purple for actions, links
+// and highlights. Pairs used for text keep WCAG AA contrast; buttons with
+// white text use primary-600, the lightest purple that reaches 4.5:1.
+
 body.light {
-  --palette-background-default: #fafafa;
-  --palette-text-primary: rgba(0, 0, 0, 0.87);
-  --palette-text-secondary: rgba(0, 0, 0, 0.54);
-  --palette-text-disabled: rgba(0, 0, 0, 0.38);
-  --palette-divider: rgba(0, 0, 0, 0.12);
-  --palette-action-active: rgba(0, 0, 0, 0.54);
-  --palette-action-hover: rgba(0, 0, 0, 0.04);
+  --palette-background-default: var(--pb-neutral-50);
+  --palette-text-primary: var(--pb-neutral-900);
+  --palette-text-secondary: var(--pb-neutral-600);
+  --palette-text-disabled: var(--pb-neutral-400);
+  --palette-divider: var(--pb-neutral-200);
+  --palette-action-active: var(--pb-neutral-600);
+  --palette-action-hover: rgba(18, 25, 38, 0.04);
   --palette-action-hover-opacity: 0.04;
-  --palette-action-selected: rgba(0, 0, 0, 0.08);
-  --palette-action-disabled: rgba(0, 0, 0, 0.26);
-  --palette-action-disabled-background: rgba(0, 0, 0, 0.12);
+  --palette-action-selected: rgba(18, 25, 38, 0.08);
+  --palette-action-disabled: rgba(18, 25, 38, 0.26);
+  --palette-action-disabled-background: var(--pb-neutral-200);
   --palette-background-paper: #fff;
-  --palette-primary-main: #14b8a2;
-  --palette-primary-main-rgb: 20, 184, 162;
-  --palette-primary-dark: #0e8071;
-  --palette-primary-light: #43c6b4;
-  --palette-primary-contrast-text: rgba(0, 0, 0, 0.87);
-  --palette-secondary-main: #b80040;
-  --palette-secondary-main-rgb: 184, 0, 64;
-  --palette-secondary-dark: #80002c;
-  --palette-secondary-light: #c63366;
+  --palette-primary-main: var(--pb-primary-600);
+  --palette-primary-main-rgb: 120, 57, 238;
+  --palette-primary-dark: var(--pb-neutral-700);
+  --palette-primary-light: var(--pb-primary-700);
+  --palette-primary-contrast-text: #fff;
+  --palette-secondary-main: var(--pb-primary-600);
+  --palette-secondary-main-rgb: 120, 57, 238;
+  --palette-secondary-dark: var(--pb-primary-700);
+  --palette-secondary-light: var(--pb-primary-500);
   --palette-secondary-contrast-text: #fff;
-  --palette-warning-main: #b5b800;
-  --palette-warning-dark: #575800;
-  --palette-warning-light: #c3c633;
+  --palette-warning-main: var(--pb-warning-600);
+  --palette-warning-dark: var(--pb-warning-800);
+  --palette-warning-light: var(--pb-warning-400);
   --palette-toggle-light-light: #ffb74d;
   --palette-custom-lightBlue: #add8e6;
-  --palette-warning-contrast-text: rgba(0, 0, 0, 0.87);
-  --background-blend-gradient: linear-gradient(rgba(255, 255, 255, 0) 68%, rgb(255, 255, 255) 100%);
+  --palette-warning-contrast-text: var(--pb-neutral-900);
+  --background-blend-gradient: linear-gradient(rgba(248, 250, 252, 0) 68%, #f8fafc 100%);
 }
 
 body.dark {
-  --image-filter: grayscale(0%);
-  --palette-background-default: #303030;
-  --palette-text-primary: #fff;
-  --palette-text-secondary: rgba(255, 255, 255, 0.7);
-  --palette-text-disabled: rgba(255, 255, 255, 0.5);
-  --palette-divider: rgba(255, 255, 255, 0.12);
-  --palette-action-active: #fff;
-  --palette-action-hover: rgba(255, 255, 255, 0.08);
+  --palette-background-default: var(--pb-neutral-950);
+  --palette-text-primary: var(--pb-neutral-50);
+  --palette-text-secondary: var(--pb-neutral-300);
+  --palette-text-disabled: var(--pb-neutral-500);
+  --palette-divider: var(--pb-neutral-800);
+  --palette-action-active: var(--pb-neutral-50);
+  --palette-action-hover: rgba(248, 250, 252, 0.08);
   --palette-action-hover-opacity: 0.08;
-  --palette-action-selected: rgba(255, 255, 255, 0.16);
-  --palette-action-disabled: rgba(255, 255, 255, 0.3);
-  --palette-action-disabled-background: rgba(255, 255, 255, 0.12);
-  --palette-background-paper: #424242;
-  --palette-primary-main: #41ead4;
-  --palette-primary-main-rgb: 65, 234, 212;
-  --palette-primary-dark: #fff;
-  --palette-primary-light: #67eedc;
-  --palette-primary-contrast-text: rgba(0, 0, 0, 0.87);
-  --palette-secondary-main: #ff206e;
-  --palette-secondary-main-rgb: 255, 32, 110;
-  --palette-secondary-dark: #b2164d;
-  --palette-secondary-light: #ff4c8b;
-  --palette-secondary-contrast-text: #fff;
-  --palette-warning-main: #fbff12;
-  --palette-warning-dark: #afb20c;
-  --palette-warning-light: #fbff41;
-  --palette-warning-contrast-text: rgba(0, 0, 0, 0.87);
-  --background-blend-gradient: linear-gradient(rgba(255, 255, 255, 0) 68%, rgb(48, 48, 48) 100%);
+  --palette-action-selected: rgba(248, 250, 252, 0.16);
+  --palette-action-disabled: rgba(248, 250, 252, 0.3);
+  --palette-action-disabled-background: var(--pb-neutral-800);
+  --palette-background-paper: var(--pb-neutral-900);
+  --palette-primary-main: var(--pb-primary-600);
+  --palette-primary-main-rgb: 120, 57, 238;
+  --palette-primary-dark: var(--pb-neutral-50);
+  --palette-primary-light: var(--pb-primary-700);
+  --palette-primary-contrast-text: #fff;
+  --palette-secondary-main: var(--pb-primary-300);
+  --palette-secondary-main-rgb: 195, 181, 253;
+  --palette-secondary-dark: var(--pb-primary-400);
+  --palette-secondary-light: var(--pb-primary-300);
+  --palette-secondary-contrast-text: var(--pb-neutral-950);
+  --palette-warning-main: var(--pb-warning-400);
+  --palette-warning-dark: var(--pb-warning-300);
+  --palette-warning-light: var(--pb-warning-300);
+  --palette-warning-contrast-text: var(--pb-neutral-950);
+  --background-blend-gradient: linear-gradient(rgba(13, 18, 28, 0) 68%, #0d121c 100%);
 }

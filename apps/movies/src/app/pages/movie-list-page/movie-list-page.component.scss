@@ -4,3 +4,9 @@
 :host {
   width: 100%;
 }
+
+// One line above the billboard: the billboard's "#1 in …" label already
+// repeats the list name, so the heading stays modest.
+.page-title {
+  margin: 0 0 2rem;
+}

@@ -10,7 +10,7 @@
     (input)="adapter.ui.search(itemInput.value)"
   />
   <ul class="results" [hidden]="!vm().showResults || !vm().searchResults.length">
-    @for (movie of vm().searchResults; track trackByMovieId($index, movie)) {
+    @for (movie of vm().searchResults; track movie.id) {
       <li class="item">
         <button class="poster" (click)="adapter.ui.addMovie(movie)">
           <img
@@ -19,7 +19,7 @@
             [ngSrcset]="adapter.srcset"
             [width]="movie.imgWidth"
             [height]="movie.imgHeight"
-            alt="poster movie"
+            [alt]="'Add ' + movie.title"
             [title]="movie.title"
           />
         </button>
@@ -30,12 +30,12 @@
 </fieldset>
 
 <ol class="list">
-  @for (item of vm().items; track trackByResultId($index, item)) {
+  @for (item of vm().items; track item.id) {
     <li class="item selected">
       <div class="box">
         {{ item.title }}
         <button class="delete" aria-label="Delete item" (click)="adapter.ui.deleteMovie(item)">
-          <fast-svg name="delete"></fast-svg>
+          <fast-svg name="delete" />
         </button>
       </div>
     </li>

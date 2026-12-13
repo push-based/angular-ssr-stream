@@ -1,0 +1,37 @@
+// A round button holding a single icon, as used across the toolbar.
+//
+// It is global, rather than a component, so plain `<button class="icon-button">`
+// elements in any template get it. Controls that aren't buttons but sit beside
+// them (the closed search) read the same custom properties to match.
+//
+// 44px is the touch target size WCAG 2.5.5 asks for; the icon inside is 24px.
+
+:root {
+  --icon-button-size: 44px;
+  --icon-button-icon-size: 24px;
+  --icon-button-hover: rgba(var(--palette-secondary-main-rgb), 0.12);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--palette-secondary-main);
+  cursor: pointer;
+  transition: background-color var(--theme-anim-duration-short) var(--theme-anim-easing-easeOut);
+
+  &:hover {
+    background-color: var(--icon-button-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--palette-secondary-main);
+    outline-offset: 2px;
+  }
+}

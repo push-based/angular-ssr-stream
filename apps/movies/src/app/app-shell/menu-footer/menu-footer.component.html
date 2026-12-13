@@ -1,0 +1,60 @@
+<footer class="menu-footer">
+  <a
+    class="menu-footer--link"
+    aria-label="angular-ssr-stream docs"
+    href="https://push-based.github.io/angular-ssr-stream/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <!-- A plain src: this app's image loader would send ngSrc to TMDB. -->
+    <img [src]="streamSymbol" alt="" width="20" height="20" loading="lazy" />
+    angular-ssr-stream
+  </a>
+  <a
+    class="menu-footer--link"
+    href="https://github.com/push-based/angular-ssr-stream"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <fast-svg name="github" size="20" />
+    Source on GitHub
+  </a>
+  <a
+    class="tmdb-attribution"
+    aria-label="Movie data from The Movie Database"
+    href="https://www.themoviedb.org/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <fast-svg name="tmdb-logo" width="75" height="30" />
+  </a>
+  <p class="made-by">
+    <span>
+      Made with <span class="made-by-heart" role="img" aria-label="love">❤</span> by
+      <a href="https://x.com/chrispholder" target="_blank" rel="noopener noreferrer">Chris</a>
+    </span>
+    <span class="made-by-from">
+      from
+      <a
+        class="made-by-brand"
+        href="https://www.push-based.io/?utm_source=angular-ssr-stream-movies&amp;utm_medium=menu&amp;utm_campaign=angular-ssr-stream"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <!--
+          The logo is a symbol in a cached asset, not inline markup, so it
+          doesn't add to every server-rendered page. Its colours come from the
+          --pb-logo-* properties, which inherit into the <use> tree.
+        -->
+        <svg
+          class="pb-logo"
+          viewBox="0 0 648.29997 242.30001"
+          role="img"
+          aria-label="push-based.io"
+        >
+          <use href="assets/images/push-based-logo.svg#logo" />
+        </svg>
+      </a>
+    </span>
+  </p>
+</footer>

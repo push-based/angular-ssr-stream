@@ -11,6 +11,7 @@ export const ROUTES: Routes = [
   },
   {
     path: 'detail/list/:identifier',
+    title: 'My list',
     loadChildren: () => import('./pages/account-feature/list-detail-page/list-detail-page.routes'),
   },
   {
@@ -23,6 +24,7 @@ export const ROUTES: Routes = [
   },
   {
     path: 'page-not-found',
+    title: 'Page not found',
     loadComponent: () => import('./pages/not-found-page/not-found-page.component'),
   },
   {

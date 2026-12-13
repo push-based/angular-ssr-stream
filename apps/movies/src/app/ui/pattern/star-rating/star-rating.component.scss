@@ -3,6 +3,9 @@
 :host {
   position: relative;
   @include flex.d-flex-vh;
+  // Never squeeze the stars: on narrow screens a shrunk row wrapped the
+  // fifth star onto its own line. Neighbours wrap around the rating instead.
+  flex-shrink: 0;
 
   &:hover .tooltip {
     visibility: visible;
@@ -21,6 +24,8 @@
 }
 
 .stars {
+  display: flex;
+  flex-wrap: nowrap;
   overflow: hidden;
   position: relative;
 }
@@ -30,8 +35,9 @@
   overflow: hidden;
   cursor: pointer;
   display: block;
-  float: left;
-  font-size: 24px;
+  // Lists of posters set a smaller size.
+  font-size: var(--star-size, 24px);
+  line-height: 1.2;
   color: var(--palette-warning-main);
 }
 

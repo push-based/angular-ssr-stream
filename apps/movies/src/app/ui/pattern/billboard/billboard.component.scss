@@ -1,0 +1,105 @@
+@use '../../token/mixins/photo-surface';
+
+// Always dark, whatever the page theme (see `_photo-surface.scss`).
+:host {
+  @include photo-surface.dark-surface;
+  --billboard-text: #fff;
+  --billboard-text-muted: rgba(255, 255, 255, 0.8);
+  --billboard-accent: var(--pb-primary-300);
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 32rem;
+  height: clamp(32rem, 42vw, 56rem);
+  margin-bottom: 4rem;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  contain: layout paint;
+}
+
+.billboard-backdrop {
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+:host::after {
+  @include photo-surface.scrim;
+}
+
+.billboard-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 56rem;
+  padding: 4rem;
+
+  @media screen and (max-width: 600px) {
+    padding: 2rem;
+  }
+}
+
+.billboard-kicker {
+  margin: 0 0 0.8rem;
+  color: var(--billboard-accent);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.billboard-title {
+  margin: 0;
+  color: var(--billboard-text);
+  font-size: clamp(3rem, 4.5vw, 5.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+
+.billboard-meta {
+  display: flex;
+  gap: 1.2rem;
+  margin: 1.2rem 0 0;
+  color: var(--billboard-text-muted);
+  font-size: 1.5rem;
+}
+
+// Three lines at most, so a long synopsis can't push the button out of view.
+.billboard-overview {
+  display: -webkit-box;
+  margin: 1.2rem 0 0;
+  overflow: hidden;
+  color: var(--billboard-text-muted);
+  font-size: 1.5rem;
+  line-height: 1.5;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+
+  @media screen and (max-width: 600px) {
+    display: none;
+  }
+}
+
+.billboard-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2rem;
+  padding: 0 2rem;
+  border-radius: 0.8rem;
+  background-color: #fff;
+  color: #000;
+  font-size: 1.5rem;
+  font-weight: 700;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.85);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--billboard-accent);
+    outline-offset: 3px;
+  }
+}

@@ -1,0 +1,150 @@
+// Shared by the movie and person pages: the content they project into
+// `ui-detail-hero` (title, meta line, genre chips, actions) and the sections
+// below it. Projected content is styled by the page that declares it, so
+// both pages `@use` this file.
+
+// --- Hero heading ---
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(2.8rem, 4.2vw, 5.6rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.hero-tagline {
+  margin: 0.8rem 0 0;
+  color: var(--palette-text-secondary);
+  font-size: var(--text-lg);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+// "★ 8.4 · 1999 · 2h 19m · English": one line that wraps between items.
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--palette-text-secondary);
+  font-size: var(--text-md);
+  line-height: 1.5;
+
+  // The dot trails each item, so a wrapped line never starts with one. The
+  // empty alt text keeps screen readers from reading "dot".
+  li:not(:last-child)::after {
+    content: '·' / '';
+    margin: 0 1rem;
+  }
+}
+
+.hero-rating {
+  color: var(--palette-text-primary);
+  font-weight: 700;
+
+  [aria-hidden] {
+    color: var(--pb-warning-400);
+  }
+}
+
+// --- Genres and actions (below the poster on phones) ---
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 1.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    color: var(--palette-text-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: background-color 150ms ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+  }
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-top: 2.4rem;
+}
+
+// Quiet outline buttons on the photo; `--primary` is the one filled action,
+// in the billboard's "More info" style.
+.hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 0.8rem;
+  background-color: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  &--primary {
+    border-color: #fff;
+    background-color: #fff;
+    color: #000;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}
+
+.hero-chips a,
+.hero-action {
+  &:focus-visible {
+    outline: 3px solid var(--palette-secondary-main);
+    outline-offset: 3px;
+  }
+}
+
+// --- Sections below the hero ---
+
+.detail-section {
+  max-width: 120rem;
+  margin: 0 0 4rem;
+}
+
+.detail-section-title {
+  margin: 0 0 1.2rem;
+  color: var(--palette-text-primary);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+// Long-form text: a comfortable line length, and TMDB's blank-line
+// paragraph breaks kept.
+.detail-prose {
+  max-width: 72ch;
+  margin: 0;
+  white-space: pre-line;
+}

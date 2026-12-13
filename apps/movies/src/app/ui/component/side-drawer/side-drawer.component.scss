@@ -17,13 +17,16 @@
   left: 0;
   top: 0;
   z-index: var(--theme-drawer-zIndex);
-  padding: 32px 16px 16px;
+  padding: 24px 12px 16px;
   overflow-y: auto;
   box-sizing: border-box;
   transition: transform var(--theme-anim-duration-short) var(--theme-anim-easing-easeOut);
   box-shadow: var(--theme-shadow-16);
   background-color: var(--palette-background-paper);
   transform: translateX(-100%);
+  // Page transitions (`_view-transitions.scss`) fade the page content; a name
+  // of its own keeps the menu steady instead of fading with it.
+  view-transition-name: side-drawer;
 
   & + footer {
     transition: transform var(--theme-anim-duration-short) var(--theme-anim-easing-easeOut);
@@ -33,6 +36,19 @@
   @include media.isDesktop {
     box-shadow: unset;
     background-color: transparent;
+    border-right: 1px solid var(--palette-divider);
+  }
+}
+
+// Below desktop width a closed drawer is only moved off screen. Hide it too,
+// so keyboard and screen reader users don't land on links they can't see.
+// Visibility flips after the slide-out ends, and at once when it opens.
+@media screen and (width < 1298px) {
+  .side-drawer:not(.opened) {
+    visibility: hidden;
+    transition:
+      transform var(--theme-anim-duration-short) var(--theme-anim-easing-easeOut),
+      visibility 0s linear var(--theme-anim-duration-short);
   }
 }
 

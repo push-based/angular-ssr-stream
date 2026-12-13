@@ -21,7 +21,11 @@ import { DiscoverResource } from '../../data-access/api/resources/discover.resou
 import { MovieResource } from '../../data-access/api/resources/movie.resource';
 import { SearchResource } from '../../data-access/api/resources/search.resource';
 import { GenreResource } from '../../data-access/api/resources/genre.resource';
-import { W154H205 } from '../../data-access/images/image-sizes';
+import {
+  W154H205,
+  POSTER_GRID_SIZES,
+  POSTER_GRID_SRCSET,
+} from '../../data-access/images/image-sizes';
 import { addImageTag } from '../../shared/cdk/image/image-tag.transform';
 import { TMDBMovieGenreModel } from '../../data-access/api/model/movie-genre.model';
 
@@ -36,8 +40,8 @@ function transformToMovieModel(_res: TMDBMovieModel): Movie {
   return addImageTag(_res as Movie, {
     pathProp: 'poster_path',
     dims: W154H205,
-    sizes: '(min-width: 600px) 21vw, 15vw',
-    srcset: '185w, 342w',
+    sizes: POSTER_GRID_SIZES,
+    srcset: POSTER_GRID_SRCSET,
   });
 }
 

@@ -265,9 +265,10 @@ list 246 / 246; one `/_fragment/…` request per step, none to TMDB, console
 empty. The tab title follows each fragment navigation ("Science Fiction ·
 angular-ssr-stream movie browser"), set by the page's own code as it hydrates.
 The view transition was on for all of it; what it looks like while it runs was
-not looked at, only the page after it. The Worker's crawler block from main now
-comes before the fragment handler too, so a crawler gets its `403` for a
-fragment as for a page; read from the code, not requested.
+not looked at, only the page after it. (The movie browser's view transitions
+were removed on 2026-12-15, so that a navigation shows as it happens.) The Worker's
+crawler block from main now comes before the fragment handler too, so a crawler
+gets its `403` for a fragment as for a page; read from the code, not requested.
 
 ### 3.2 Production builds
 

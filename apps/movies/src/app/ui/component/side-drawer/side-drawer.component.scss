@@ -24,9 +24,6 @@
   box-shadow: var(--theme-shadow-16);
   background-color: var(--palette-background-paper);
   transform: translateX(-100%);
-  // Page transitions (`_view-transitions.scss`) fade the page content; a name
-  // of its own keeps the menu steady instead of fading with it.
-  view-transition-name: side-drawer;
 
   & + footer {
     transition: transform var(--theme-anim-duration-short) var(--theme-anim-easing-easeOut);

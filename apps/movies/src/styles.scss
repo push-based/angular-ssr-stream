@@ -7,7 +7,6 @@
 @use 'app/ui/token/push-based';
 @use 'app/ui/token/dark-light-mode';
 @use 'app/ui/token/typography';
-@use 'app/ui/token/view-transitions';
 @use 'app/ui/component/icon-button/icon-button';
 @use 'app/ui/component/button/back-button';
 
@@ -29,12 +28,11 @@ body {
     color var(--duration) var(--timing),
     background-color var(--duration) var(--timing);
 
-  // Containment and a view transition name both make `.content` a stacking
-  // context, which would trap an open modal below the toolbar.
+  // Containment makes `.content` a stacking context, which would trap an open
+  // modal below the toolbar.
   &.modal-visible {
     .content {
       contain: none;
-      view-transition-name: none;
     }
   }
 }

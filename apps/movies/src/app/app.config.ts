@@ -4,7 +4,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { tmdbContentTypeInterceptor } from './data-access/api/tmdbContentTypeInterceptor';
 import { tmdbReadAccessInterceptor } from './auth/tmdb-http-interceptor.feature';
 import { provideTmdbImageLoader } from './data-access/images/image-loader';
-import { provideRouter, TitleStrategy, withViewTransitions } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 import { fragmentRoutes } from '@angular-ssr-stream/fragments';
 import { PageTitleStrategy } from './shared/router/page-title';
 import { ROUTES } from './routes';
@@ -28,9 +28,7 @@ export const appConfig: ApplicationConfig = {
     provideFastSVG({ url: (name: string) => `assets/svg-icons/${name}.svg` }),
     // Every route, under one that fetches the next page's markup from the
     // server before the router shows it; `<fragment-outlet />` hydrates it.
-    // Cross-fades between pages; the animation is in `ui/token/_view-transitions.scss`.
-    // The first navigation only hydrates the server-rendered page, so it isn't animated.
-    provideRouter(fragmentRoutes(ROUTES), withViewTransitions({ skipInitialTransition: true })),
+    provideRouter(fragmentRoutes(ROUTES)),
     // Tab titles: "Fight Club · angular-ssr-stream movie browser" (see
     // `shared/router/page-title.ts`).
     { provide: TitleStrategy, useClass: PageTitleStrategy },

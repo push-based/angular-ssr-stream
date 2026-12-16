@@ -35,7 +35,7 @@
     }
   },
   "release": {
-    "projects": ["packages/*"],
+    "projects": ["tag:type:package"],
     "projectsRelationship": "fixed",
     "releaseTag": {
       "pattern": "v{version}"

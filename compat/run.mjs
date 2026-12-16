@@ -253,7 +253,7 @@ function plainNavigation() {
 function packPackages(out) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const name of ['core', 'angular-cli', 'fragments']) {
+  for (const name of ['core', 'adapters/angular-cli', 'fragments']) {
     const dir = join(root, 'packages', name);
     run('pnpm', ['run', 'build'], dir);
     run('pnpm', ['pack', '--pack-destination', out], dir);

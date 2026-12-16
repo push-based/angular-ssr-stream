@@ -57,33 +57,33 @@ they are for: the demos in `apps/demos/` deploy as Workers, the examples in
 (`demo-movies`, `example-node`). Everything under `packages/` is published to
 npm under `@push-based/`:
 
-| Path                        | What                                                                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/demos/movies`         | The TMDB movie browser. The `angular-ssr-stream-movies` Worker.                                                                                               |
-| `apps/demos/streaming`      | Streamed hydration, step by step, with no external API. The `angular-ssr-stream-demo` Worker.                                                                 |
-| `apps/demos/fragments`      | Fragment navigation: one page's component rendered on the server per navigation. [Live](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/). |
-| `apps/docs`                 | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                               |
-| `packages/core`             | `@push-based/angular-ssr-stream-core`: the streaming renderer, its inline runtime and the client.                                                             |
-| `packages/cloudflare`       | `@push-based/angular-ssr-stream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                    |
-| `packages/node`             | `@push-based/angular-ssr-stream-node`: `node:http`, Connect and Express, with a Vite plugin for dev.                                                          |
-| `packages/fastify`          | `@push-based/angular-ssr-stream-fastify`: a Fastify plugin, and the route handler it is built on.                                                             |
-| `packages/nestjs`           | `@push-based/angular-ssr-stream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                          |
-| `packages/aws-lambda`       | `@push-based/angular-ssr-stream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                          |
-| `packages/nitro`            | `@push-based/angular-ssr-stream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
-| `packages/angular-cli`      | `@push-based/angular-ssr-stream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
-| `packages/fragments`        | `@push-based/angular-ssr-stream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                |
-| `apps/examples/*`           | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                                    |
-| `apps/examples/angular-cli` | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                               |
-| `compat`                    | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                               |
-| `libs/stream-example`       | `@angular-ssr-stream/stream-example`: the page every example renders, a shell and one slow widget.                                                            |
-| `libs/design-system`        | `@angular-ssr-stream/design-system`: the PushBased design system the demo and the docs share. Private.                                                        |
-| `press-kit`                 | The logo in every form: symbol, lockups, favicons and the social preview, with how to use them.                                                               |
-| `nx.json`                   | Task defaults, cache inputs and outputs, and the release group.                                                                                               |
-| `vite.config.ts`            | Workspace-wide lint (module boundaries included) and format settings.                                                                                         |
+| Path                            | What                                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/demos/movies`             | The TMDB movie browser. The `angular-ssr-stream-movies` Worker.                                                                                               |
+| `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `angular-ssr-stream-demo` Worker.                                                                 |
+| `apps/demos/fragments`          | Fragment navigation: one page's component rendered on the server per navigation. [Live](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/). |
+| `apps/docs`                     | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                               |
+| `packages/core`                 | `@push-based/angular-ssr-stream-core`: the streaming renderer, its inline runtime and the client.                                                             |
+| `packages/adapters/cloudflare`  | `@push-based/angular-ssr-stream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                    |
+| `packages/adapters/node`        | `@push-based/angular-ssr-stream-node`: `node:http`, Connect and Express, with a Vite plugin for dev.                                                          |
+| `packages/adapters/fastify`     | `@push-based/angular-ssr-stream-fastify`: a Fastify plugin, and the route handler it is built on.                                                             |
+| `packages/adapters/nestjs`      | `@push-based/angular-ssr-stream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                          |
+| `packages/adapters/aws-lambda`  | `@push-based/angular-ssr-stream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                          |
+| `packages/adapters/nitro`       | `@push-based/angular-ssr-stream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
+| `packages/adapters/angular-cli` | `@push-based/angular-ssr-stream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
+| `packages/fragments`            | `@push-based/angular-ssr-stream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                |
+| `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                                    |
+| `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                               |
+| `compat`                        | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                               |
+| `libs/stream-example`           | `@angular-ssr-stream/stream-example`: the page every example renders, a shell and one slow widget.                                                            |
+| `libs/design-system`            | `@angular-ssr-stream/design-system`: the PushBased design system the demo and the docs share. Private.                                                        |
+| `press-kit`                     | The logo in every form: symbol, lockups, favicons and the social preview, with how to use them.                                                               |
+| `nx.json`                       | Task defaults, cache inputs and outputs, and the release group.                                                                                               |
+| `vite.config.ts`                | Workspace-wide lint (module boundaries included) and format settings.                                                                                         |
 
 The core is runtime-agnostic: it speaks web `Request`, `Response` and streams,
 and nothing else. A runtime adapter only says how to fetch `index.html` and what
-the server entry looks like; `packages/cloudflare` is a single call to
+the server entry looks like; `packages/adapters/cloudflare` is a single call to
 the core's `createStreamingHandler()`. A runtime that already hands the server
 a web `Request` (Hono, Deno, Bun, Fastly, Vercel, Netlify, Azure Functions)
 needs no adapter at all: its docs page is a recipe around the core. The
@@ -343,7 +343,7 @@ Changes that touch Angular's internals also go through `compat/`; see
 ### Where things live
 
 All under `packages/core/src/`. The Cloudflare entry, `createStreamingWorker()`,
-is `packages/cloudflare/src/index.ts`: the handler, with the template read from
+is `packages/adapters/cloudflare/src/index.ts`: the handler, with the template read from
 `ASSETS`.
 
 `client/` runs in the browser, `server/` on the server, and `shared/` is what

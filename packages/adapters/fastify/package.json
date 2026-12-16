@@ -1,29 +1,32 @@
 {
-  "name": "@push-based/angular-ssr-stream-angular-cli",
+  "name": "@push-based/angular-ssr-stream-fastify",
   "version": "0.0.0",
-  "description": "Streamed SSR for Angular CLI apps: AngularAppEngine and AngularNodeAppEngine from @angular/ssr, with server-rendered routes streamed.",
+  "description": "Streamed SSR for Angular on Fastify: a plugin that renders every page route and streams it through Fastify's reply.",
   "keywords": [
     "angular",
     "ssr",
     "server-side-rendering",
     "streaming",
+    "streaming-ssr",
     "streamed-ssr",
     "hydration",
     "incremental-hydration",
-    "angular-cli",
-    "angular-ssr"
+    "fastify",
+    "fastify-plugin"
   ],
-  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/angular-cli",
+  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/fastify",
+  "bugs": {
+    "url": "https://github.com/push-based/angular-ssr-stream/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/push-based/angular-ssr-stream.git",
-    "directory": "packages/angular-cli"
+    "directory": "packages/adapters/fastify"
   },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./renderer": "./src/renderer.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -41,37 +44,33 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
-      "./renderer": {
-        "types": "./dist/renderer.d.ts",
-        "default": "./dist/renderer.js"
-      },
       "./package.json": "./package.json"
     }
   },
   "dependencies": {
-    "@push-based/angular-ssr-stream-core": "workspace:*"
+    "@push-based/angular-ssr-stream-core": "workspace:*",
+    "@push-based/angular-ssr-stream-node": "workspace:*"
   },
   "peerDependencies": {
-    "@angular/common": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
     "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
-    "@angular/router": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
-    "@angular/ssr": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0"
+    "fastify": "^5.0.0"
   },
   "devDependencies": {
     "@angular/common": "22.3.0-rc.0",
     "@angular/core": "22.3.0-rc.0",
     "@angular/platform-browser": "22.3.0-rc.0",
     "@angular/platform-server": "22.3.0-rc.0",
-    "@angular/router": "22.3.0-rc.0",
-    "@angular/ssr": "22.3.0-rc.0",
+    "@types/node": "^20.19.43",
+    "fastify": "5.12.8",
     "rxjs": "~7.8.0",
     "typescript": "~6.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-plus": "1.8.0"
   },
   "nx": {
     "tags": [
       "type:package",
-      "runtime:agnostic"
+      "runtime:fastify"
     ]
   }
 }

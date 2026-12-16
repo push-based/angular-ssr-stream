@@ -1,28 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SECTION_STATUS, type SectionStatus } from './docs/nav';
 
-/** What a part of the page is at one time: the words in the picture, and the colour that repeats them. */
-interface Face {
-  label: string;
-  says: string;
-  state: 'plain' | 'loading' | 'server' | 'hydrated' | 'stored';
-  /** When it replaces the one before it (`home-moments.css`); the first is there from the start. */
-  at?: 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
-}
-
 interface Moment {
-  id: string;
+  id: 'streaming' | 'fragments' | 'caching';
   when: string;
   title: string;
   text: string;
   status?: SectionStatus;
-  /** The line above the page: whose it is, or its address. */
-  bar: readonly Pick<Face, 'says' | 'at'>[];
-  parts: readonly (readonly Face[])[];
 }
 
-/** One made-up shop page, the same three parts in each moment. */
 const MOMENTS: readonly Moment[] = [
   {
     id: 'streaming',
@@ -30,22 +17,6 @@ const MOMENTS: readonly Moment[] = [
     title: 'Streaming',
     text: 'Send each part when it is ready.',
     status: SECTION_STATUS['streaming'],
-    bar: [{ says: '/shoes/red' }],
-    parts: [
-      [
-        { label: 'Menu', says: 'HTML', state: 'server' },
-        { label: 'Menu', says: 'hydrated', state: 'hydrated', at: 'a' },
-      ],
-      [
-        { label: 'Red shoes', says: 'HTML', state: 'server' },
-        { label: 'Red shoes', says: 'hydrated', state: 'hydrated', at: 'a' },
-      ],
-      [
-        { label: 'For you', says: 'loading', state: 'loading' },
-        { label: 'For you', says: 'HTML', state: 'server', at: 'b' },
-        { label: 'For you', says: 'hydrated', state: 'hydrated', at: 'c' },
-      ],
-    ],
   },
   {
     id: 'fragments',
@@ -53,20 +24,6 @@ const MOMENTS: readonly Moment[] = [
     title: 'Fragment navigation',
     text: 'Render only the part that changes.',
     status: SECTION_STATUS['fragments'],
-    bar: [{ says: '/shoes/red' }, { says: '/shoes/blue', at: 'd' }],
-    parts: [
-      [{ label: 'Menu', says: 'stays', state: 'plain' }],
-      [
-        { label: 'Red shoes', says: 'on screen', state: 'plain' },
-        { label: 'Blue shoes', says: 'HTML', state: 'server', at: 'd' },
-        { label: 'Blue shoes', says: 'hydrated', state: 'hydrated', at: 'e' },
-      ],
-      [
-        { label: 'For you', says: 'on screen', state: 'plain' },
-        { label: 'For you', says: 'HTML', state: 'server', at: 'd' },
-        { label: 'For you', says: 'hydrated', state: 'hydrated', at: 'e' },
-      ],
-    ],
   },
   {
     id: 'caching',
@@ -74,40 +31,101 @@ const MOMENTS: readonly Moment[] = [
     title: 'Render caching',
     text: 'Reuse the parts that stay the same.',
     status: SECTION_STATUS['caching'],
-    bar: [{ says: '/shoes/red, visitor 1' }, { says: '/shoes/red, visitor 2', at: 'f' }],
-    parts: [
-      [
-        { label: 'Menu', says: 'rendered', state: 'server' },
-        { label: 'Menu', says: 'reused', state: 'stored', at: 'f' },
-      ],
-      [
-        { label: 'Red shoes', says: 'rendered', state: 'server' },
-        { label: 'Red shoes', says: 'reused', state: 'stored', at: 'f' },
-      ],
-      [
-        { label: 'For you', says: 'rendered', state: 'server' },
-        { label: 'For you', says: 'rendered', state: 'server', at: 'f' },
-      ],
-    ],
   },
 ];
 
 /**
- * The home page's first drawing: one page at the three moments the project is
- * about, next to each other, each with the parts it deals with changing. It is
- * also the way to the three sections below it.
+ * The three features, each with a mark of its own: strands that cross on their
+ * way into a page, a piece that fits into one, and a stack whose lower layers
+ * stay. The marks are symbols, not figures: they have no words in them, and the
+ * line under each says what it is. What happens in detail is drawn in the three
+ * sections below, which the cards link to.
  *
- * A drawing of what happens, in turn from left to right; it has no clock, and
- * nothing in it is a measurement. It is all CSS, so it plays in the prerendered
- * page before Angular is there. It loops, so it can be paused; a reader who
- * asked for reduced motion gets each page at the time that says most.
+ * The logo's gradient is what the feature is about, grey is the rest of the page.
+ *
+ * Each mark plays once, in CSS, so it does in the prerendered page before
+ * Angular is there. It ends on the finished mark, which is also what a reader
+ * who asked for reduced motion gets. Pointing at a card plays it again.
  */
 @Component({
   selector: 'docs-home-moments',
   template: `
-    <ol class="moments" [class.moments--paused]="paused()">
+    <!-- One gradient for the three, in the coordinates of a mark. -->
+    <svg class="defs" aria-hidden="true">
+      <linearGradient
+        id="moment-brand"
+        gradientUnits="userSpaceOnUse"
+        x1="56"
+        y1="110"
+        x2="184"
+        y2="30"
+      >
+        <stop class="stop-a" />
+        <stop class="stop-b" offset="1" />
+      </linearGradient>
+      <linearGradient id="moment-brand-wide" href="#moment-brand" x1="10" x2="214" />
+    </svg>
+    <ol class="moments">
       @for (moment of moments; track moment.id) {
-        <li class="moment" [class]="'moment--' + moment.id">
+        <li class="moment" #card (pointerenter)="replay(card)">
+          @switch (moment.id) {
+            @case ('streaming') {
+              <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
+                <g class="slots">
+                  <rect x="143" y="28" width="70" height="20" rx="4" />
+                  <rect x="143" y="60" width="70" height="20" rx="4" />
+                  <rect x="143" y="92" width="70" height="20" rx="4" />
+                </g>
+                <!-- A strand over another has the panel's colour around it, as in the logo. -->
+                <g class="strands" stroke="url(#moment-brand-wide)">
+                  <path class="first" pathLength="1" d="M-140 70H28C70 70 88 38 128 38H134" />
+                  <path class="second gap" pathLength="1" d="M-140 102H28C70 102 88 70 128 70" />
+                  <path class="second" pathLength="1" d="M-140 102H28C70 102 88 70 128 70H134" />
+                  <path class="last gap" pathLength="1" d="M-140 38H28C76 38 80 102 128 102" />
+                  <path class="last" pathLength="1" d="M-140 38H28C76 38 80 102 128 102H134" />
+                </g>
+                <g fill="url(#moment-brand-wide)">
+                  <rect class="part part-1" x="142" y="27" width="72" height="22" rx="5" />
+                  <rect class="part part-2" x="142" y="59" width="72" height="22" rx="5" />
+                  <rect class="part part-3" x="142" y="91" width="72" height="22" rx="5" />
+                </g>
+              </svg>
+            }
+            @case ('fragments') {
+              <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
+                <rect class="page" x="56" y="20" width="128" height="100" rx="10" />
+                <g class="stays">
+                  <rect x="66" y="30" width="108" height="12" rx="4" />
+                  <rect x="66" y="50" width="26" height="60" rx="4" />
+                </g>
+                <g class="slots"><rect x="101" y="51" width="72" height="58" rx="5" /></g>
+                <rect class="old" x="100" y="50" width="74" height="60" rx="6" />
+                <rect
+                  class="new"
+                  x="100"
+                  y="50"
+                  width="74"
+                  height="60"
+                  rx="6"
+                  fill="url(#moment-brand)"
+                />
+              </svg>
+            }
+            @case ('caching') {
+              <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
+                <g class="layer" fill="url(#moment-brand)" stroke="url(#moment-brand)">
+                  <path d="M120 66 178 92 120 118 62 92Z" />
+                  <path class="gap" d="M120 44 178 70 120 96 62 70Z" />
+                  <path d="M120 44 178 70 120 96 62 70Z" />
+                </g>
+                <g class="layer top">
+                  <path class="gap" d="M120 22 178 48 120 74 62 48Z" />
+                  <path class="edge" d="M120 22 178 48 120 74 62 48Z" />
+                  <path class="face" d="M120 22 178 48 120 74 62 48Z" />
+                </g>
+              </svg>
+            }
+          }
           <p class="when text-subtitle">
             {{ moment.when }}
             @if (moment.status; as status) {
@@ -118,41 +136,23 @@ const MOMENTS: readonly Moment[] = [
             <a routerLink="/" [fragment]="moment.id">{{ moment.title }}</a>
           </p>
           <p class="text">{{ moment.text }}</p>
-          <!-- The line above says what the picture shows. -->
-          <div class="page" aria-hidden="true">
-            <div class="bar">
-              @for (line of moment.bar; track line.says) {
-                <span class="address" [class]="line.at ? 'at at-' + line.at : ''">{{
-                  line.says
-                }}</span>
-              }
-            </div>
-            @for (faces of moment.parts; track $index) {
-              <div class="part">
-                @for (face of faces; track $index) {
-                  <span
-                    class="face"
-                    [class]="'face--' + face.state + (face.at ? ' at at-' + face.at : '')"
-                    >{{ face.label }}<small>{{ face.says }}</small></span
-                  >
-                }
-              </div>
-            }
-          </div>
         </li>
       }
     </ol>
-    <p class="note">
-      <span>One page, at three moments. A drawing, not a measurement.</span>
-      <button type="button" class="toggle pb-btn pb-btn-ghost" (click)="paused.set(!paused())">
-        {{ paused() ? 'Play' : 'Pause' }}<span class="visually-hidden"> the animation</span>
-      </button>
-    </p>
   `,
   styleUrl: './home-moments.css',
   imports: [RouterLink],
 })
 export class HomeMoments {
   protected readonly moments = MOMENTS;
-  protected readonly paused = signal(false);
+
+  /** Plays a card's mark from the start, unless it is still playing. */
+  protected replay(card: HTMLElement): void {
+    const animations = card.getAnimations({ subtree: true });
+    if (animations.some((animation) => animation.playState === 'running')) return;
+    for (const animation of animations) {
+      animation.currentTime = 0;
+      animation.play();
+    }
+  }
 }

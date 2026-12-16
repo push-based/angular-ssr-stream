@@ -1,20 +1,25 @@
 /*
- * The home page's first drawing (home-moments.ts). A cycle is 10 s, for all of
- * it: the first page fills, then the second changes, then the third, then it
- * holds and starts again. The keyframes hold the times (1 s is 10%).
+ * The home page's three cards and their marks (home-moments.ts). A mark is
+ * drawn finished; the animations start it from before that, and play once.
  */
 :host {
-  /* What a colour means, as in the figures (figures/mock.css, figures/page-sketch.css). */
-  --server: var(--color-info-700);
-  --server-bg: var(--color-info-50);
-  --placeholder: var(--color-warning-700);
-  --placeholder-bg: var(--color-warning-50);
-  --hydrated: var(--color-success-700);
-  --hydrated-bg: var(--color-success-50);
-  --stored: var(--color-primary-700);
-  --stored-bg: var(--color-primary-50);
+  --panel: var(--color-surface-subtle);
   container-type: inline-size;
   display: block;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.stop-a {
+  stop-color: var(--color-secondary-500);
+}
+
+.stop-b {
+  stop-color: var(--color-primary-600);
 }
 
 .moments {
@@ -26,23 +31,24 @@
   list-style: none;
 }
 
-/* Its four rows are the list's, so the pages line up when a line above one wraps. */
+/* Its four rows are the list's, so the titles line up when a line above one wraps. */
 .moment {
   position: relative;
   display: grid;
   grid-row: span 4;
   grid-template-rows: subgrid;
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-subtle);
+  overflow: hidden;
+  padding-bottom: var(--space-5);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
 .when,
 .title,
-.text,
-.note {
+.text {
   margin: 0;
+  padding-inline: var(--space-5);
 }
 
 .when {
@@ -51,6 +57,7 @@
   align-items: center;
   align-content: start;
   gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-4);
   color: var(--color-primary-700);
 }
 
@@ -85,113 +92,77 @@
   line-height: 1.375rem;
 }
 
+/* Wider than its drawing, so the strands reach the card's edge at any width. */
+.mark {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: var(--space-44);
+  background: var(--panel);
+  box-shadow: 0 1px 0 var(--color-neutral-200);
+}
+
+.slots rect {
+  fill: var(--color-surface);
+  stroke: var(--color-neutral-300);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.gap {
+  fill: none;
+  stroke: var(--panel);
+}
+
+/* Streaming */
+
+.strands path {
+  fill: none;
+  stroke-width: 10;
+  stroke-dasharray: 1 1;
+}
+
+.strands .gap {
+  stroke-width: 18;
+}
+
+/* Fragment navigation */
+
 .page {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding: var(--space-2-5);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  fill: var(--color-surface);
+  stroke: var(--color-neutral-300);
+  stroke-width: 2;
 }
 
-/* What is drawn one over the other: an address, or a part at one time after another. */
-.bar,
-.part {
-  display: grid;
+.stays {
+  fill: var(--color-neutral-200);
 }
 
-.address,
-.face {
-  grid-area: 1 / 1;
+.old {
+  fill: var(--color-primary-200);
+  opacity: 0;
 }
 
-.address {
-  padding-inline: var(--space-1);
-  background: var(--color-surface);
-  color: var(--color-neutral-600);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1rem;
+/* Render caching */
+
+.layer path {
+  stroke-linejoin: round;
+  stroke-width: 8;
 }
 
-.face {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: var(--space-8);
-  padding-inline: var(--space-2-5);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-base);
-  background: var(--color-surface);
-  color: var(--color-text-heading);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  font-weight: 500;
+.layer .gap {
+  stroke-width: 20;
 }
 
-.face small {
-  color: var(--color-neutral-600);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 400;
+.layer .edge {
+  stroke: var(--color-neutral-300);
+  stroke-width: 10;
 }
 
-.face--loading {
-  border-style: dashed;
-  border-color: var(--placeholder);
-  background: var(--placeholder-bg);
-}
-
-.face--loading small {
-  color: var(--placeholder);
-}
-
-.face--server {
-  border-color: var(--server);
-  background: var(--server-bg);
-}
-
-.face--server small {
-  color: var(--server);
-}
-
-.face--hydrated {
-  border-color: var(--hydrated);
-  background: var(--hydrated-bg);
-}
-
-.face--hydrated small {
-  color: var(--hydrated);
-}
-
-.face--stored {
-  border-color: var(--stored);
-  background: var(--stored-bg);
-}
-
-.face--stored small {
-  color: var(--stored);
-}
-
-.note {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  color: var(--color-neutral-600);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-
-/* The same width for "Pause" and "Play", so the note does not move. */
-.toggle {
-  flex: none;
-  justify-content: center;
-  min-width: var(--space-16);
-  padding: var(--space-1) var(--space-3);
+.layer .face {
+  fill: var(--color-surface);
+  stroke: var(--color-surface);
+  stroke-width: 6;
 }
 
 @container (max-width: 38rem) {
@@ -200,159 +171,106 @@
   }
 
   .moment + .moment {
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 }
 
 /*
- * A later face covers the one before it. The page streams in at 1 s, 2.5 s and
- * 3 s; the click is answered at 4.5 s and hydrated at 5 s; the next visitor
- * comes at 6.5 s.
+ * Each is over in less than 5 s, so none needs a way to pause it. They hold
+ * their last frame: a finished animation that does not is gone, and could not be
+ * played again.
  */
-.at {
-  /* Not the shorthand: without a name in it, the build minifies it to `none`. */
-  animation-duration: 10s;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.at-a {
-  animation-name: at-a;
-}
-
-.at-b {
-  animation-name: at-b;
-}
-
-.at-c {
-  animation-name: at-c;
-}
-
-.at-d {
-  animation-name: at-d;
-}
-
-.at-e {
-  animation-name: at-e;
-}
-
-.at-f {
-  animation-name: at-f;
-}
-
-@keyframes at-a {
-  0%,
-  10% {
-    opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .strands path {
+    animation: draw 0.8s 0.3s ease-in-out both;
   }
-  12%,
-  95% {
+
+  .strands .second {
+    animation-delay: 0.6s;
+  }
+
+  /* The slow one: the page is there without it. */
+  .strands .last {
+    animation-delay: 1.9s;
+  }
+
+  .part {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: fill 0.35s 1s ease-out both;
+  }
+
+  .part-2 {
+    animation-delay: 1.3s;
+  }
+
+  .part-3 {
+    animation-delay: 2.6s;
+  }
+
+  .old {
+    animation: leave 0.4s 1s ease-in both;
+  }
+
+  .new {
+    animation: enter 0.7s 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  /* Two visitors: the layer on top is made anew for each. */
+  .top {
+    animation: renew 1.4s 0.8s ease-in-out 2 both;
+  }
+}
+
+/* From where a wide card starts; what is before that is never seen. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 0.6;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes leave {
+  from {
     opacity: 1;
   }
-  98%,
-  100% {
+  to {
     opacity: 0;
   }
 }
 
-@keyframes at-b {
-  0%,
-  25% {
+@keyframes enter {
+  from {
     opacity: 0;
+    transform: translateX(6rem);
   }
-  27%,
-  95% {
-    opacity: 1;
-  }
-  98%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes at-c {
-  0%,
   30% {
-    opacity: 0;
-  }
-  32%,
-  95% {
     opacity: 1;
-  }
-  98%,
-  100% {
-    opacity: 0;
   }
 }
 
-@keyframes at-d {
+@keyframes renew {
   0%,
-  45% {
-    opacity: 0;
-  }
-  47%,
-  95% {
+  15% {
     opacity: 1;
+    transform: none;
   }
-  98%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes at-e {
-  0%,
+  45%,
   50% {
     opacity: 0;
+    transform: translateY(-1.5rem);
   }
-  52%,
-  95% {
-    opacity: 1;
-  }
-  98%,
+  85%,
   100% {
-    opacity: 0;
-  }
-}
-
-@keyframes at-f {
-  0%,
-  65% {
-    opacity: 0;
-  }
-  67%,
-  95% {
     opacity: 1;
-  }
-  98%,
-  100% {
-    opacity: 0;
-  }
-}
-
-.moments--paused .at {
-  animation-play-state: paused;
-}
-
-/*
- * Reduced motion: nothing moves, and each page stands at the time that says
- * most: one part still loading, the new page just arrived, the second visitor.
- */
-@media (prefers-reduced-motion: reduce) {
-  .at {
-    animation-delay: -2s;
-    animation-play-state: paused;
-  }
-
-  .moment--fragments .at {
-    animation-delay: -4.8s;
-  }
-
-  .moment--caching .at {
-    animation-delay: -8s;
-  }
-
-  .toggle {
-    display: none;
+    transform: none;
   }
 }

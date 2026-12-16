@@ -53,7 +53,7 @@ jobs:
       # Builds the packages (`preVersionCommand`), bumps their versions,
       # writes the changelogs, commits, tags and creates the GitHub release.
       - run: >-
-          pnpm exec nx release ${{ inputs.specifier }} --skip-publish --yes
+          pnpm exec nx release ${{ inputs.specifier }} --skip-publish
           ${{ inputs.first-release && '--first-release' || '' }}
           ${{ inputs.dry-run && '--dry-run' || '' }}
         env:

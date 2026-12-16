@@ -16,13 +16,13 @@ import {
   ɵSERVER_CONTEXT,
   ɵrenderInternal,
 } from '@angular/platform-server';
-import { FOLLOWED_PENDING_TASKS } from '../client/followed-pending-tasks';
-import { SERVER_REQUEST_TRACKER } from '../client/server-request-tracker';
+import { FOLLOWED_PENDING_TASKS } from '../shared/followed-pending-tasks';
+import { SERVER_REQUEST_TRACKER } from '../shared/server-request-tracker';
 import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
-import { HydrationStream } from './hydration-stream';
+import { ChunkRenderer } from './chunk-renderer';
 import { RequestTracker } from './request-tracker';
-import { frameChunk, frameEventContract, frameRuntime } from './stream-runtime';
-import { nameTemplates } from './template-ids';
+import { frameChunk, frameEventContract, frameRuntime } from './inline-runtime';
+import { nameTemplates } from '../angular/template-ids';
 
 /**
  * Bootstraps the application on the platform it is given: what an Angular CLI
@@ -195,8 +195,8 @@ export async function renderStreamingAngular(
     }
     const { shell, tail } = splitOpenBodyDocument(rendered);
     warnIfEventReplayIsLost(serverDocument, contract !== null);
-    const stream = new HydrationStream(applicationRef, serverDocument);
-    const init = stream.begin(requestTracker.pending());
+    const chunks = new ChunkRenderer(applicationRef, serverDocument);
+    const init = chunks.begin(requestTracker.pending());
     const eventContract =
       contract !== null &&
       contract.parentNode === null &&
@@ -282,7 +282,7 @@ export async function renderStreamingAngular(
           }
 
           const done = requestTracker.idle;
-          const flush = stream.flush(requestTracker.pending(), done);
+          const flush = chunks.flush(requestTracker.pending(), done);
           // Taken after the flush: rendering the blocks it carries is what
           // adds the styles of components that are new to the page.
           const newStyles = styles.takeNew();

@@ -14,8 +14,8 @@ import {
   type StreamBlock,
   type StreamChunk,
   type StreamInit,
-} from '../client/stream-protocol';
-import { nameTemplates } from './template-ids';
+} from '../shared/stream-protocol';
+import { nameTemplates } from '../angular/template-ids';
 
 const NGH_DATA_KEY = makeStateKey<SerializedView[]>(NGH.dataKey);
 const NGH_DEFER_KEY = makeStateKey<Record<string, SerializedDeferBlock>>(NGH.deferKey);
@@ -122,7 +122,7 @@ export interface StreamFlush {
  * an unchanged block is sent on its own, so the client can take it even after
  * it has hydrated the block around it.
  */
-export class HydrationStream {
+export class ChunkRenderer {
   private readonly transferState: TransferState;
   private readonly records = new WeakMap<object, BlockRecord>();
   private readonly sentState = new Set<string>();

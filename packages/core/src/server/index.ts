@@ -13,4 +13,4 @@ export {
   renderStreamingAngular,
 } from './streaming-angular-renderer';
 export { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
-export { nameTemplates } from './template-ids';
+export { nameTemplates } from '../angular/template-ids';

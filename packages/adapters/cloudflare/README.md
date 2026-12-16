@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    src="https://raw.githubusercontent.com/push-based/ngstream/main/press-kit/logo/png/ngstream-logo.png"
     alt="NgStream"
     width="500"
   />
@@ -31,8 +31,8 @@ export default createStreamingWorker({
 }) satisfies ExportedHandler<Env>;
 ```
 
-- [The docs](https://push-based.github.io/angular-ssr-stream/): start with
-  [Cloudflare Workers](https://push-based.github.io/angular-ssr-stream/docs/getting-started/cloudflare-workers),
-  then [this package's API](https://push-based.github.io/angular-ssr-stream/docs/reference/cloudflare).
-- [The repository](https://github.com/push-based/angular-ssr-stream), with a demo
+- [The docs](https://push-based.github.io/ngstream/): start with
+  [Cloudflare Workers](https://push-based.github.io/ngstream/docs/getting-started/cloudflare-workers),
+  then [this package's API](https://push-based.github.io/ngstream/docs/reference/cloudflare).
+- [The repository](https://github.com/push-based/ngstream), with a demo
   and a real app that use it.

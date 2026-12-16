@@ -412,6 +412,6 @@ end-to-end tests against the build.
   and how they send a response. The end-to-end test against that runtime's own
   local tooling (`wrangler dev`, the platform's emulator) is the check for it.
 
-[The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/) shows
+[The demo](https://ngstream-demo.chris-holder.workers.dev/) shows
 by eye what these tests check: `/walkthrough` steps through each flush and each
 hydration, and `/inspect` logs them as they happen.

@@ -6,7 +6,7 @@ import { FragmentOutlet } from '@push-based/ngstream-fragments';
 import logo from '@ngstream/press-kit/symbol/ngstream-symbol.svg?no-inline';
 import { NavigationLogPanel } from './navigation-log';
 
-const REPO = 'https://github.com/push-based/angular-ssr-stream';
+const REPO = 'https://github.com/push-based/ngstream';
 
 /**
  * The shell: the header, the outlet and the log. A fragment holds none of it.

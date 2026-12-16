@@ -37,7 +37,7 @@ has:
 ```
 
 [How streaming works](../streaming/overview.md) steps through one page load,
-and [the streaming demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)
+and [the streaming demo](https://ngstream-demo.chris-holder.workers.dev/)
 does it live.
 
 ## Fragment navigation
@@ -56,7 +56,7 @@ provideRouter(fragmentRoutes(routes));
 
 [What a fragment is](../fragments/overview.md) says what that saves and what it
 costs, and
-[the fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)
+[the fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)
 logs what each navigation did.
 
 ## Render caching
@@ -73,12 +73,12 @@ do in the meantime.
 
 ## What you can look at
 
-- **[The streaming demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)**:
+- **[The streaming demo](https://ngstream-demo.chris-holder.workers.dev/)**:
   one slow widget, timed as it arrives and as it hydrates, then a walkthrough
   with a log and every flush of a real response.
-- **[The fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)**:
+- **[The fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)**:
   three pages, a log of every navigation, and a switch that turns fragments off.
-- **[Angular Movies](https://angular-ssr-stream-movies.chris-holder.workers.dev/)**:
+- **[Angular Movies](https://ngstream-movies.chris-holder.workers.dev/)**:
   a real app on the TMDB API that streams its first load and navigates by
   fragment.
 

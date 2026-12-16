@@ -5,7 +5,7 @@ import { App } from './app/app';
 import { config } from './app/app.config.server';
 import { crawlerRefused, isCrawler } from './crawlers';
 
-const allowedHosts = ['localhost', 'angular-ssr-stream-movies.chris-holder.workers.dev'];
+const allowedHosts = ['localhost', 'ngstream-movies.chris-holder.workers.dev'];
 
 /** Renders every page request as a streamed response; see `packages/core` for how. */
 const page = createStreamingWorker({

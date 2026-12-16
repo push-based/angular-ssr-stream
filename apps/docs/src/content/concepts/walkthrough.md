@@ -1,5 +1,5 @@
 To watch these steps happen in a browser, open
-[the demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/): its first
+[the demo](https://ngstream-demo.chris-holder.workers.dev/): its first
 page streams one widget and times each step, `/walkthrough` has one labelled box
 per behaviour described here and a live event log, and `/inspect` shows each
 flush of its response as it arrives. For the same thing cut down to two slow

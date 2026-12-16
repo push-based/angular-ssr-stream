@@ -11,7 +11,7 @@ const pages = createStreamingWorker({
   // withEventReplay() needs Angular's event dispatch contract in the template,
   // and the built index.html the Worker renders into doesn't have it.
   eventDispatchContract,
-  allowedHosts: ['localhost', 'angular-ssr-stream-demo.chris-holder.workers.dev'],
+  allowedHosts: ['localhost', 'ngstream-demo.chris-holder.workers.dev'],
 });
 
 /**

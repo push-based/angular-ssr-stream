@@ -134,7 +134,7 @@ app runs:
 - [Why stream out of order](why-stream-out-of-order.md): the same page sent
   three ways on one clock, what streaming buys it, and the fifteen years of
   frameworks that did it first.
-- [The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/) streams
+- [The demo](https://ngstream-demo.chris-holder.workers.dev/) streams
   a real widget into an open page, and times each step.
 
 ## What streaming does not do
@@ -166,7 +166,7 @@ curl -N https://your-app.example/a-slow-page
 Nothing and then the whole document is a page sent whole. The top of the
 document at once and the rest in pieces is a streamed one.
 [Troubleshooting](../guides/debugging.md) goes further, and the demo's
-[response inspector](https://angular-ssr-stream-demo.chris-holder.workers.dev/inspect)
+[response inspector](https://ngstream-demo.chris-holder.workers.dev/inspect)
 shows every flush of a real response with the time it arrived.
 
 [roadmap]: https://angular.dev/roadmap

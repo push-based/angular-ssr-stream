@@ -1,5 +1,5 @@
 No release is out yet. Until the first one, the packages are only available as
-source in [the repository](https://github.com/push-based/angular-ssr-stream).
+source in [the repository](https://github.com/push-based/ngstream).
 This page says how releases will work, and how to upgrade.
 
 ## One version for every package
@@ -28,7 +28,7 @@ npm install @push-based/ngstream-core@next
 
 Each release has its notes in two places:
 
-- [GitHub releases](https://github.com/push-based/angular-ssr-stream/releases),
+- [GitHub releases](https://github.com/push-based/ngstream/releases),
   for the whole group: every change since the last release, by package.
 - Each package's `CHANGELOG.md`, in its folder under `packages/` in the
   repository: the changes to that package.

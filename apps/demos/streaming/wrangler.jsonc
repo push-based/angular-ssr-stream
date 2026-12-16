@@ -4,7 +4,7 @@
  */
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "angular-ssr-stream-demo",
+  "name": "ngstream-demo",
   "main": "./src/worker.ts",
   "compatibility_date": "2026-09-07",
   "assets": {

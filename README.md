@@ -21,16 +21,16 @@ sends it whole; this works on the parts of a page, at three moments of a visit:
 
 The repo holds the packages, their docs, and the apps that use them:
 
-- **[The docs](https://push-based.github.io/angular-ssr-stream/)** explain
+- **[The docs](https://push-based.github.io/ngstream/)** explain
   each of the three, how to set it up on your server, how to run it in
   production, and the API.
-- **[The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)** shows
+- **[The demo](https://ngstream-demo.chris-holder.workers.dev/)** shows
   it happening, which a static page cannot: a widget streamed into an open
   page and timed, a walkthrough with a log of each step, and every flush of a
   response as it arrives.
-- **[The fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)**
+- **[The fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)**
   logs what each navigation fetched, with a switch that turns fragments off.
-- **[The movie browser](https://angular-ssr-stream-movies.chris-holder.workers.dev/)** is
+- **[The movie browser](https://ngstream-movies.chris-holder.workers.dev/)** is
   a real app, on the TMDB API, that streams its first load and navigates by
   fragment.
 
@@ -71,29 +71,29 @@ they are for: the demos in `apps/demos/` deploy as Workers, the examples in
 (`demo-movies`, `example-node`). Everything under `packages/` is published to
 npm under `@push-based/`:
 
-| Path                            | What                                                                                                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/demos/movies`             | The TMDB movie browser. The `ngstream-movies` Worker.                                                                                                         |
-| `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `ngstream-demo` Worker.                                                                           |
-| `apps/demos/fragments`          | Fragment navigation: one page's component rendered on the server per navigation. [Live](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/). |
-| `apps/docs`                     | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                               |
-| `packages/core`                 | `@push-based/ngstream-core`: the streaming renderer, its inline runtime and the client.                                                                       |
-| `packages/adapters/cloudflare`  | `@push-based/ngstream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                              |
-| `packages/adapters/node`        | `@push-based/ngstream-node`: `node:http`, Connect and Express, with a Vite plugin for dev.                                                                    |
-| `packages/adapters/fastify`     | `@push-based/ngstream-fastify`: a Fastify plugin, and the route handler it is built on.                                                                       |
-| `packages/adapters/nestjs`      | `@push-based/ngstream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                                    |
-| `packages/adapters/aws-lambda`  | `@push-based/ngstream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                                    |
-| `packages/adapters/nitro`       | `@push-based/ngstream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                                        |
-| `packages/adapters/angular-cli` | `@push-based/ngstream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                                |
-| `packages/fragments`            | `@push-based/ngstream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                          |
-| `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                                    |
-| `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                               |
-| `compat`                        | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                               |
-| `libs/stream-example`           | `@ngstream/stream-example`: the page every example renders, a shell and one slow widget.                                                                      |
-| `libs/design-system`            | `@ngstream/design-system`: the PushBased design system the demo and the docs share. Private.                                                                  |
-| `press-kit`                     | The logo in every form: symbol, lockups, favicons and the social preview, with how to use them.                                                               |
-| `nx.json`                       | Task defaults, cache inputs and outputs, and the release group.                                                                                               |
-| `vite.config.ts`                | Workspace-wide lint (module boundaries included) and format settings.                                                                                         |
+| Path                            | What                                                                                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/demos/movies`             | The TMDB movie browser. The `ngstream-movies` Worker.                                                                                               |
+| `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `ngstream-demo` Worker.                                                                 |
+| `apps/demos/fragments`          | Fragment navigation: one page's component rendered on the server per navigation. [Live](https://ngstream-fragments-demo.chris-holder.workers.dev/). |
+| `apps/docs`                     | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                     |
+| `packages/core`                 | `@push-based/ngstream-core`: the streaming renderer, its inline runtime and the client.                                                             |
+| `packages/adapters/cloudflare`  | `@push-based/ngstream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                    |
+| `packages/adapters/node`        | `@push-based/ngstream-node`: `node:http`, Connect and Express, with a Vite plugin for dev.                                                          |
+| `packages/adapters/fastify`     | `@push-based/ngstream-fastify`: a Fastify plugin, and the route handler it is built on.                                                             |
+| `packages/adapters/nestjs`      | `@push-based/ngstream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                          |
+| `packages/adapters/aws-lambda`  | `@push-based/ngstream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                          |
+| `packages/adapters/nitro`       | `@push-based/ngstream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
+| `packages/adapters/angular-cli` | `@push-based/ngstream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
+| `packages/fragments`            | `@push-based/ngstream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                |
+| `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                          |
+| `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                     |
+| `compat`                        | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                     |
+| `libs/stream-example`           | `@ngstream/stream-example`: the page every example renders, a shell and one slow widget.                                                            |
+| `libs/design-system`            | `@ngstream/design-system`: the PushBased design system the demo and the docs share. Private.                                                        |
+| `press-kit`                     | The logo in every form: symbol, lockups, favicons and the social preview, with how to use them.                                                     |
+| `nx.json`                       | Task defaults, cache inputs and outputs, and the release group.                                                                                     |
+| `vite.config.ts`                | Workspace-wide lint (module boundaries included) and format settings.                                                                               |
 
 The core is runtime-agnostic: it speaks web `Request`, `Response` and streams,
 and nothing else. A runtime adapter only says how to fetch `index.html` and what
@@ -103,7 +103,7 @@ a web `Request` (Hono, Deno, Bun, Fastly, Vercel, Netlify, Azure Functions)
 needs no adapter at all: its docs page is a recipe around the core. The
 packages are for the ones that don't (Node and its frameworks, AWS Lambda) and
 for Nitro. Each runtime's docs page is listed under
-[Installation](https://push-based.github.io/angular-ssr-stream/docs/getting-started/installation).
+[Installation](https://push-based.github.io/ngstream/docs/getting-started/installation).
 
 An app needs two things:
 
@@ -242,7 +242,7 @@ reached through the app's `.wrangler/deploy/config.json`) rather than the app's
 
 ### The docs
 
-`.github/workflows/docs.yml` builds the docs with `DOCS_BASE=/angular-ssr-stream/`,
+`.github/workflows/docs.yml` builds the docs with `DOCS_BASE=/ngstream/`,
 prerenders them and publishes `apps/docs/dist/client` to GitHub Pages on every
 push to `main` that touches them. The repository's Pages source must be set to
 "GitHub Actions". Pull requests build them through `nx affected` like any other
@@ -319,10 +319,10 @@ structure exists, then a chunk per `@defer` block as its data arrives. The
 browser hydrates each piece as it lands, and nothing is fetched twice.
 
 The docs cover it for users:
-[the introduction](https://push-based.github.io/angular-ssr-stream/docs/getting-started/introduction),
-[how streaming works](https://push-based.github.io/angular-ssr-stream/docs/streaming/overview),
-[how to make something stream](https://push-based.github.io/angular-ssr-stream/docs/guides/making-something-stream),
-[troubleshooting](https://push-based.github.io/angular-ssr-stream/docs/guides/debugging),
+[the introduction](https://push-based.github.io/ngstream/docs/getting-started/introduction),
+[how streaming works](https://push-based.github.io/ngstream/docs/streaming/overview),
+[how to make something stream](https://push-based.github.io/ngstream/docs/guides/making-something-stream),
+[troubleshooting](https://push-based.github.io/ngstream/docs/guides/debugging),
 and, under "Streaming", a real response taken apart flush by flush and the wire
 format. Their source is Markdown under
 [`apps/docs/src/content/`](apps/docs/src/content/).
@@ -387,7 +387,7 @@ it is a string.
 
 ### Caveats and limitations
 
-See [Caveats and limitations](https://push-based.github.io/angular-ssr-stream/docs/reference/limitations)
+See [Caveats and limitations](https://push-based.github.io/ngstream/docs/reference/limitations)
 in the docs.
 
 ## Analytics

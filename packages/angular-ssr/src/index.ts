@@ -43,7 +43,8 @@ interface EntryPointExports {
 
 /** The parts of `@angular/ssr`'s `AngularAppEngine` used here. */
 interface AppEngine {
-  getAngularServerAppForRequest(request: Request): Promise<ServerApp | null>;
+  /** Takes the request's URL from 22.3.2 on, and the request itself before. */
+  getAngularServerAppForRequest(target: Request | URL): Promise<ServerApp | null>;
   getEntryPointExportsForUrl(url: URL): Promise<EntryPointExports> | undefined;
 }
 
@@ -87,11 +88,12 @@ export function withStreaming<Engine extends AngularEngine>(engine: Engine): Eng
   patchedEngines.add(appEngine);
 
   const getServerApp = appEngine.getAngularServerAppForRequest.bind(appEngine);
-  appEngine.getAngularServerAppForRequest = async (request) => {
-    const serverApp = await getServerApp(request);
+  appEngine.getAngularServerAppForRequest = async (target) => {
+    const serverApp = await getServerApp(target);
     if (serverApp !== null && !patchedApps.has(serverApp)) {
       patchedApps.add(serverApp);
-      const entryPoint = await appEngine.getEntryPointExportsForUrl(new URL(request.url));
+      const url = target instanceof URL ? target : new URL(target.url);
+      const entryPoint = await appEngine.getEntryPointExportsForUrl(url);
       const render = entryPoint?.streamingRenderer;
       if (typeof render === 'function') {
         streamServerRoutes(serverApp, render);

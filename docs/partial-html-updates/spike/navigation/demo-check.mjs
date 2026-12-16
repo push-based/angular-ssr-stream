@@ -1,7 +1,7 @@
-// Drives apps/fragments-demo in headless Chrome and prints, for each
+// Drives apps/demos/fragments in headless Chrome and prints, for each
 // navigation, what is on the page and what the navigation log says.
 //
-//   (cd apps/fragments-demo && pnpm dev --port 4410)   or `pnpm preview`, with DEV=0
+//   (cd apps/demos/fragments && pnpm dev --port 4410)   or `pnpm preview`, with DEV=0
 //   node demo-check.mjs
 //
 // `fromFragment` counts elements that were created from a fragment's markup

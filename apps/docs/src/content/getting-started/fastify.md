@@ -1,4 +1,4 @@
-This is the setup `apps/example-fastify` in the repository uses: Angular
+This is the setup `apps/examples/fastify` in the repository uses: Angular
 compiled by ngp through Vite, the server bundle run by Node as a Fastify app,
 an API route next to the pages, the browser build served by `@fastify/static`,
 and every other `GET` rendered as a streamed page by the `angularStream`

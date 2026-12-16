@@ -63,8 +63,8 @@ Streamed SSR for Angular 22, as an Nx workspace over pnpm, published as
 `@push-based/angular-ssr-stream-*` packages. Read `README.md` for how the pieces fit
 together; the short version:
 
-- **Layout**: `apps/movies` (the TMDB movie browser) and
-  `apps/cloudflare-demo` (streamed hydration shown step by step, with an
+- **Layout**: `apps/demos/movies` (the TMDB movie browser) and
+  `apps/demos/streaming` (streamed hydration shown step by step, with an
   in-process fake API) are private apps, each deployed as a Cloudflare Worker.
   `packages/core` (`@push-based/angular-ssr-stream-core`: the renderer, inline
   runtime and client, runtime-agnostic) and the adapters are published to npm:
@@ -80,11 +80,18 @@ together; the short version:
   GitHub Pages), `libs/design-system` (`@angular-ssr-stream/design-system`,
   private) the design system the demo and the docs share, and `press-kit`
   (`@angular-ssr-stream/press-kit`, private) the logo.
+- **Where an app goes**: `apps/demos/<name>` when it is deployed for people to
+  visit, `apps/examples/<runtime>` when it shows how to set up one runtime;
+  the docs site is `apps/docs`. The folder says the kind, so the name in it does
+  not repeat it. The project name (`name` in `package.json`) keeps it, because
+  Nx and pnpm need it unique: `demo-<name>`, `example-<runtime>`
+  (`pnpm nx build example-node`). A Worker's `name` in `wrangler.jsonc` is its
+  public URL; do not change it to match.
 - **Fragment navigation (a spike, not published)**: `libs/fragments`
   (`@angular-ssr-stream/fragments`) renders the routed component alone on a
   client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
-  and `createFragmentHandler()`. `apps/movies` uses it, and
-  `apps/fragments-demo` (`pnpm dev:fragments`, deployed by CI like the other
+  and `createFragmentHandler()`. `apps/demos/movies` uses it, and
+  `apps/demos/fragments` (`pnpm dev:fragments`, deployed by CI like the other
   demos) shows it with an in-process fake API.
   Both build with `fragmentsBuild()` in their `vite.config.ts`, which gives the
   browser bundle and the Worker one build id; a server of another build
@@ -93,18 +100,18 @@ together; the short version:
   project may depend on a `type:package` one. What was measured and what does not work yet is in
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and
   `libs/fragments/README.md` true when the lib changes.
-- **Runtime examples**: each adapter has one `apps/example-<runtime>` (private,
+- **Runtime examples**: each adapter has one `apps/examples/<runtime>` (private,
   not deployed) that renders the same page, `libs/stream-example`
   (`@angular-ssr-stream/stream-example`): a shell sent at once and one widget whose
   in-process fake API answers 2 s later. An example holds only `index.html`,
   `src/main.ts`, `src/app/app.config*.ts` and its server entry;
-  `apps/example-cloudflare` is the reference to copy. It streams when the
+  `apps/examples/cloudflare` is the reference to copy. It streams when the
   shell arrives at once and the widget's `<template data-ngs>` chunk about 2 s
   later (`curl -N`); anything else means something buffered.
 - **Toolchain**: Nx runs the tasks (`pnpm nx <target> <project>`,
   `run-many`, `affected`); targets are inferred from each `package.json`'s
   scripts, which call Vite+ (`vp`). Angular is compiled by
-  `@push-based/vite-plugin-ngp`, except in `apps/example-angular-cli`, an
+  `@push-based/vite-plugin-ngp`, except in `apps/examples/angular-cli`, an
   app made by `ng new --ssr` and built by `ng build` (its `package.json`
   scripts call `ng`). Nowhere else is there an `angular.json`; `@nx/angular`
   does not apply here. At the root: `pnpm dev` /
@@ -128,7 +135,7 @@ together; the short version:
   `createStreamingHandler()`. Add its tag to the boundary rules in
   `vite.config.ts`. Everything under `packages/` is released together. Make a
   package only when a runtime doesn't speak `Request`/`Response` or needs
-  shared plumbing; otherwise a docs recipe and an `apps/example-<runtime>` are
+  shared plumbing; otherwise a docs recipe and an `apps/examples/<runtime>` are
   enough. Every adapter's example answers a missing `/assets/*` with `404` and
   renders `/index.html` as a page; keep new ones the same.
 - **Releases**: `nx release`, one fixed group, versions from conventional
@@ -137,7 +144,7 @@ together; the short version:
 - **SSR**: streamed by `packages/core/src/server/`; the browser hydrates the
   shell while the response is still open. `createStreamingHandler()` falls back
   to a buffered `renderApplication` if streaming fails before its first byte.
-  Outside `apps/example-angular-cli`, `@angular/ssr` is **not** used, so
+  Outside `apps/examples/angular-cli`, `@angular/ssr` is **not** used, so
   `AngularAppEngine`, `serverRoutes`, per-route render modes and SSR status
   codes are unavailable there. With the Angular CLI, `withStreaming()`
   (`packages/angular-ssr`) leaves `@angular/ssr` in charge and only streams its
@@ -151,14 +158,14 @@ together; the short version:
   change to the packages" describes, in both Worker apps. `docs/out-of-order-streaming/` is the
   pre-implementation research, not a description of the current code.
 - **Demo**: four pages, and only what needs a live streamed response, which
-  the static docs cannot show. `/` (`apps/cloudflare-demo/src/app/example/`) is
+  the static docs cannot show. `/` (`apps/demos/streaming/src/app/example/`) is
   the real thing with one widget, timed as its HTML arrives and as it hydrates;
   keep it simple. `/walkthrough` and `/inspect` hold everything more involved,
   for seeing the details and for debugging. `/replay` is for event replay: the
   home page drawing's three parts (one in the shell, two streamed), each with a
   button to click before Angular has hydrated it. A streamed part stays server
   HTML for a few seconds there, and `?boot=<ms>` starts Angular late (read in
-  `src/main.ts`), so there is time to click. Every box in `apps/cloudflare-demo`
+  `src/main.ts`), so there is time to click. Every box in `apps/demos/streaming`
   states what is happening at that step, and no more: the why, the how, the
   code and the rules are in the docs, which each page links to
   (`src/app/links.ts`). If a change to `packages/` changes what happens, its
@@ -200,7 +207,7 @@ together; the short version:
 - **Styles (demo and docs)**: both use the PushBased design system in
   `libs/design-system/` (read its `README.md`). Use its tokens and the
   `.pb-*` component classes and `.text-*` type styles; never hard-code colours,
-  spacing or radii. `apps/cloudflare-demo/src/styles.css` maps the demo's meaning colours
+  spacing or radii. `apps/demos/streaming/src/styles.css` maps the demo's meaning colours
   (`--server`, `--placeholder`, `--chunk`, `--hydrated`) onto its state scales.
 - **Logo**: `press-kit/` is the one copy of the logo, and its `README.md` says
   which file is for what. The demo and the docs import the symbol from it
@@ -230,8 +237,8 @@ together; the short version:
 - **Styles**: component `styleUrl` files go through Vite's Sass pipeline. Inline
   `styles` are plain CSS only, no Sass there.
 - **Icons (movies)**: `<fast-svg name="...">`. Adding an icon means dropping the
-  file in `apps/movies/public/assets/svg-icons/` _and_ registering it in
-  `apps/movies/src/app/renderer/svg-icons.ts`, or it will not render during SSR.
+  file in `apps/demos/movies/public/assets/svg-icons/` _and_ registering it in
+  `apps/demos/movies/src/app/renderer/svg-icons.ts`, or it will not render during SSR.
 
 ### Source code reference
 

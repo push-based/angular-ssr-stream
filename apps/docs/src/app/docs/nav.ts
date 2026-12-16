@@ -31,7 +31,7 @@ export interface RuntimeFacts {
    * `Response` itself, where the core is the whole server.
    */
   adapter?: string;
-  /** The apps in the repository that are this setup: `apps/<example>`. */
+  /** The apps in the repository that are this setup: `apps/examples/<example>`. */
   examples: string[];
 }
 
@@ -111,7 +111,7 @@ export const DOCS: DocSection[] = [
             title: 'Angular CLI',
             description:
               'Stream the server-rendered routes of an app made by ng new --ssr, built by ng build and served by @angular/ssr.',
-            runtime: { adapter: 'angular-ssr', examples: ['example-angular-cli'] },
+            runtime: { adapter: 'angular-ssr', examples: ['angular-cli'] },
             load: () => import('../../content/getting-started/angular-cli.md'),
           },
         ],
@@ -126,7 +126,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Node, with streaming',
             description:
               'Stream an Angular app from Node with node:http, Express or Connect, from the app config to running it in production.',
-            runtime: { adapter: 'node', examples: ['example-node'] },
+            runtime: { adapter: 'node', examples: ['node'] },
             load: () => import('../../content/getting-started/node.md'),
           },
           {
@@ -136,7 +136,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Express, with streaming',
             description:
               'Stream an Angular app from Express 5, next to your API routes and behind compression, from the app config to production.',
-            runtime: { adapter: 'node', examples: ['example-express'] },
+            runtime: { adapter: 'node', examples: ['express'] },
             load: () => import('../../content/getting-started/express.md'),
           },
           {
@@ -146,7 +146,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Fastify, with streaming',
             description:
               'Stream an Angular app from a Fastify plugin, next to your routes, with @fastify/static and @fastify/compress.',
-            runtime: { adapter: 'fastify', examples: ['example-fastify'] },
+            runtime: { adapter: 'fastify', examples: ['fastify'] },
             load: () => import('../../content/getting-started/fastify.md'),
           },
           {
@@ -156,7 +156,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on NestJS, with streaming',
             description:
               'Stream an Angular app from a NestJS app on platform-express or platform-fastify, next to its controllers, from the app config to running it in production.',
-            runtime: { adapter: 'nestjs', examples: ['example-nestjs', 'example-nestjs-fastify'] },
+            runtime: { adapter: 'nestjs', examples: ['nestjs', 'nestjs-fastify'] },
             load: () => import('../../content/getting-started/nestjs.md'),
           },
           {
@@ -166,7 +166,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Koa, with streaming',
             description:
               'Stream an Angular app from Koa, with koa-static, koa-compress and your API routes, from the app config to running it in production.',
-            runtime: { adapter: 'node', examples: ['example-koa'] },
+            runtime: { adapter: 'node', examples: ['koa'] },
             load: () => import('../../content/getting-started/koa.md'),
           },
         ],
@@ -181,7 +181,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Cloudflare Workers, with streaming',
             description:
               'Stream an Angular app from a Cloudflare Worker, from the app config to the deploy.',
-            runtime: { adapter: 'cloudflare', examples: ['example-cloudflare'] },
+            runtime: { adapter: 'cloudflare', examples: ['cloudflare'] },
             load: () => import('../../content/getting-started/cloudflare-workers.md'),
           },
           {
@@ -191,7 +191,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Hono, with streaming',
             description:
               'Stream an Angular app from Hono on Node, Bun, Deno or Cloudflare Workers, next to your API routes.',
-            runtime: { examples: ['example-hono', 'example-hono-workers'] },
+            runtime: { examples: ['hono', 'hono-workers'] },
             load: () => import('../../content/getting-started/hono.md'),
           },
           {
@@ -201,7 +201,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Deno, with streaming',
             description:
               'Stream an Angular app from Deno with Deno.serve, deploy it to Deno Deploy, and what Supabase Edge Functions allow.',
-            runtime: { examples: ['example-deno'] },
+            runtime: { examples: ['deno'] },
             load: () => import('../../content/getting-started/deno.md'),
           },
           {
@@ -211,7 +211,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Bun, with streaming',
             description:
               'Stream an Angular app from Bun.serve(), or from Elysia, from the app config to production.',
-            runtime: { examples: ['example-bun'] },
+            runtime: { examples: ['bun'] },
             load: () => import('../../content/getting-started/bun.md'),
           },
           {
@@ -221,7 +221,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Fastly Compute, with streaming',
             description:
               'Stream an Angular app from Fastly Compute, with its files in a KV Store, from the app config to the deploy.',
-            runtime: { examples: ['example-fastly'] },
+            runtime: { examples: ['fastly'] },
             load: () => import('../../content/getting-started/fastly-compute.md'),
           },
         ],
@@ -236,7 +236,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Vercel, with streaming',
             description:
               'Stream an Angular app from a Vercel Function, from the app config to the Build Output Vercel deploys.',
-            runtime: { examples: ['example-vercel'] },
+            runtime: { examples: ['vercel'] },
             load: () => import('../../content/getting-started/vercel.md'),
           },
           {
@@ -246,7 +246,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Netlify, with streaming',
             description:
               'Stream an Angular app from a Netlify Function or an Edge Function, from the app config to the deploy.',
-            runtime: { examples: ['example-netlify'] },
+            runtime: { examples: ['netlify'] },
             load: () => import('../../content/getting-started/netlify.md'),
           },
           {
@@ -256,7 +256,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on AWS Lambda, with streaming',
             description:
               'Stream an Angular app from AWS Lambda through a streaming Function URL and CloudFront.',
-            runtime: { adapter: 'aws-lambda', examples: ['example-aws-lambda'] },
+            runtime: { adapter: 'aws-lambda', examples: ['aws-lambda'] },
             load: () => import('../../content/getting-started/aws-lambda.md'),
           },
           {
@@ -266,7 +266,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Azure Functions, with streaming',
             description:
               'Stream an Angular app from Azure Functions, from the app config to the deploy.',
-            runtime: { examples: ['example-azure'] },
+            runtime: { examples: ['azure'] },
             load: () => import('../../content/getting-started/azure-functions.md'),
           },
           {
@@ -276,7 +276,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR on Nitro, with streaming',
             description:
               'Stream an Angular app from a Nitro server, deployed with any of its presets: Node, Vercel, Netlify and more.',
-            runtime: { adapter: 'nitro', examples: ['example-nitro'] },
+            runtime: { adapter: 'nitro', examples: ['nitro'] },
             load: () => import('../../content/getting-started/nitro.md'),
           },
         ],
@@ -360,7 +360,7 @@ export const DOCS: DocSection[] = [
             headline: 'Angular SSR in a Service Worker (experimental)',
             description:
               'Render and stream every navigation from a Service Worker in the browser, offline included, and what that costs.',
-            runtime: { examples: ['example-service-worker'] },
+            runtime: { examples: ['service-worker'] },
             load: () => import('../../content/guides/service-worker.md'),
           },
         ],

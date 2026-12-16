@@ -1,8 +1,8 @@
-// Drives apps/movies in headless Chrome: list, movie, genre, back, back.
+// Drives apps/demos/movies in headless Chrome: list, movie, genre, back, back.
 // Prints what is on the page after each step and which requests the browser
 // made (fragments and TMDB). Dev mode only: it reads `ngDevMode`.
 //
-//   (cd apps/movies && pnpm dev --port 4400)
+//   (cd apps/demos/movies && pnpm dev --port 4400)
 //   node movies-check.mjs
 import { openChrome } from './cdp.mjs';
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:4400';

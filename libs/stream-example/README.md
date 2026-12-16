@@ -1,7 +1,7 @@
 # @angular-ssr-stream/stream-example
 
 The smallest page that streams, `ExamplePage` (the root component, `app-root`), shared by every runtime example
-(`apps/example-*`): a heading and some text sent at once, and one widget whose
+(`apps/examples/*`): a heading and some text sent at once, and one widget whose
 data takes `EXAMPLE_DELAY_MS` to arrive, rendered on the server once it does
 and streamed into the open page.
 

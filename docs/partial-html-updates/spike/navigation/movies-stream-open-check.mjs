@@ -1,9 +1,9 @@
-// Drives apps/movies in headless Chrome through a fragment navigation made
+// Drives apps/demos/movies in headless Chrome through a fragment navigation made
 // while the page's own stream is still open, and then lets the stream finish:
 // the shell's genre list arrives after the fragment has been hydrated.
 //
 // TMDB answers too fast for that, so the genre list has to be held back. Put
-// this at the end of apps/movies/src/worker.ts for the run, and restart the
+// this at the end of apps/demos/movies/src/worker.ts for the run, and restart the
 // dev server afterwards (the patched fetch outlives hot updates):
 //
 //   const realFetch = globalThis.fetch;
@@ -16,7 +16,7 @@
 //     return new Response(body, { status: response.status, headers: response.headers });
 //   }) as typeof fetch;
 //
-//   (cd apps/movies && pnpm dev --port 4400)
+//   (cd apps/demos/movies && pnpm dev --port 4400)
 //   node movies-stream-open-check.mjs
 //
 // The first block printed is a control: the same page left alone. The side

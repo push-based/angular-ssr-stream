@@ -12,7 +12,7 @@ so.
 
 ## Summary
 
-1. **It works, in a real app, with ordinary Angular code.** In `apps/movies`,
+1. **It works, in a real app, with ordinary Angular code.** In `apps/demos/movies`,
    a click from the list to a movie fetches one fragment
    (`/_fragment/detail/movie/<id>`), the browser keeps all 341 elements the
    server rendered, Angular hydrates 30 components and 656 nodes on them, and
@@ -48,17 +48,17 @@ so.
 
 ## 1. What was built
 
-| Piece                     | Where                                                      | What it does                                                                                           |
-| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `renderFragment()`        | `libs/fragments/src/server/render-fragment.ts`             | Renders the root outlet's component for one URL, in an empty document.                                 |
-| `createFragmentHandler()` | `libs/fragments/src/server/fragment-handler.ts`            | Answers `/_fragment/*` with the payload as JSON; null for any other request.                           |
-| `fragmentRoutes()`        | `libs/fragments/src/fragment-routes.ts`                    | Puts the routes under one route whose resolver fetches the fragment.                                   |
-| `FragmentClient`          | `libs/fragments/src/fragment-client.ts`                    | Decides whether a navigation needs a fragment, fetches it, and folds it into Angular's hydration data. |
-| `FragmentOutlet`          | `libs/fragments/src/fragment-outlet.ts`                    | The root outlet. Creates the component on the fragment's markup, or the usual way.                     |
-| `nameTemplates()`         | `packages/core/src/server/template-ids.ts`                 | Template ids that are the same in every server process. Now also used by the streaming renderer.       |
-| `fragmentsBuild()`        | `libs/fragments/src/vite.ts`                               | A Vite plugin: one build id in the browser bundle and the server bundle (section 8.3).                 |
-| Movies integration        | `apps/movies/src/app/app.config.ts`, `app.ts`, `worker.ts` | Three edits: the routes, the outlet, the Worker entry. And the plugin in `vite.config.ts`.             |
-| Demo                      | `apps/fragments-demo` (`pnpm dev:fragments`)               | Three pages on a fake API, with a log of what each navigation did and a switch to turn fragments off.  |
+| Piece                     | Where                                                            | What it does                                                                                           |
+| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `renderFragment()`        | `libs/fragments/src/server/render-fragment.ts`                   | Renders the root outlet's component for one URL, in an empty document.                                 |
+| `createFragmentHandler()` | `libs/fragments/src/server/fragment-handler.ts`                  | Answers `/_fragment/*` with the payload as JSON; null for any other request.                           |
+| `fragmentRoutes()`        | `libs/fragments/src/fragment-routes.ts`                          | Puts the routes under one route whose resolver fetches the fragment.                                   |
+| `FragmentClient`          | `libs/fragments/src/fragment-client.ts`                          | Decides whether a navigation needs a fragment, fetches it, and folds it into Angular's hydration data. |
+| `FragmentOutlet`          | `libs/fragments/src/fragment-outlet.ts`                          | The root outlet. Creates the component on the fragment's markup, or the usual way.                     |
+| `nameTemplates()`         | `packages/core/src/server/template-ids.ts`                       | Template ids that are the same in every server process. Now also used by the streaming renderer.       |
+| `fragmentsBuild()`        | `libs/fragments/src/vite.ts`                                     | A Vite plugin: one build id in the browser bundle and the server bundle (section 8.3).                 |
+| Movies integration        | `apps/demos/movies/src/app/app.config.ts`, `app.ts`, `worker.ts` | Three edits: the routes, the outlet, the Worker entry. And the plugin in `vite.config.ts`.             |
+| Demo                      | `apps/demos/fragments` (`pnpm dev:fragments`)                    | Three pages on a fake API, with a log of what each navigation did and a switch to turn fragments off.  |
 
 The wire format is one JSON object, `FragmentPayload` in
 `libs/fragments/src/protocol.ts`:
@@ -280,7 +280,7 @@ without hydration Angular would render a second set of children into the host.
 
 ### 3.3 The demo
 
-`apps/fragments-demo`, dev mode and production build:
+`apps/demos/fragments`, dev mode and production build:
 
 | Navigation                        | Log says | Fragment              | API requests from the browser |
 | --------------------------------- | -------- | --------------------- | ----------------------------- |
@@ -339,7 +339,7 @@ its response has arrived, which puts it in a later turn.
 
 Fixed in the app: the merging moved from the projection into the stream
 (`accumulateKeyedContext()` in
-`apps/movies/src/app/shared/cdk/loading/merge-keyed-context.ts`, a `scan`), in
+`apps/demos/movies/src/app/shared/cdk/loading/merge-keyed-context.ts`, a `scan`), in
 all five places that had the pattern (`movie.state.ts`, `discover.state.ts`,
 `person.state.ts`). Each slice is written only by its own `connect`, so the
 result is the same when responses are asynchronous.
@@ -783,7 +783,7 @@ From the second load on the same click was a fragment navigation.
 ## Running it
 
 ```bash
-pnpm dev:fragments   # the demo, apps/fragments-demo
+pnpm dev:fragments   # the demo, apps/demos/fragments
 pnpm dev             # movies, with fragment navigation
 ```
 

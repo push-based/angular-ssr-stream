@@ -1,4 +1,4 @@
-This is the setup `apps/example-vercel` uses: Angular compiled by ngp through
+This is the setup `apps/examples/vercel` uses: Angular compiled by ngp through
 Vite, the server bundle running as one Vercel Function on the Node.js runtime,
 static assets served by Vercel, and every navigation routed to the function.
 There is no adapter package: the core's `createStreamingHandler()` is already a
@@ -222,7 +222,7 @@ the one documented here and used by the example.
 
 ## What has been checked
 
-In this repository, with `apps/example-vercel`:
+In this repository, with `apps/examples/vercel`:
 
 - `vite build`, and `vercel build` with no login, and a hand-written `.vercel/project.json`
   in place of `vercel link`: Vercel

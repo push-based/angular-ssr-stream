@@ -1,11 +1,11 @@
-This is the setup `apps/example-nestjs` in the repository uses: Angular
+This is the setup `apps/examples/nestjs` in the repository uses: Angular
 compiled by ngp through Vite, and a Nest app on `@nestjs/platform-express`
 built into the same server bundle. Its controllers answer under `/api`, and
 `AngularStreamModule` renders every other `GET` as a streamed page. It is built
 on the [Node adapter](node.md), so most of what that page says holds here too.
 
 On `@nestjs/platform-fastify`, only the server entry, compression and static
-files change; [Fastify](#fastify) has those, and `apps/example-nestjs-fastify`
+files change; [Fastify](#fastify) has those, and `apps/examples/nestjs-fastify`
 is that setup.
 
 ## Before you start

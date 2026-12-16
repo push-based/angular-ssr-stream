@@ -63,7 +63,7 @@ pages `alternatives` (previous/next skip them, and the home page shows them as
 a choice).
 
 A runtime's setup page also carries `runtime`: the adapter it installs, if any,
-and its `apps/example-*`. The page shows those under its title with a link to
+and its `apps/examples/*`. The page shows those under its title with a link to
 the adapter's API page, the API page links back to every setup that uses it,
 and the home page lists the runtime. Set it when adding a runtime.
 

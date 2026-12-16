@@ -1,4 +1,4 @@
-This is the setup `apps/example-angular-cli` in the repository uses: an app
+This is the setup `apps/examples/angular-cli` in the repository uses: an app
 made by `ng new --ssr`, built by `ng build`, and served by `@angular/ssr`'s
 `AngularNodeAppEngine` behind Express. `@angular/ssr` stays in charge of every
 request. The only thing that changes is how a route with `RenderMode.Server` is

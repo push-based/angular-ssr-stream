@@ -5,7 +5,7 @@ stream. Everything else is ordinary Koa: `koa-static` for the browser build,
 `koa-compress` set to flush each chunk, API routes next to the pages, and the
 Node adapter's Vite plugin for `vite dev`.
 
-[`apps/example-koa`](../../../../../apps/example-koa/src/server.ts) in the
+[`apps/examples/koa`](../../../../../apps/examples/koa/src/server.ts) in the
 repository is this setup, as written here.
 
 ## Before you start

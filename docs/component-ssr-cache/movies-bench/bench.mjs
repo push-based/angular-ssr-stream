@@ -1,7 +1,7 @@
 // Starts the movie browser's Node server in each configuration, loads one
 // page, and prints what came out.
 //
-//   (cd ../../../apps/movies && pnpm exec vp build -c vite.node.config.ts)
+//   (cd ../../../apps/demos/movies && pnpm exec vp build -c vite.node.config.ts)
 //   node bench.mjs
 //   PAGE=/list/category/top_rated SECONDS=20 node bench.mjs
 //   ONLY='no cache,whole' DELAYS=0 node bench.mjs
@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const server = fileURLToPath(
-  new URL('../../../apps/movies/dist/node/server/server.node.js', import.meta.url),
+  new URL('../../../apps/demos/movies/dist/node/server/server.node.js', import.meta.url),
 );
 const load = fileURLToPath(new URL('./load.mjs', import.meta.url));
 const PAGE = process.env.PAGE ?? '/list/category/popular';

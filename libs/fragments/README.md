@@ -5,8 +5,8 @@ application, the server renders the component the router is about to show,
 alone, and the browser hydrates that markup instead of rendering the page
 itself.
 
-Private and unpublished. It is tried out in `apps/movies` and shown step by
-step in `apps/fragments-demo` (`pnpm dev:fragments`). What was measured, what
+Private and unpublished. It is tried out in `apps/demos/movies` and shown step by
+step in `apps/demos/fragments` (`pnpm dev:fragments`). What was measured, what
 works and what does not is in
 [`docs/partial-html-updates/fragment-navigation.md`](../../docs/partial-html-updates/fragment-navigation.md).
 
@@ -153,7 +153,7 @@ No fragment is fetched, and the route is rendered the usual way, when:
   a caller that provides `REQUEST` itself.
 - The transfer cache answers a fragment's requests **synchronously**. Code that
   assumes a response never arrives in the same turn as its request can break;
-  `apps/movies` had one such reducer.
+  `apps/demos/movies` had one such reducer.
 
 ## Why it is a lib and not in `packages/`
 

@@ -1,5 +1,5 @@
 /**
- * The fragment navigation demo's Worker. Same setup as apps/cloudflare-demo:
+ * The fragment navigation demo's Worker. Same setup as apps/demos/streaming:
  * `html_handling: "none"` sends every navigation to the Worker, which renders
  * it into `/index.html`. Requests under `/_fragment/` get one page's component
  * as JSON instead.

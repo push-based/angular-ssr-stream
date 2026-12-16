@@ -9,7 +9,7 @@ the browser's own Service Worker. After the first visit, every navigation is
 rendered there and streamed into the page, with no server involved, offline
 included.
 
-[`apps/example-service-worker`](../../../../../apps/example-service-worker/src/service-worker.ts)
+[`apps/examples/service-worker`](../../../../../apps/examples/service-worker/src/service-worker.ts)
 is the working example. It renders the same page as the other runtime examples:
 a shell sent at once, and a widget whose data (from an in-process fake API)
 arrives 2 s later and is streamed in.
@@ -35,7 +35,7 @@ In a checkout of the repository:
 ```bash
 pnpm install
 pnpm nx build example-service-worker
-cd apps/example-service-worker && pnpm exec vp preview
+cd apps/examples/service-worker && pnpm exec vp preview
 ```
 
 Open the page once, then reload: the page is now rendered by the worker.
@@ -110,7 +110,7 @@ worker.addEventListener('fetch', (event) => {
 `install` caches the build's files and calls `skipWaiting()`; `activate`
 deletes the caches of earlier builds and calls `clients.claim()`, so the page
 that installed the worker is controlled straight away.
-[The full file](../../../../../apps/example-service-worker/src/service-worker.ts)
+[The full file](../../../../../apps/examples/service-worker/src/service-worker.ts)
 also adds a `Server-Timing: sw-boot;dur=…` header to the first page a worker
 answers after it starts: how long it took to start and run its script, shown
 in DevTools under the navigation's _Timing_ tab. A page the worker can't
@@ -185,7 +185,7 @@ export default defineConfig({
 ```
 
 `precache()`, in the
-[same file](../../../../../apps/example-service-worker/vite.config.ts), is a
+[same file](../../../../../apps/examples/service-worker/vite.config.ts), is a
 small plugin: when the worker is built, it lists what the client build wrote
 to `dist/` and hands it to the worker as `virtual:precache`, with a hash of
 the files. The hash names the cache and changes `sw.js`, so each build

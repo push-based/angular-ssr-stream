@@ -5,9 +5,9 @@ Cloudflare Workers, and keeps API routes and the Angular app in one server.
 
 This page sets it up on Node in full, then shows what changes on each of the
 other runtimes. In the repository,
-[`apps/example-hono`](../../../../../apps/example-hono/src/server.ts) is the
+[`apps/examples/hono`](../../../../../apps/examples/hono/src/server.ts) is the
 Node setup and
-[`apps/example-hono-workers`](../../../../../apps/example-hono-workers/src/worker.ts)
+[`apps/examples/hono-workers`](../../../../../apps/examples/hono-workers/src/worker.ts)
 the Workers one, as written here.
 
 ## Before you start

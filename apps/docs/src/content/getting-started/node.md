@@ -1,4 +1,4 @@
-This is the setup `apps/example-node` in the repository uses: Angular compiled
+This is the setup `apps/examples/node` in the repository uses: Angular compiled
 by ngp through Vite, the server bundle run by Node with plain `node:http`, the
 browser build served from disk by the same handler, and every other request
 rendered as a streamed page. The handler is also Connect and Express

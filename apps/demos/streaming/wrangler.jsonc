@@ -1,5 +1,5 @@
 /**
- * The demo Worker. Same setup as apps/movies: `html_handling: "none"` sends
+ * The demo Worker. Same setup as apps/demos/movies: `html_handling: "none"` sends
  * every navigation to the Worker, which renders it into `/index.html`.
  */
 {

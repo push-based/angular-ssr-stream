@@ -1,7 +1,7 @@
 Nitro builds one server for many hosts: the same app goes to Node, Bun, Deno,
 Vercel, Netlify, Cloudflare and the rest of
 [Nitro's presets](https://nitro.build/deploy) by changing one setting. This is
-the setup `apps/example-nitro` uses: Angular compiled by ngp through Vite,
+the setup `apps/examples/nitro` uses: Angular compiled by ngp through Vite,
 Nitro's Vite plugin building the server, static files served by Nitro or the
 host's CDN, and every other request rendered by the streaming handler.
 
@@ -137,7 +137,7 @@ the check above against the deployment, too.
 
 ## Presets we checked
 
-Each row was built from `apps/example-nitro` with that preset and checked with
+Each row was built from `apps/examples/nitro` with that preset and checked with
 `curl -N` and in headless Chrome, two page loads each. It streams when the
 shell arrives at once and the widget's chunk about 2 s later, as its fake API
 answers.

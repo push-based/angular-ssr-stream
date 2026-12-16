@@ -71,7 +71,7 @@ a root component. The matrix checks a fragment navigation on every row from
 21.2.13 on.
 
 The matrix is in `.github/workflows/compat.yml` and runs
-[`compat/run.mjs`](https://github.com/push-based/angular-ssr-stream/blob/main/compat/run.mjs)
+[`compat/run.mjs`](https://github.com/push-based/ngstream/blob/main/compat/run.mjs)
 for each row, on every pull request that touches the packages, and every week
 against Angular's `next` too. A new Angular minor gets a row there first, and
 joins the peer ranges once it passes.
@@ -79,7 +79,7 @@ joins the peer ranges once it passes.
 ## Install
 
 No release is out yet: until the first one, the packages are only available as
-source in [the repository](https://github.com/push-based/angular-ssr-stream),
+source in [the repository](https://github.com/push-based/ngstream),
 where the apps use them. Releases will go to npm's `next` dist-tag while ngp
 pins Angular to a release candidate, which is why every command on these pages
 installs `@next`:

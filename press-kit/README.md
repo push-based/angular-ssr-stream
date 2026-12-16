@@ -10,7 +10,7 @@ shield with three streams running through it; the streams cross out of order,
 each passing over one neighbour and under the other.
 
 The same files, with previews and download links, are on the docs site's
-[press kit page](https://push-based.github.io/angular-ssr-stream/docs/reference/press-kit).
+[press kit page](https://push-based.github.io/ngstream/docs/reference/press-kit).
 
 ## What is here
 

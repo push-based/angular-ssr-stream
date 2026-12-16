@@ -15,13 +15,13 @@
     "cloudflare-workers",
     "workers"
   ],
-  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/cloudflare",
+  "homepage": "https://push-based.github.io/ngstream/docs/reference/cloudflare",
   "bugs": {
-    "url": "https://github.com/push-based/angular-ssr-stream/issues"
+    "url": "https://github.com/push-based/ngstream/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/angular-ssr-stream.git",
+    "url": "git+https://github.com/push-based/ngstream.git",
     "directory": "packages/adapters/cloudflare"
   },
   "type": "module",

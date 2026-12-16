@@ -13,10 +13,10 @@
     "angular-cli",
     "angular-ssr"
   ],
-  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/angular-cli",
+  "homepage": "https://push-based.github.io/ngstream/docs/reference/angular-cli",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/angular-ssr-stream.git",
+    "url": "git+https://github.com/push-based/ngstream.git",
     "directory": "packages/adapters/angular-cli"
   },
   "type": "module",

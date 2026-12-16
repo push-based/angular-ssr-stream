@@ -96,7 +96,7 @@ export default createStreamingWorker({
 With the Angular CLI, it is `withStreaming()` around `@angular/ssr`'s engine;
 see [Angular CLI](../getting-started/angular-cli.md).
 
-[The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/) is a page
+[The demo](https://ngstream-demo.chris-holder.workers.dev/) is a page
 built this way: one widget whose data takes five seconds, timed as its HTML
 arrives and as it hydrates.
 

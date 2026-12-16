@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    src="https://raw.githubusercontent.com/push-based/ngstream/main/press-kit/logo/png/ngstream-logo.png"
     alt="NgStream"
     width="500"
   />
@@ -66,9 +66,9 @@ import { angularStreamNest } from '@push-based/ngstream-nestjs/vite';
 plugins: [angularStreamNest({ entry: 'src/server.ts' }), ngp({ ssr: { entry: 'src/server.ts' } })];
 ```
 
-- [The docs](https://push-based.github.io/angular-ssr-stream/): start with
-  [NestJS](https://push-based.github.io/angular-ssr-stream/docs/getting-started/nestjs),
-  then [this package's API](https://push-based.github.io/angular-ssr-stream/docs/reference/nestjs)
-  and [Streaming through proxies](https://push-based.github.io/angular-ssr-stream/docs/guides/streaming-through-proxies).
-- [The repository](https://github.com/push-based/angular-ssr-stream), with an
+- [The docs](https://push-based.github.io/ngstream/): start with
+  [NestJS](https://push-based.github.io/ngstream/docs/getting-started/nestjs),
+  then [this package's API](https://push-based.github.io/ngstream/docs/reference/nestjs)
+  and [Streaming through proxies](https://push-based.github.io/ngstream/docs/guides/streaming-through-proxies).
+- [The repository](https://github.com/push-based/ngstream), with an
   example that uses it.

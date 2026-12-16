@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    src="https://raw.githubusercontent.com/push-based/ngstream/main/press-kit/logo/png/ngstream-logo.png"
     alt="NgStream"
     width="500"
   />
@@ -37,8 +37,8 @@ The page only streams when the Function URL's invoke mode is
 `RESPONSE_STREAM`. With the default, `BUFFERED`, or behind an API Gateway HTTP
 API, it arrives all at once.
 
-- [The docs](https://push-based.github.io/angular-ssr-stream/): start with
-  [AWS Lambda](https://push-based.github.io/angular-ssr-stream/docs/getting-started/aws-lambda),
-  then [this package's API](https://push-based.github.io/angular-ssr-stream/docs/reference/aws-lambda).
-- [The repository](https://github.com/push-based/angular-ssr-stream), with an
+- [The docs](https://push-based.github.io/ngstream/): start with
+  [AWS Lambda](https://push-based.github.io/ngstream/docs/getting-started/aws-lambda),
+  then [this package's API](https://push-based.github.io/ngstream/docs/reference/aws-lambda).
+- [The repository](https://github.com/push-based/ngstream), with an
   example that uses it.

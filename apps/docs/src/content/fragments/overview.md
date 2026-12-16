@@ -73,10 +73,10 @@ would be without the package, so nothing breaks where it does not apply; see
 
 ## See it
 
-[The fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)
+[The fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)
 has three pages and a log: what each navigation fetched, how long it took, and
 how many API requests the browser made. Turn fragments off and repeat a click to
-compare. [Angular Movies](https://angular-ssr-stream-movies.chris-holder.workers.dev/)
+compare. [Angular Movies](https://ngstream-movies.chris-holder.workers.dev/)
 uses it on every route.
 
 Next: [Setting it up](setup.md).

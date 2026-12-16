@@ -4,7 +4,7 @@ import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 
-const allowedHosts = ['localhost', 'angular-ssr-stream-fragments-demo.chris-holder.workers.dev'];
+const allowedHosts = ['localhost', 'ngstream-fragments-demo.chris-holder.workers.dev'];
 
 /** A page load: the whole document, streamed. */
 const pages = createStreamingWorker({

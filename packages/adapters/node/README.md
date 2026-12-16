@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    src="https://raw.githubusercontent.com/push-based/ngstream/main/press-kit/logo/png/ngstream-logo.png"
     alt="NgStream"
     width="500"
   />
@@ -48,9 +48,9 @@ import { angularStreamNode } from '@push-based/ngstream-node/vite';
 plugins: [angularStreamNode({ entry: 'src/server.ts' }), ngp({ ssr: { entry: 'src/server.ts' } })];
 ```
 
-- [The docs](https://push-based.github.io/angular-ssr-stream/): start with
-  [Node](https://push-based.github.io/angular-ssr-stream/docs/getting-started/node),
-  then [this package's API](https://push-based.github.io/angular-ssr-stream/docs/reference/node)
-  and [Streaming through proxies](https://push-based.github.io/angular-ssr-stream/docs/guides/streaming-through-proxies).
-- [The repository](https://github.com/push-based/angular-ssr-stream), with an
+- [The docs](https://push-based.github.io/ngstream/): start with
+  [Node](https://push-based.github.io/ngstream/docs/getting-started/node),
+  then [this package's API](https://push-based.github.io/ngstream/docs/reference/node)
+  and [Streaming through proxies](https://push-based.github.io/ngstream/docs/guides/streaming-through-proxies).
+- [The repository](https://github.com/push-based/ngstream), with an
   example that uses it.

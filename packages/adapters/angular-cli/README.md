@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    src="https://raw.githubusercontent.com/push-based/ngstream/main/press-kit/logo/png/ngstream-logo.png"
     alt="NgStream"
     width="500"
   />
@@ -43,8 +43,8 @@ providers: [
 { path: '**', renderMode: RenderMode.Server }
 ```
 
-- [Angular CLI](https://push-based.github.io/angular-ssr-stream/docs/getting-started/angular-cli):
+- [Angular CLI](https://push-based.github.io/ngstream/docs/getting-started/angular-cli):
   the setup, step by step.
-- [This package's API](https://push-based.github.io/angular-ssr-stream/docs/reference/angular-cli).
-- [The repository](https://github.com/push-based/angular-ssr-stream), with an
+- [This package's API](https://push-based.github.io/ngstream/docs/reference/angular-cli).
+- [The repository](https://github.com/push-based/ngstream), with an
   example app made by `ng new --ssr`.

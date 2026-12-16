@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    src="https://raw.githubusercontent.com/push-based/ngstream/main/press-kit/logo/png/ngstream-logo.png"
     alt="NgStream"
     width="500"
   />
@@ -50,8 +50,8 @@ plugins: [
 ],
 ```
 
-- [The docs](https://push-based.github.io/angular-ssr-stream/): start with
-  [Nitro](https://push-based.github.io/angular-ssr-stream/docs/getting-started/nitro),
-  then [this package's API](https://push-based.github.io/angular-ssr-stream/docs/reference/nitro).
-- [The repository](https://github.com/push-based/angular-ssr-stream), with a demo
+- [The docs](https://push-based.github.io/ngstream/): start with
+  [Nitro](https://push-based.github.io/ngstream/docs/getting-started/nitro),
+  then [this package's API](https://push-based.github.io/ngstream/docs/reference/nitro).
+- [The repository](https://github.com/push-based/ngstream), with a demo
   and an example app that uses it.

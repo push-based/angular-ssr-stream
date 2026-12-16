@@ -219,6 +219,6 @@ checked on every change, see [Testing](testing.md)):
    the runtime defines it, wrap its `push` to log each chunk, and watch for its
    `sink` being set, which is when Angular took over.
 
-[The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/) shows all
+[The demo](https://ngstream-demo.chris-holder.workers.dev/) shows all
 of this on a live page: `/walkthrough` steps through each flush and each
 hydration, and `/inspect` logs them as they happen.

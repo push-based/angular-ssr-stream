@@ -30,11 +30,11 @@ absolute URLs, at the address in `SITE` (`src/app/links.ts`): change it there if
 the site moves.
 
 The site is built for `/` unless `DOCS_BASE` says otherwise; the Pages workflow
-sets it to `/angular-ssr-stream/`. To preview that locally:
+sets it to `/ngstream/`. To preview that locally:
 
 ```bash
-DOCS_BASE=/angular-ssr-stream/ pnpm nx build docs
-pnpm nx preview docs   # http://localhost:4173/angular-ssr-stream/
+DOCS_BASE=/ngstream/ pnpm nx build docs
+pnpm nx preview docs   # http://localhost:4173/ngstream/
 ```
 
 `vite preview` serves each page's `.html` file the way Pages does, but answers

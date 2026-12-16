@@ -79,6 +79,14 @@ import { DELAYS } from '../demo-backend';
           </p>
         </li>
         <li class="box">
+          <h3 class="text-card-title">Let a link decide</h3>
+          <p>
+            The two links at the foot of <a routerLink="/">the trails</a> lead to one page.
+            <code>renderOn="server"</code> asks for a fragment, <code>renderOn="browser"</code>
+            fetches none.
+          </p>
+        </li>
+        <li class="box">
           <h3 class="text-card-title">Save a trail</h3>
           <p>
             The button on a trail has a click listener. It works on a page that came as a fragment,

@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { RenderOnLink } from '@push-based/angular-ssr-stream-fragments';
 import type { TrailsResponse } from '../demo-backend';
 
 /** The first page: the catalogue, each trail a link into the app. */
 @Component({
   selector: 'demo-catalog',
-  imports: [RouterLink],
+  imports: [RouterLink, RenderOnLink],
   template: `
     <header class="intro">
       <p class="text-subtitle eyebrow">Fragment navigation for Angular, live</p>
@@ -48,6 +49,22 @@ import type { TrailsResponse } from '../demo-backend';
           </div>
         }
       }
+    </section>
+
+    <section class="part" aria-labelledby="choice-title">
+      <h2 id="choice-title" class="text-section-title">One page, rendered either way</h2>
+      <p>
+        Both links lead to the same trail. Each says who renders it, with
+        <code>renderOn</code> next to its <code>routerLink</code>.
+      </p>
+      <div class="choice">
+        <a class="pb-btn pb-btn-ghost" routerLink="/trail/5" renderOn="server">
+          Heron Marsh, from the server
+        </a>
+        <a class="pb-btn pb-btn-ghost" routerLink="/trail/5" renderOn="browser">
+          Heron Marsh, in the browser
+        </a>
+      </div>
     </section>
   `,
 })

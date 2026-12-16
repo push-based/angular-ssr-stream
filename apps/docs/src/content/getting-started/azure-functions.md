@@ -1,4 +1,4 @@
-This is the setup `apps/example-azure` in the repository uses: Angular
+This is the setup `apps/examples/azure` in the repository uses: Angular
 compiled by ngp through Vite, the server bundle running as one HTTP-triggered
 function on the Node.js v4 programming model, static assets served by a static
 host in front of it, and every navigation routed to the function.

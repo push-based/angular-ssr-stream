@@ -162,7 +162,7 @@ rendered, and NG0507 that something changed the server's HTML on the way. Stream
 Outside the Angular CLI setup, the renderer has no HTTP status codes: every
 page is a `200`, a not-found page included. A server that knows its routes can
 set the status itself, as
-[the demo's Worker](../../../../cloudflare-demo/src/worker.ts) does. With the
+[the demo's Worker](../../../../demos/streaming/src/worker.ts) does. With the
 Angular CLI, the status is settled when the shell goes out, so set it from the
 route or from a component that exists before the data. See
 [Caveats and limitations](../reference/limitations.md).

@@ -4,7 +4,7 @@ is: the server bundle is compiled into a Wasm module, the built files go to a
 KV Store through Fastly's
 [static publisher](https://github.com/fastly/compute-js-static-publish), and
 every path without a file is rendered and streamed. This is the setup of
-[`apps/example-fastly`](../../../../../apps/example-fastly/src/server.ts).
+[`apps/examples/fastly`](../../../../../apps/examples/fastly/src/server.ts).
 
 > [!NOTE]
 > The example is checked in Viceroy, Fastly's local server

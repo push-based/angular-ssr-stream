@@ -17,7 +17,7 @@ request that fails later can't turn the response into an error page, and a
   [What `@angular/ssr` still does](../getting-started/angular-cli.md#what-angularssr-still-does).
 - **On the other setups** every page is a `200`, a not-found page included.
   A server that knows its routes sets the status from outside, keeping the
-  streamed body, as [the demo's Worker](../../../../cloudflare-demo/src/worker.ts)
+  streamed body, as [the demo's Worker](../../../../demos/streaming/src/worker.ts)
   does:
 
   ```ts

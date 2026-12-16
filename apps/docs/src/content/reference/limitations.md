@@ -46,7 +46,7 @@ limits:
 - **No HTTP status codes.** The server answers every page with `200`, so a
   not-found page is served with `200` too. A server that knows its routes can
   set the status from outside, as
-  [the demo's Worker](../../../../cloudflare-demo/src/worker.ts) does: it
+  [the demo's Worker](../../../../demos/streaming/src/worker.ts) does: it
   answers `404` for an address that is no page, with the body the handler
   streamed. Per-route render modes and `AngularAppEngine` are not available
   either.

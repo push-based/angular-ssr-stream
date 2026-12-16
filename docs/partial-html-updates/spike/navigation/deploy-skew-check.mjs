@@ -1,4 +1,4 @@
-// A tab that stays open across a deployment: apps/fragments-demo is built and
+// A tab that stays open across a deployment: apps/demos/fragments is built and
 // served as one build, a tab opens it and visits a trail, the app is built
 // again as another build and the server restarted, and the same tab navigates.
 // It should render the route itself from then on, and say so in its log.
@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openChrome } from './cdp.mjs';
 
-const app = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../apps/fragments-demo');
+const app = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../apps/demos/fragments');
 const PORT = 4412;
 const ORIGIN = `http://localhost:${PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

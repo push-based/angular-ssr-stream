@@ -1,4 +1,4 @@
-// Drives apps/fragments-demo in headless Chrome through the cases the other
+// Drives apps/demos/fragments in headless Chrome through the cases the other
 // checks leave out, and prints what is on the page after each:
 //
 //  1. a fragment navigation while the page's own stream is still open;
@@ -7,7 +7,7 @@
 // Against the production build, where Angular starts well inside the 600 ms
 // the trail page's stream stays open:
 //
-//   (cd apps/fragments-demo && pnpm build && pnpm preview --port 4411)
+//   (cd apps/demos/fragments && pnpm build && pnpm preview --port 4411)
 //   node stream-open-check.mjs
 import { openChrome } from './cdp.mjs';
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:4411';

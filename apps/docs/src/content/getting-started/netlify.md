@@ -2,7 +2,7 @@ Netlify runs the renderer as a Netlify Function: Vite builds the browser app
 into the publish directory and the server into one self-contained function
 module, Netlify's CDN serves the files, and every other path reaches the
 function, which streams the page. The setup below is the one
-[`apps/example-netlify`](../../../../../apps/example-netlify/vite.config.ts)
+[`apps/examples/netlify`](../../../../../apps/examples/netlify/vite.config.ts)
 uses. There is no Netlify package: the function is
 `createStreamingHandler()` from the core, and the rest is build configuration.
 
@@ -315,7 +315,7 @@ settings > Package directory**. Netlify reads `netlify.toml` from the package
 directory, then the base directory, then the repository root
 ([Monorepos](https://docs.netlify.com/build/configure-builds/monorepos/)), so
 without it the build never reads the app's `netlify.toml`.
-[`apps/example-netlify/netlify.toml`](../../../../../apps/example-netlify/netlify.toml)
+[`apps/examples/netlify/netlify.toml`](../../../../../apps/examples/netlify/netlify.toml)
 is set up that way.
 
 ## 7. Develop

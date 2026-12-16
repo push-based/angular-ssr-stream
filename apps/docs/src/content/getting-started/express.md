@@ -3,7 +3,7 @@ so Express needs no adapter of its own: the handler from
 [`@push-based/angular-ssr-stream-node`](../reference/node.md) is mounted as the
 app's catch-all, after the browser build and the API routes, with
 `compression` in front of all of them. This is the setup
-[`apps/example-express`](../../../../../apps/example-express/src/server.ts) in
+[`apps/examples/express`](../../../../../apps/examples/express/src/server.ts) in
 the repository uses, on Express 5.
 
 ## Before you start

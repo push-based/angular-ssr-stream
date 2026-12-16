@@ -1,5 +1,7 @@
 packages:
-  - apps/*
+  - apps/docs
+  - apps/demos/*
+  - apps/examples/*
   - packages/*
   - libs/*
   - press-kit
@@ -7,6 +9,14 @@ packages:
 # Vite+ ships its own Vite build; every package that asks for `vite` gets it.
 overrides:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+
+# Nitro's types add a `nitro` option to Vite's, but Nitro does not declare that
+# it needs `vite`. Undeclared, it gets whichever copy pnpm hoists, which depends
+# on the order of the projects, and not the one the project that uses it has.
+packageExtensions:
+  nitro:
+    peerDependencies:
+      vite: '*'
 
 peerDependencyRules:
   allowedVersions:

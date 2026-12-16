@@ -10,7 +10,7 @@
 //
 // Against the production build, where component styles are `<style>` text:
 //
-//   (cd apps/movies && pnpm build && pnpm preview --port 4401)
+//   (cd apps/demos/movies && pnpm build && pnpm preview --port 4401)
 //   node styles-check.mjs && STYLES=0 node styles-check.mjs
 import { openChrome } from './cdp.mjs';
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:4401';

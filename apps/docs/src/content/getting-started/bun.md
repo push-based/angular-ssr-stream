@@ -5,7 +5,7 @@ by ngp through Vite, which builds the browser bundle and a server bundle; Bun
 only runs the result.
 
 This is the setup of
-[`apps/example-bun`](../../../../../apps/example-bun/src/server.ts), checked
+[`apps/examples/bun`](../../../../../apps/examples/bun/src/server.ts), checked
 with Bun 1.4.5.
 
 ## Before you start

@@ -1,6 +1,6 @@
 /**
  * The Cloudflare Workers example. Not deployed: it's the reference the other
- * apps/example-* follow. `html_handling: "none"` sends every navigation to the
+ * apps/examples/* follow. `html_handling: "none"` sends every navigation to the
  * Worker, which renders it into `/index.html`.
  */
 {

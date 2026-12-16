@@ -4,9 +4,9 @@ ngp builds the browser app and one server bundle, and Deno runs that bundle with
 `Deno.serve()`. The template is read with `Deno.readTextFile()`, and static
 files are served by `serveDir` from `@std/http`.
 
-The repository's `apps/example-deno` is this setup, and every block below is
+The repository's `apps/examples/deno` is this setup, and every block below is
 taken from it; its server is
-[`src/server.ts`](../../../../../apps/example-deno/src/server.ts).
+[`src/server.ts`](../../../../../apps/examples/deno/src/server.ts).
 
 ## Before you start
 

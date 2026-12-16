@@ -1,4 +1,4 @@
-This is the setup of `apps/example-aws-lambda`. Angular is compiled by ngp
+This is the setup of `apps/examples/aws-lambda`. Angular is compiled by ngp
 through Vite. The server bundle runs as a Node.js Lambda function behind a
 Function URL whose invoke mode is `RESPONSE_STREAM`. CloudFront sits in front,
 sending static files to S3 and every navigation to the function. The stack is
@@ -122,7 +122,7 @@ compiler, since it's listed in `entries`.
 ## 6. The function, CloudFront and S3
 
 The whole template is
-[`apps/example-aws-lambda/template.yaml`](../../../../../apps/example-aws-lambda/template.yaml).
+[`apps/examples/aws-lambda/template.yaml`](../../../../../apps/examples/aws-lambda/template.yaml).
 These are the parts that decide whether the page streams.
 
 The function and its URL:
@@ -199,7 +199,7 @@ template, which only the function reads.
 
 Neither SAM local nor the Runtime Interface Emulator streams a response. The
 example has its own stand-in instead,
-[`scripts/lambda-emulator.ts`](../../../../../apps/example-aws-lambda/scripts/lambda-emulator.ts),
+[`scripts/lambda-emulator.ts`](../../../../../apps/examples/aws-lambda/scripts/lambda-emulator.ts),
 which follows AWS's runtime client source. It defines the `awslambda` global
 the way the runtime does. The response stream is a chunked POST to a local
 Runtime API, and `HttpResponseStream.from()` makes the first write send the
@@ -207,7 +207,7 @@ JSON metadata prelude and eight null bytes. A Function URL in front reads the
 prelude for the status and headers, and forwards the rest as it arrives.
 
 Copy the example's
-[`scripts/`](../../../../../apps/example-aws-lambda/scripts/serve.ts) folder,
+[`scripts/`](../../../../../apps/examples/aws-lambda/scripts/serve.ts) folder,
 both files, into the app. They need nothing but Node:
 
 ```bash

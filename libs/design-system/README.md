@@ -1,7 +1,7 @@
 # PushBased
 
 > **In this repo:** a copy of the PushBased design system, shared by
-> `apps/cloudflare-demo` and `apps/docs` as `@angular-ssr-stream/design-system`
+> `apps/demos/streaming` and `apps/docs` as `@angular-ssr-stream/design-system`
 > (private, never published). Only `tokens.css`, `components/components.css`,
 > the logo and the component READMEs are kept; the React components,
 > `tokens.json` and `preview.html` are left out. The Google Fonts `@import` is

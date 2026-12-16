@@ -2,7 +2,7 @@
   "name": "@angular-ssr-stream/stream-example",
   "version": "0.0.0",
   "private": true,
-  "description": "The smallest page that streams: one slow widget. Every runtime example (apps/example-*) renders it, so they differ only in their server entry.",
+  "description": "The smallest page that streams: one slow widget. Every runtime example (apps/examples/*) renders it, so they differ only in their server entry.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

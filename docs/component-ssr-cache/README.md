@@ -378,7 +378,7 @@ For that:
    much of a render is inside regions that could be cached. That share is the
    ceiling: if cards are 30% of the render, a perfect cache gives 1.4 times.
 2. **A real page.** The movie browser's list page, built for production, on the
-   Node adapter (`apps/example-node` is the smallest server to copy), with the TMDB
+   Node adapter (`apps/examples/node` is the smallest server to copy), with the TMDB
    responses served from memory so that the measurement is the render.
 3. **Load, not a loop.** A load generator at fixed concurrency against one process:
    requests per second at saturation, and p50, p95 and p99 latency. Rendering is
@@ -763,16 +763,16 @@ mergeApplicationConfig({ providers: [provideSsrCache()] }, config);
 The browser's config does not change. Nor does the Worker's, where the directive
 only renders what it is on.
 
-| File                                                                                                                                     | What it is                                                                                          |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [`apps/movies/src/server.node.ts`](../../apps/movies/src/server.node.ts), [`vite.node.config.ts`](../../apps/movies/vite.node.config.ts) | The movie browser on `node:http`, with the core's handler. TMDB can be answered from memory.        |
-| [`ssr-cache.directive.ts`](../../apps/movies/src/app/shared/ssr-cache/ssr-cache.directive.ts)                                            | `*ssrCache`.                                                                                        |
-| [`ssr-cache.server.ts`](../../apps/movies/src/app/shared/ssr-cache/ssr-cache.server.ts)                                                  | The store, the renderer that builds nothing, capture, and what replaces a marker.                   |
-| [`packages/core/src/server/fragments.ts`](../../packages/core/src/server/fragments.ts)                                                   | `STREAM_FRAGMENTS`: three calls the streaming renderer makes if an application provides it.         |
-| [`movies-bench/`](movies-bench/)                                                                                                         | `bench.mjs` and `load.mjs` for the numbers, `canonical.mjs` and `browser-check.mjs` for the checks. |
+| File                                                                                                                                                       | What it is                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [`apps/demos/movies/src/server.node.ts`](../../apps/demos/movies/src/server.node.ts), [`vite.node.config.ts`](../../apps/demos/movies/vite.node.config.ts) | The movie browser on `node:http`, with the core's handler. TMDB can be answered from memory.        |
+| [`ssr-cache.directive.ts`](../../apps/demos/movies/src/app/shared/ssr-cache/ssr-cache.directive.ts)                                                        | `*ssrCache`.                                                                                        |
+| [`ssr-cache.server.ts`](../../apps/demos/movies/src/app/shared/ssr-cache/ssr-cache.server.ts)                                                              | The store, the renderer that builds nothing, capture, and what replaces a marker.                   |
+| [`packages/core/src/server/fragments.ts`](../../packages/core/src/server/fragments.ts)                                                                     | `STREAM_FRAGMENTS`: three calls the streaming renderer makes if an application provides it.         |
+| [`movies-bench/`](movies-bench/)                                                                                                                           | `bench.mjs` and `load.mjs` for the numbers, `canonical.mjs` and `browser-check.mjs` for the checks. |
 
 ```bash
-cd apps/movies && pnpm exec vp build -c vite.node.config.ts
+cd apps/demos/movies && pnpm exec vp build -c vite.node.config.ts
 TMDB_REPLAY=on SSR_CACHE=regions node dist/node/server/server.node.js   # http://localhost:3000
 cd ../../docs/component-ssr-cache/movies-bench && node bench.mjs     # starts its own servers
 ```
@@ -1198,7 +1198,7 @@ and equality of what came back is the key.
 ### 16.2 What was built
 
 - **A resolver** for a category list's first page
-  ([`movie-list.resolver.ts`](../../apps/movies/src/app/pages/movie-list-page/movie-list.resolver.ts)).
+  ([`movie-list.resolver.ts`](../../apps/demos/movies/src/app/pages/movie-list-page/movie-list.resolver.ts)).
   It asks the state service the page asks, so the page finds the answer there and
   makes no request of its own. It is off unless a server turns it on
   (`LIST_RESOLVER=on`), because a resolver changes how a page loads (§16.3).

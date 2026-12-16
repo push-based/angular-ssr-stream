@@ -7,7 +7,7 @@ adds a browser test against a running server for what neither can show, and
 ends with what to test where.
 
 The code here runs as written against
-[`apps/example-node`](../../../../example-node/src/server.ts), whose page is a
+[`apps/examples/node`](../../../../examples/node/src/server.ts), whose page is a
 shell and one widget whose data takes two seconds
 ([`example-page.ts`](../../../../../libs/stream-example/src/example-page.ts)).
 Its selectors, `[data-placeholder]` and `[data-widget]`, are that page's; use

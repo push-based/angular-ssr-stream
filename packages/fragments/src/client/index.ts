@@ -8,7 +8,8 @@ export {
   fetchFragment,
 } from './fragment-client';
 export { FragmentOutlet } from './fragment-outlet';
-export { fragmentRoutes } from './fragment-routes';
+export { type FragmentRoutesOptions, fragmentRoutes } from './fragment-routes';
+export { type RenderOn, RenderOnLink, renderOn } from './render-on';
 export {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,

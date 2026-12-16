@@ -760,6 +760,60 @@ ended. The library treats that navigation as the page load, fetches nothing,
 and the browser rendered `/how` itself: 42 elements, one page, console empty.
 From the second load on the same click was a fragment navigation.
 
+## 9. Who renders a page, link by link
+
+_2026-12-16, on the package (`packages/fragments`)._
+
+Section 2.2 made fragments a property of the router, for every navigation.
+`renderOn` keeps that as the default and lets one navigation differ:
+
+| Where              | How                                                             |
+| ------------------ | --------------------------------------------------------------- |
+| The app's default  | `fragmentRoutes(routes, { renderOn: 'server' \| 'browser' })`   |
+| One link           | `<a routerLink="/trail/3" renderOn="browser">` (`RenderOnLink`) |
+| Navigation in code | `router.navigate(commands, { info: renderOn('browser') })`      |
+
+**The choice travels in the navigation's `info`**, under a symbol, which
+`FragmentClient.prepare()` reads from `router.currentNavigation()`. `RouterLink`
+hands its `info` input to the navigation, so the directive only sets that and
+the link stays Angular's. It does so in `ngDoCheck`, when both directives have
+their inputs, and keeps an `info` object the app bound itself.
+
+**Why not a link directive of its own** (`fragmentRouterLink`): switching would
+mean swapping directives, every input of `RouterLink` would have to be mirrored,
+and in Angular's router "fragment" is already the `#hash`, an input of
+`RouterLink` too.
+
+**Why `info` and not the history `state`:** the router carries `info` through a
+guard's redirect and `state` not; `state` is restored on back and forward and
+`info` not (both read in 22.3.0-rc.0's `_router-chunk.mjs`). So back and
+forward go by the app's default. Saving the choice in `state` as well would
+change that.
+
+Run in the demo, headless Chrome, with `render-on-check.mjs`, two rounds each,
+console empty. The numbers are requests to `/_fragment`:
+
+| Navigation                     | Default `server`, dev and production | Default `browser`, dev |
+| ------------------------------ | ------------------------------------ | ---------------------- |
+| Link with `renderOn="browser"` | 0, the browser rendered it           | 0, the browser         |
+| Link with `renderOn="server"`  | 1, a fragment                        | 1, a fragment          |
+| Link that says nothing         | 1, a fragment                        | 0, the browser         |
+| `history.back()`               | 1, a fragment                        | 0, the browser         |
+
+And once each in dev, with temporary links in the demo and the default
+`browser`: a link with `[info]` of its own (both arrive, also after either has
+changed), `[renderOn]` from `null` to `server` and back, a guard that redirects
+(the fragment is the redirect's target), and `router.navigate()` with
+`renderOn('server')`. A link whose `info` is a string keeps it, and its
+`renderOn` is ignored.
+
+On Angular 21.2.27, the packed packages in the `compat/` app: with the default
+`browser` and a link with `renderOn="server"` put in for the run, its
+navigation check passed, which it only does when the page came as a fragment.
+
+What it does not do: a link to the route that is already there still keeps the
+component, so `renderOn="server"` gets no fragment from one trail to the next.
+
 ## Not verified / open
 
 - A redirect on the server that the browser's router does not make, a Trusted
@@ -809,6 +863,7 @@ each step left on the page; each file's first lines say what to start.
 | `movies-stream-open-check.mjs` | Movies, dev, with the shell's genre list held back by a temporary patch      | 8.1     |
 | `deploy-skew-check.mjs`        | The demo built twice, with one tab open across the two builds                | 8.3     |
 | `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                 | 8.7     |
+| `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`   | 9       |
 
 Judge hydration in dev mode: only there does Angular validate node matches and
 mark each element (`element.__ngDebugHydrationInfo__.status`). Repeat every

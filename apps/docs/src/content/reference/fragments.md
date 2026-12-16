@@ -89,6 +89,41 @@ import { fragmentsBuild } from '@push-based/angular-ssr-stream-fragments/vite';
 plugins: [ngp(), fragmentsBuild()];
 ```
 
+## Choose per link
+
+By default every navigation asks for a fragment. `renderOn` on a `routerLink`
+says who renders the page that link leads to, the server or the browser:
+
+```ts title="src/app/pages/catalog.ts"
+import { RouterLink } from '@angular/router';
+import { RenderOnLink } from '@push-based/angular-ssr-stream-fragments';
+
+@Component({
+  imports: [RouterLink, RenderOnLink],
+  template: `
+    <a routerLink="/trail/3" renderOn="server">Larch Saddle</a>
+    <a routerLink="/trail/3" renderOn="browser">Larch Saddle</a>
+  `,
+})
+export class Catalog {}
+```
+
+To have only some links use fragments, turn the default around:
+
+```ts title="src/app/app.config.ts"
+provideRouter(fragmentRoutes(routes, { renderOn: 'browser' }));
+```
+
+A navigation started in code says it in its `info`:
+
+```ts
+router.navigate(['/trail', 3], { info: renderOn('browser') });
+```
+
+`server` is a preference: where there is no fragment to be had, the browser
+renders the page. Back and forward follow no link, so they go by the app's
+default.
+
 ## What happens on a navigation
 
 1. The router matches the URL and runs guards, as always.
@@ -110,6 +145,7 @@ The browser renders the route itself, as without this package, when:
 
 - it's the page load, whose own markup is hydrated;
 - the router keeps the component that is there (`/detail/1` to `/detail/2`);
+- the link or the app's default says `renderOn: 'browser'`;
 - the page wasn't rendered by the core's renderer;
 - the server has no fragment for the URL, is of another build, or ended up at
   another URL;
@@ -118,12 +154,39 @@ The browser renders the route itself, as without this package, when:
 ## `fragmentRoutes()`
 
 ```ts
-function fragmentRoutes(routes: Routes): Routes;
+function fragmentRoutes(routes: Routes, options?: FragmentRoutesOptions): Routes;
+
+interface FragmentRoutesOptions {
+  /** Who renders the next page when the navigation doesn't say. Default: 'server'. */
+  renderOn?: RenderOn;
+}
+
+type RenderOn = 'server' | 'browser';
 ```
 
 The app's routes under one route with no path and no component, so URLs and
 outlets stay what they were. Its resolver runs on every navigation and fetches
-the fragment.
+the fragment, if the navigation is to have one.
+
+## `RenderOnLink`
+
+The directive behind `renderOn` on a `routerLink`. Import it next to
+`RouterLink`: without it, `renderOn="browser"` is an attribute that does
+nothing. Bind it to switch, `[renderOn]="mode()"`; `null` and `undefined` leave
+the choice to the app's default.
+
+The choice travels in the link's `info`, next to what you bind to `[info]`
+yourself. That has to be an object then: with any other value, `renderOn` is
+ignored and a warning is logged.
+
+## `renderOn()`
+
+```ts
+function renderOn(where: RenderOn): object;
+```
+
+The same choice as `info` for `router.navigate()` and `navigateByUrl()`. Spread
+it to send `info` of your own along: `{ ...renderOn('browser'), from: 'menu' }`.
 
 ## `FragmentOutlet`
 
@@ -147,6 +210,7 @@ interface FragmentReport {
     | 'hydration is off'
     | 'templates not named'
     | 'route reused'
+    | 'browser asked for'
     | 'no fragment'
     | 'not adopted';
   /** How long the fragment took to arrive, in milliseconds. */

@@ -2,8 +2,8 @@ import { HttpBackend, provideHttpClient, withFetch, withInterceptors } from '@an
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { EXAMPLE_RUNTIME, ExampleBackend } from '@angular-ssr-stream/stream-example';
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
+import { EXAMPLE_RUNTIME, ExampleBackend } from '@ngstream/stream-example';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

@@ -10,7 +10,7 @@ to the rendering Worker.
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-cloudflare@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-cloudflare@next
 npm install -D @cloudflare/vite-plugin wrangler
 ```
 
@@ -26,7 +26,7 @@ npm install -D @cloudflare/vite-plugin wrangler
 
 ```ts title="src/worker.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingWorker } from '@push-based/angular-ssr-stream-cloudflare';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 

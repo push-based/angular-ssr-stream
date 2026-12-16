@@ -15,7 +15,7 @@ taken from it; its server is
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 npx jsr add @std/http
 ```
 
@@ -33,7 +33,7 @@ version directly instead: `pnpm add @std/http@jsr:^1.1.4`.
 ## 4. The server
 
 ```ts title="src/server.ts"
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { serveDir } from '@std/http/file-server';
 import { App } from './app/app';
 import { config } from './app/app.config.server';

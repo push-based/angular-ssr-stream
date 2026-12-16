@@ -1,4 +1,4 @@
-import { angularStreamNest } from '@push-based/angular-ssr-stream-nestjs/vite';
+import { angularStreamNest } from '@push-based/ngstream-nestjs/vite';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 

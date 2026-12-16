@@ -26,7 +26,7 @@ import type { Plugin } from 'vite';
  */
 export function fragmentsBuild(): Plugin {
   return {
-    name: 'angular-ssr-stream-fragments-build',
+    name: 'ngstream-fragments-build',
     config(_config, { command }) {
       return {
         define: { __FRAGMENTS_BUILD__: JSON.stringify(command === 'build' ? buildId() : 'dev') },

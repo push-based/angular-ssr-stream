@@ -15,7 +15,7 @@ with Bun 1.4.5.
 ## 1. Install
 
 ```bash
-bun add @push-based/angular-ssr-stream-core@next
+bun add @push-based/ngstream-core@next
 bun add -d @types/bun
 ```
 
@@ -33,7 +33,7 @@ The core is all a Bun server needs. The build still runs on Node.
 
 ```ts title="src/server.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 

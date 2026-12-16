@@ -10,7 +10,7 @@
     "start": "node dist/example-angular-cli/server/server.mjs"
   },
   "dependencies": {
-    "@angular-ssr-stream/stream-example": "workspace:*",
+    "@ngstream/stream-example": "workspace:*",
     "@angular/common": "22.3.0-rc.0",
     "@angular/compiler": "22.3.0-rc.0",
     "@angular/core": "22.3.0-rc.0",
@@ -18,8 +18,8 @@
     "@angular/platform-server": "22.3.0-rc.0",
     "@angular/router": "22.3.0-rc.0",
     "@angular/ssr": "22.3.0-rc.0",
-    "@push-based/angular-ssr-stream-angular-cli": "workspace:*",
-    "@push-based/angular-ssr-stream-core": "workspace:*",
+    "@push-based/ngstream-angular-cli": "workspace:*",
+    "@push-based/ngstream-core": "workspace:*",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

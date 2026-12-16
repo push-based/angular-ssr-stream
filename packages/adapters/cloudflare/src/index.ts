@@ -1,9 +1,6 @@
-import {
-  type StreamingAppOptions,
-  createStreamingHandler,
-} from '@push-based/angular-ssr-stream-core/server';
+import { type StreamingAppOptions, createStreamingHandler } from '@push-based/ngstream-core/server';
 
-export type { StreamingAppOptions } from '@push-based/angular-ssr-stream-core/server';
+export type { StreamingAppOptions } from '@push-based/ngstream-core/server';
 
 /** The part of the Workers `ASSETS` binding the handler uses. */
 export interface AssetsBinding {

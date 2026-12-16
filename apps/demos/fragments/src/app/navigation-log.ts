@@ -9,11 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import {
-  FRAGMENT_CLIENT,
-  type FragmentReport,
-  fragmentUrl,
-} from '@push-based/angular-ssr-stream-fragments';
+import { FRAGMENT_CLIENT, type FragmentReport, fragmentUrl } from '@push-based/ngstream-fragments';
 import { DemoBackend } from './demo-backend';
 import { FragmentSwitch } from './fragment-switch';
 

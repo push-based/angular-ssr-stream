@@ -1,9 +1,9 @@
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 ```
 
-Two entry points: `@push-based/angular-ssr-stream-core` for the browser config,
-and `@push-based/angular-ssr-stream-core/server` for the server. Neither imports
+Two entry points: `@push-based/ngstream-core` for the browser config,
+and `@push-based/ngstream-core/server` for the server. Neither imports
 anything runtime-specific; the server half speaks web `Request`, `Response`
 and `ReadableStream` only.
 
@@ -259,5 +259,5 @@ the server itself. A page does not need them: `createStreamingHandler()` and
   a `hydrate when` block.
 
 They read Angular's internals and are exported for
-[`@push-based/angular-ssr-stream-fragments`](fragments.md). Treat them as
+[`@push-based/ngstream-fragments`](fragments.md). Treat them as
 unstable.

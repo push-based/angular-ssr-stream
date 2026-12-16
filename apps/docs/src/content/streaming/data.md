@@ -100,10 +100,7 @@ and pass the result through `TransferState`, which every chunk carries:
 
 ```ts title="streamed.ts"
 import { NgZone, type Signal, TransferState, inject, makeStateKey, signal } from '@angular/core';
-import {
-  SERVER_REQUEST_TRACKER,
-  STREAM_HYDRATION_CLIENT,
-} from '@push-based/angular-ssr-stream-core';
+import { SERVER_REQUEST_TRACKER, STREAM_HYDRATION_CLIENT } from '@push-based/ngstream-core';
 import { firstValueFrom } from 'rxjs';
 
 /**

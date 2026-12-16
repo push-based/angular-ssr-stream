@@ -1,27 +1,27 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-cloudflare
+# @push-based/ngstream-cloudflare
 
 Streamed server-side rendering for Angular on Cloudflare Workers. The browser
 starts hydrating the page while the response is still arriving. This is the
 Workers adapter of
-[`@push-based/angular-ssr-stream-core`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-core):
+[`@push-based/ngstream-core`](https://www.npmjs.com/package/@push-based/ngstream-core):
 `createStreamingWorker()`, a Worker `fetch` handler over the `ASSETS` binding.
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-cloudflare@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-cloudflare@next
 ```
 
 ```ts
 // src/worker.ts
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingWorker } from '@push-based/angular-ssr-stream-cloudflare';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 
 export default createStreamingWorker({
   rootComponent: App,

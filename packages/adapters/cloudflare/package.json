@@ -1,5 +1,5 @@
 {
-  "name": "@push-based/angular-ssr-stream-cloudflare",
+  "name": "@push-based/ngstream-cloudflare",
   "version": "0.0.0",
   "description": "Streamed SSR for Angular on Cloudflare Workers: a Worker fetch handler over the ASSETS binding.",
   "keywords": [
@@ -49,7 +49,7 @@
     }
   },
   "dependencies": {
-    "@push-based/angular-ssr-stream-core": "workspace:*"
+    "@push-based/ngstream-core": "workspace:*"
   },
   "peerDependencies": {
     "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0"

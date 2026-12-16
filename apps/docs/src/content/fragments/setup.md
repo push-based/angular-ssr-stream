@@ -2,7 +2,7 @@ Fragment navigation goes on top of an app whose pages already stream. If yours
 do not yet, start with [Installation](../getting-started/installation.md).
 
 ```bash
-npm install @push-based/angular-ssr-stream-fragments@next
+npm install @push-based/ngstream-fragments@next
 ```
 
 ## 1. Wrap the routes
@@ -11,7 +11,7 @@ npm install @push-based/angular-ssr-stream-fragments@next
 guards and outlets stay what they were:
 
 ```ts title="src/app/app.config.ts"
-import { fragmentRoutes } from '@push-based/angular-ssr-stream-fragments';
+import { fragmentRoutes } from '@push-based/ngstream-fragments';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,7 +29,7 @@ export const appConfig: ApplicationConfig = {
 Outlets inside a page stay as they are:
 
 ```ts title="src/app/app.ts"
-import { FragmentOutlet } from '@push-based/angular-ssr-stream-fragments';
+import { FragmentOutlet } from '@push-based/ngstream-fragments';
 
 @Component({
   selector: 'app-root',
@@ -52,7 +52,7 @@ pages are rendered with, and `allowedHosts` the same list.
 ### On Cloudflare Workers
 
 ```ts title="src/worker.ts"
-import { createFragmentHandler } from '@push-based/angular-ssr-stream-fragments/server';
+import { createFragmentHandler } from '@push-based/ngstream-fragments/server';
 
 const allowedHosts = ['localhost', 'my-app.example.workers.dev'];
 const pages = createStreamingWorker({
@@ -79,15 +79,8 @@ it as a middleware:
 
 ```ts title="src/server.ts"
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  FRAGMENT_PREFIX,
-  createFragmentHandler,
-} from '@push-based/angular-ssr-stream-fragments/server';
-import {
-  createNodeHandler,
-  sendWebResponse,
-  toWebRequest,
-} from '@push-based/angular-ssr-stream-node';
+import { FRAGMENT_PREFIX, createFragmentHandler } from '@push-based/ngstream-fragments/server';
+import { createNodeHandler, sendWebResponse, toWebRequest } from '@push-based/ngstream-node';
 
 const pages = createNodeHandler({
   rootComponent: App,
@@ -124,7 +117,7 @@ A middleware before the one that renders pages:
 
 ```ts title="src/server.ts"
 import { createWebRequestFromNodeRequest, writeResponseToNodeResponse } from '@angular/ssr/node';
-import { createFragmentHandler } from '@push-based/angular-ssr-stream-fragments/server';
+import { createFragmentHandler } from '@push-based/ngstream-fragments/server';
 import { config } from './app/app.config.server';
 
 const fragments = createFragmentHandler({ config, allowedHosts: ['localhost'] });
@@ -149,7 +142,7 @@ rendered from the new ones is not theirs to hydrate. With Vite, a plugin puts
 the same id in the browser bundle and the server bundle of one build:
 
 ```ts title="vite.config.ts"
-import { fragmentsBuild } from '@push-based/angular-ssr-stream-fragments/vite';
+import { fragmentsBuild } from '@push-based/ngstream-fragments/vite';
 
 plugins: [ngp(), fragmentsBuild()];
 ```
@@ -171,7 +164,7 @@ says who renders the page that link leads to, the server or the browser:
 
 ```ts title="src/app/pages/catalog.ts"
 import { RouterLink } from '@angular/router';
-import { RenderOnLink } from '@push-based/angular-ssr-stream-fragments';
+import { RenderOnLink } from '@push-based/ngstream-fragments';
 
 @Component({
   imports: [RouterLink, RenderOnLink],

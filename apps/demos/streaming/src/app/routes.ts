@@ -1,7 +1,7 @@
 import type { Route, Routes } from '@angular/router';
 
 /** Every title ends with whose page it is: the docs have pages on the same subjects. */
-export const DEMO = ' · angular-ssr-stream demo';
+export const DEMO = ' · NgStream demo';
 
 /**
  * A page is a route with a `title` and, in `data`, its `description`: what a

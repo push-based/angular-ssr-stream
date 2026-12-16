@@ -20,8 +20,8 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 // `?no-inline`: Vite would inline an asset this small as a data: URI, which NgOptimizedImage rejects.
-import logo from '@angular-ssr-stream/press-kit/symbol/angular-ssr-stream-symbol.svg?no-inline';
-import pushBased from '@angular-ssr-stream/design-system/pushbased-logo.svg?no-inline';
+import logo from '@ngstream/press-kit/symbol/ngstream-symbol.svg?no-inline';
+import pushBased from '@ngstream/design-system/pushbased-logo.svg?no-inline';
 import { ALL_PAGES, DOCS, type DocSection } from './docs/nav';
 import { DEMO, FRAGMENTS_DEMO, MOVIES, PUSH_BASED, REPO } from './links';
 import { trackPageHead } from './page-head';

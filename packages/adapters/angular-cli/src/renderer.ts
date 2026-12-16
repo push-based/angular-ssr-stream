@@ -8,10 +8,7 @@ import {
   type StaticProvider,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  type StreamingBootstrap,
-  renderStreamingAngular,
-} from '@push-based/angular-ssr-stream-core/server';
+import { type StreamingBootstrap, renderStreamingAngular } from '@push-based/ngstream-core/server';
 
 /** One server-rendered route, as `withStreaming()` hands it over. */
 export interface StreamingRouteRender {
@@ -36,7 +33,7 @@ export interface StreamingRouteRender {
  * from `src/main.server.ts`.
  *
  * ```ts
- * export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
+ * export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';
  * ```
  *
  * The Angular CLI bundles `server.ts` and `main.server.ts` separately, each

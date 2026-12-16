@@ -6,7 +6,7 @@ import {
   withIncrementalHydration,
 } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 import { routes } from './app.routes';
 import { FakeBackend } from './backend';
 import { changeDetection } from './change-detection';

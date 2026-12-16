@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { FastSvgComponent } from '@push-based/ngx-fast-svg';
-import streamSymbol from '@angular-ssr-stream/press-kit/symbol/angular-ssr-stream-symbol.svg';
+import streamSymbol from '@ngstream/press-kit/symbol/ngstream-symbol.svg';
 
 /**
- * The foot of the side menu: links to the angular-ssr-stream docs and source,
+ * The foot of the side menu: links to the NgStream docs and source,
  * the TMDB attribution its data requires, and the "made by" credit.
  */
 @Component({

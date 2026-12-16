@@ -1,12 +1,12 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-nitro
+# @push-based/ngstream-nitro
 
 Streamed server-side rendering for Angular on Nitro, deployable with any of
 Nitro's presets: Node, Bun, Deno, Vercel, Netlify, Cloudflare and more. It
@@ -14,12 +14,12 @@ streams on the presets the docs list as checked; a few, such as `aws_lambda`,
 buffer as Nitro ships them. The
 browser starts hydrating the page while the response is still arriving. This
 is the Nitro adapter of
-[`@push-based/angular-ssr-stream-core`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-core):
+[`@push-based/ngstream-core`](https://www.npmjs.com/package/@push-based/ngstream-core):
 `defineStreamingHandler()`, an h3 handler for Nitro's server entry, and
 `streamingTemplate()`, a Vite plugin that gives it the built `index.html`.
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-nitro@next unstorage
+npm install @push-based/ngstream-core@next @push-based/ngstream-nitro@next unstorage
 npm install -D nitro@3.0.261103-rc
 ```
 
@@ -31,7 +31,7 @@ for exactly the one it was checked with, and moves with each new one.
 ```ts
 // src/server.ts
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { defineStreamingHandler } from '@push-based/angular-ssr-stream-nitro';
+import { defineStreamingHandler } from '@push-based/ngstream-nitro';
 
 export default defineStreamingHandler({
   rootComponent: App,

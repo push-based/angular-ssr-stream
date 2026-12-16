@@ -1,28 +1,28 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-aws-lambda
+# @push-based/ngstream-aws-lambda
 
 Streamed server-side rendering for Angular on AWS Lambda. The browser starts
 hydrating the page while the response is still arriving. This is the Lambda
 adapter of
-[`@push-based/angular-ssr-stream-core`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-core):
+[`@push-based/ngstream-core`](https://www.npmjs.com/package/@push-based/ngstream-core):
 `createStreamingLambda()`, a response-streaming handler for a Function URL.
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-aws-lambda@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-aws-lambda@next
 ```
 
 ```ts
 // src/lambda.ts
 import { join } from 'node:path';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingLambda } from '@push-based/angular-ssr-stream-aws-lambda';
+import { createStreamingLambda } from '@push-based/ngstream-aws-lambda';
 
 export const handler = createStreamingLambda({
   rootComponent: App,

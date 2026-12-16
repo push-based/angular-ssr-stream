@@ -1,6 +1,6 @@
 Find what you see below, check it the way it says, and change what it says.
 Most of it shows in two places: the server's log, where every message of the
-packages starts with `[ssr]`, `[fragments]` or `[angular-ssr-stream]`, and the browser's
+packages starts with `[ssr]`, `[fragments]` or `[ngstream]`, and the browser's
 console, with the page loaded from a dev build.
 
 ## First checks
@@ -69,7 +69,7 @@ The server sent a page it rendered whole. The log says why:
   streaming too.
 - **`[ssr] withStreaming(): src/main.server.ts doesn't export streamingRenderer`**
   (Angular CLI). Add
-  `export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';`
+  `export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';`
   to `src/main.server.ts`.
 - **No message, Angular CLI.** The route isn't rendered on the server: a
   prerendered route is a file written at build time, and a client route is

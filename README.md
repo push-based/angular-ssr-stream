@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="press-kit/logo/angular-ssr-stream-logo-on-dark.svg" />
-    <img src="press-kit/logo/angular-ssr-stream-logo.svg" alt="angular-ssr-stream" width="500" />
+    <source media="(prefers-color-scheme: dark)" srcset="press-kit/logo/ngstream-logo-on-dark.svg" />
+    <img src="press-kit/logo/ngstream-logo.svg" alt="NgStream" width="500" />
   </picture>
 </h1>
 
@@ -73,24 +73,24 @@ npm under `@push-based/`:
 
 | Path                            | What                                                                                                                                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/demos/movies`             | The TMDB movie browser. The `angular-ssr-stream-movies` Worker.                                                                                               |
-| `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `angular-ssr-stream-demo` Worker.                                                                 |
+| `apps/demos/movies`             | The TMDB movie browser. The `ngstream-movies` Worker.                                                                                                         |
+| `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `ngstream-demo` Worker.                                                                           |
 | `apps/demos/fragments`          | Fragment navigation: one page's component rendered on the server per navigation. [Live](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/). |
 | `apps/docs`                     | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                               |
-| `packages/core`                 | `@push-based/angular-ssr-stream-core`: the streaming renderer, its inline runtime and the client.                                                             |
-| `packages/adapters/cloudflare`  | `@push-based/angular-ssr-stream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                    |
-| `packages/adapters/node`        | `@push-based/angular-ssr-stream-node`: `node:http`, Connect and Express, with a Vite plugin for dev.                                                          |
-| `packages/adapters/fastify`     | `@push-based/angular-ssr-stream-fastify`: a Fastify plugin, and the route handler it is built on.                                                             |
-| `packages/adapters/nestjs`      | `@push-based/angular-ssr-stream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                          |
-| `packages/adapters/aws-lambda`  | `@push-based/angular-ssr-stream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                          |
-| `packages/adapters/nitro`       | `@push-based/angular-ssr-stream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
-| `packages/adapters/angular-cli` | `@push-based/angular-ssr-stream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
-| `packages/fragments`            | `@push-based/angular-ssr-stream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                |
+| `packages/core`                 | `@push-based/ngstream-core`: the streaming renderer, its inline runtime and the client.                                                                       |
+| `packages/adapters/cloudflare`  | `@push-based/ngstream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                              |
+| `packages/adapters/node`        | `@push-based/ngstream-node`: `node:http`, Connect and Express, with a Vite plugin for dev.                                                                    |
+| `packages/adapters/fastify`     | `@push-based/ngstream-fastify`: a Fastify plugin, and the route handler it is built on.                                                                       |
+| `packages/adapters/nestjs`      | `@push-based/ngstream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                                    |
+| `packages/adapters/aws-lambda`  | `@push-based/ngstream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                                    |
+| `packages/adapters/nitro`       | `@push-based/ngstream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                                        |
+| `packages/adapters/angular-cli` | `@push-based/ngstream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                                |
+| `packages/fragments`            | `@push-based/ngstream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                          |
 | `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                                    |
 | `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                               |
 | `compat`                        | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                               |
-| `libs/stream-example`           | `@angular-ssr-stream/stream-example`: the page every example renders, a shell and one slow widget.                                                            |
-| `libs/design-system`            | `@angular-ssr-stream/design-system`: the PushBased design system the demo and the docs share. Private.                                                        |
+| `libs/stream-example`           | `@ngstream/stream-example`: the page every example renders, a shell and one slow widget.                                                                      |
+| `libs/design-system`            | `@ngstream/design-system`: the PushBased design system the demo and the docs share. Private.                                                                  |
 | `press-kit`                     | The logo in every form: symbol, lockups, favicons and the social preview, with how to use them.                                                               |
 | `nx.json`                       | Task defaults, cache inputs and outputs, and the release group.                                                                                               |
 | `vite.config.ts`                | Workspace-wide lint (module boundaries included) and format settings.                                                                                         |
@@ -109,7 +109,7 @@ An app needs two things:
 
 ```ts
 // src/app/app.config.ts
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 
 providers: [
   provideHttpClient(withInterceptors([streamHttpInterceptor /* , ... */])),
@@ -119,7 +119,7 @@ providers: [
 
 // src/worker.ts
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingWorker } from '@push-based/angular-ssr-stream-cloudflare';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 
 export default createStreamingWorker({
   rootComponent: App,
@@ -277,7 +277,7 @@ paths. `/assets/*` and `/favicon.ico` are served directly; every navigation
 falls through to the Worker.
 
 **`src/worker.ts`** is `createStreamingWorker()` from
-`@push-based/angular-ssr-stream-cloudflare`, a thin layer over the core's
+`@push-based/ngstream-cloudflare`, a thin layer over the core's
 `createStreamingHandler()`. It applies Angular's host guard
 (`allowedHosts` must list every hostname the Worker answers for), fetches
 `/index.html` through the `ASSETS` binding and streams the route into it. In dev

@@ -1,5 +1,5 @@
 {
-  "name": "@push-based/angular-ssr-stream-node",
+  "name": "@push-based/ngstream-node",
   "version": "0.0.0",
   "description": "Streamed SSR for Angular on Node: a request handler for node:http, Express, Connect and every framework built on them.",
   "keywords": [
@@ -56,7 +56,7 @@
     }
   },
   "dependencies": {
-    "@push-based/angular-ssr-stream-core": "workspace:*"
+    "@push-based/ngstream-core": "workspace:*"
   },
   "peerDependencies": {
     "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",

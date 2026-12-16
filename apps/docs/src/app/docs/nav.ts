@@ -26,7 +26,7 @@ export interface DocPageEntry {
 /** What a runtime's setup is made of, besides the core. */
 export interface RuntimeFacts {
   /**
-   * `<adapter>` in `@push-based/angular-ssr-stream-<adapter>`, which is also the
+   * `<adapter>` in `@push-based/ngstream-<adapter>`, which is also the
    * slug of its API page. Left out for a runtime that speaks `Request` and
    * `Response` itself, where the core is the whole server.
    */
@@ -552,81 +552,81 @@ export const DOCS: DocSection[] = [
           {
             dir: 'reference',
             slug: 'core',
-            title: 'angular-ssr-stream-core',
-            headline: '@push-based/angular-ssr-stream-core API',
+            title: 'ngstream-core',
+            headline: '@push-based/ngstream-core API',
             description:
-              'The API of @push-based/angular-ssr-stream-core: the client providers and the runtime-agnostic server handler.',
+              'The API of @push-based/ngstream-core: the client providers and the runtime-agnostic server handler.',
             load: () => import('../../content/reference/core.md'),
           },
           {
             dir: 'reference',
             slug: 'fragments',
-            title: 'angular-ssr-stream-fragments',
-            headline: '@push-based/angular-ssr-stream-fragments API',
+            title: 'ngstream-fragments',
+            headline: '@push-based/ngstream-fragments API',
             description:
-              'The API of @push-based/angular-ssr-stream-fragments: the routes helper, the outlet, the client, the server handler and the Vite plugin.',
+              'The API of @push-based/ngstream-fragments: the routes helper, the outlet, the client, the server handler and the Vite plugin.',
             load: () => import('../../content/reference/fragments.md'),
           },
           {
             dir: 'reference',
             slug: 'angular-cli',
-            title: 'angular-ssr-stream-angular-cli',
+            title: 'ngstream-angular-cli',
             description:
-              'The API of @push-based/angular-ssr-stream-angular-cli: streaming for @angular/ssr, and the renderer main.server.ts exports.',
+              'The API of @push-based/ngstream-angular-cli: streaming for @angular/ssr, and the renderer main.server.ts exports.',
             load: () => import('../../content/reference/angular-cli.md'),
           },
           {
             dir: 'reference',
             slug: 'node',
-            title: 'angular-ssr-stream-node',
-            headline: '@push-based/angular-ssr-stream-node API',
+            title: 'ngstream-node',
+            headline: '@push-based/ngstream-node API',
             description:
-              'The API of @push-based/angular-ssr-stream-node: a Node request handler, the pieces it is made of, and a Vite plugin for dev.',
+              'The API of @push-based/ngstream-node: a Node request handler, the pieces it is made of, and a Vite plugin for dev.',
             load: () => import('../../content/reference/node.md'),
           },
           {
             dir: 'reference',
             slug: 'fastify',
-            title: 'angular-ssr-stream-fastify',
-            headline: '@push-based/angular-ssr-stream-fastify API',
+            title: 'ngstream-fastify',
+            headline: '@push-based/ngstream-fastify API',
             description:
-              'The API of @push-based/angular-ssr-stream-fastify: a Fastify plugin that streams every page route.',
+              'The API of @push-based/ngstream-fastify: a Fastify plugin that streams every page route.',
             load: () => import('../../content/reference/fastify.md'),
           },
           {
             dir: 'reference',
             slug: 'nestjs',
-            title: 'angular-ssr-stream-nestjs',
-            headline: '@push-based/angular-ssr-stream-nestjs API',
+            title: 'ngstream-nestjs',
+            headline: '@push-based/ngstream-nestjs API',
             description:
-              'The API of @push-based/angular-ssr-stream-nestjs: a Nest module that renders every page route, and a Vite plugin for dev.',
+              'The API of @push-based/ngstream-nestjs: a Nest module that renders every page route, and a Vite plugin for dev.',
             load: () => import('../../content/reference/nestjs.md'),
           },
           {
             dir: 'reference',
             slug: 'cloudflare',
-            title: 'angular-ssr-stream-cloudflare',
-            headline: '@push-based/angular-ssr-stream-cloudflare API',
+            title: 'ngstream-cloudflare',
+            headline: '@push-based/ngstream-cloudflare API',
             description:
-              'The API of @push-based/angular-ssr-stream-cloudflare: a Worker fetch handler over the ASSETS binding.',
+              'The API of @push-based/ngstream-cloudflare: a Worker fetch handler over the ASSETS binding.',
             load: () => import('../../content/reference/cloudflare.md'),
           },
           {
             dir: 'reference',
             slug: 'aws-lambda',
-            title: 'angular-ssr-stream-aws-lambda',
-            headline: '@push-based/angular-ssr-stream-aws-lambda API',
+            title: 'ngstream-aws-lambda',
+            headline: '@push-based/ngstream-aws-lambda API',
             description:
-              'The API of @push-based/angular-ssr-stream-aws-lambda: a response-streaming handler for a Lambda Function URL.',
+              'The API of @push-based/ngstream-aws-lambda: a response-streaming handler for a Lambda Function URL.',
             load: () => import('../../content/reference/aws-lambda.md'),
           },
           {
             dir: 'reference',
             slug: 'nitro',
-            title: 'angular-ssr-stream-nitro',
-            headline: '@push-based/angular-ssr-stream-nitro API',
+            title: 'ngstream-nitro',
+            headline: '@push-based/ngstream-nitro API',
             description:
-              'The API of @push-based/angular-ssr-stream-nitro: an h3 handler, and a Vite plugin that gives it the template.',
+              'The API of @push-based/ngstream-nitro: an h3 handler, and a Vite plugin that gives it the template.',
             load: () => import('../../content/reference/nitro.md'),
           },
         ],
@@ -662,7 +662,7 @@ export const DOCS: DocSection[] = [
             dir: 'reference',
             slug: 'press-kit',
             title: 'Press kit',
-            description: 'The angular-ssr-stream logo: the files, the colours and how to use them.',
+            description: 'The NgStream logo: the files, the colours and how to use them.',
             load: () => import('../../content/reference/press-kit.md'),
           },
         ],

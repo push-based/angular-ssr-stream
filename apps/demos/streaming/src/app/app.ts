@@ -2,7 +2,7 @@ import { NgOptimizedImage, PlatformLocation } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 // `?no-inline`: Vite would inline an asset this small as a data: URI, which NgOptimizedImage rejects.
-import logo from '@angular-ssr-stream/press-kit/symbol/angular-ssr-stream-symbol.svg?no-inline';
+import logo from '@ngstream/press-kit/symbol/ngstream-symbol.svg?no-inline';
 import { EventLog } from './event-log';
 import { DOCS, MOVIES, REPO } from './links';
 import { setPageHead } from './page-head';
@@ -34,7 +34,7 @@ function currentPage(path: string): string | null {
         <a class="brand text-card-title" href="/">
           <!-- Decorative: the name is the text next to it. -->
           <img [ngSrc]="logo" alt="" width="32" height="32" priority />
-          angular-ssr-stream <span>demo</span>
+          NgStream <span>demo</span>
         </a>
         <!-- Plain links: every page load should be a fresh streamed response. -->
         <nav class="top-nav text-link-mono" aria-label="Pages and docs">
@@ -46,7 +46,7 @@ function currentPage(path: string): string | null {
           <!-- The demo shows; the docs explain. -->
           <a [href]="docs">Docs</a>
         </nav>
-        <a class="top-repo" [href]="repo" aria-label="angular-ssr-stream on GitHub">
+        <a class="top-repo" [href]="repo" aria-label="NgStream on GitHub">
           <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false">
             <path
               fill="currentColor"

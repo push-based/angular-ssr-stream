@@ -1,27 +1,27 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-core
+# @push-based/ngstream-core
 
 Streamed server-side rendering for Angular. The browser starts hydrating the
 page while the response is still arriving. This is the runtime-agnostic core:
 the streaming renderer, its inline runtime and the client. It speaks web
 `Request`, `Response` and streams, and nothing else; a runtime adapter such as
-[`@push-based/angular-ssr-stream-cloudflare`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-cloudflare)
+[`@push-based/ngstream-cloudflare`](https://www.npmjs.com/package/@push-based/ngstream-cloudflare)
 puts it on a server.
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 ```
 
 ```ts
 // src/app/app.config.ts
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 
 providers: [
   provideHttpClient(withInterceptors([streamHttpInterceptor /* , ... */])),

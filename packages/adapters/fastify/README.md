@@ -1,30 +1,30 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-fastify
+# @push-based/ngstream-fastify
 
 Streamed server-side rendering for Angular on Fastify. The browser starts
 hydrating the page while the response is still arriving. This is a Fastify
 plugin built on
-[`@push-based/angular-ssr-stream-node`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-node):
+[`@push-based/ngstream-node`](https://www.npmjs.com/package/@push-based/ngstream-node):
 `angularStream` renders every `GET` and `HEAD` no other route answers, and
 streams the page through Fastify's reply, so `@fastify/compress`, `onSend`
 hooks and request logging still apply. `createFastifyHandler(options)` is the
 same page route's handler, for a route of your own.
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-node@next @push-based/angular-ssr-stream-fastify@next fastify
+npm install @push-based/ngstream-core@next @push-based/ngstream-node@next @push-based/ngstream-fastify@next fastify
 ```
 
 ```ts
 // src/server.ts
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { angularStream } from '@push-based/angular-ssr-stream-fastify';
+import { angularStream } from '@push-based/ngstream-fastify';
 import Fastify from 'fastify';
 
 const app = Fastify({ logger: true });
@@ -40,7 +40,7 @@ app.register(angularStream, {
   template: new URL('./index.server.html', import.meta.url),
 });
 
-// For `vite dev`, with angularStreamNode() from @push-based/angular-ssr-stream-node/vite.
+// For `vite dev`, with angularStreamNode() from @push-based/ngstream-node/vite.
 export default function handle(req, res, next) {
   req.url = req.originalUrl ?? req.url;
   app.ready().then(() => app.routing(req, res), next);

@@ -26,7 +26,7 @@ and nothing in it is an npm dependency of the app, which CDK or SST would add.
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-aws-lambda@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-aws-lambda@next
 npm install -D @types/node
 ```
 
@@ -47,7 +47,7 @@ and the AWS CLI, installed on their own.
 ```ts title="src/lambda.ts"
 import { join } from 'node:path';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingLambda } from '@push-based/angular-ssr-stream-aws-lambda';
+import { createStreamingLambda } from '@push-based/ngstream-aws-lambda';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 

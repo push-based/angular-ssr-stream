@@ -86,23 +86,23 @@ do in the meantime.
 
 Two packages hold the features:
 
-| Package                                                                 | What it is                                                                                                |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [`@push-based/angular-ssr-stream-core`](../reference/core.md)           | Streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
-| [`@push-based/angular-ssr-stream-fragments`](../reference/fragments.md) | Fragment navigation: `fragmentRoutes()`, `<fragment-outlet />` and `createFragmentHandler()`.             |
+| Package                                                       | What it is                                                                                                |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [`@push-based/ngstream-core`](../reference/core.md)           | Streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
+| [`@push-based/ngstream-fragments`](../reference/fragments.md) | Fragment navigation: `fragmentRoutes()`, `<fragment-outlet />` and `createFragmentHandler()`.             |
 
 The rest are adapters, for servers that need more than a web `Request` and
 `Response`:
 
-| Package                                                                     | Where it runs                                                              |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`@push-based/angular-ssr-stream-angular-cli`](../reference/angular-cli.md) | An Angular CLI app, with `@angular/ssr` still in charge: `withStreaming()` |
-| [`@push-based/angular-ssr-stream-node`](../reference/node.md)               | Node, Express, Connect and Koa: `createNodeHandler()`                      |
-| [`@push-based/angular-ssr-stream-fastify`](../reference/fastify.md)         | Fastify: the `angularStream` plugin                                        |
-| [`@push-based/angular-ssr-stream-nestjs`](../reference/nestjs.md)           | NestJS, on Express or Fastify: `AngularStreamModule`                       |
-| [`@push-based/angular-ssr-stream-cloudflare`](../reference/cloudflare.md)   | Cloudflare Workers: `createStreamingWorker()`                              |
-| [`@push-based/angular-ssr-stream-aws-lambda`](../reference/aws-lambda.md)   | AWS Lambda, behind a streaming Function URL: `createStreamingLambda()`     |
-| [`@push-based/angular-ssr-stream-nitro`](../reference/nitro.md)             | Nitro: `defineStreamingHandler()`                                          |
+| Package                                                           | Where it runs                                                              |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`@push-based/ngstream-angular-cli`](../reference/angular-cli.md) | An Angular CLI app, with `@angular/ssr` still in charge: `withStreaming()` |
+| [`@push-based/ngstream-node`](../reference/node.md)               | Node, Express, Connect and Koa: `createNodeHandler()`                      |
+| [`@push-based/ngstream-fastify`](../reference/fastify.md)         | Fastify: the `angularStream` plugin                                        |
+| [`@push-based/ngstream-nestjs`](../reference/nestjs.md)           | NestJS, on Express or Fastify: `AngularStreamModule`                       |
+| [`@push-based/ngstream-cloudflare`](../reference/cloudflare.md)   | Cloudflare Workers: `createStreamingWorker()`                              |
+| [`@push-based/ngstream-aws-lambda`](../reference/aws-lambda.md)   | AWS Lambda, behind a streaming Function URL: `createStreamingLambda()`     |
+| [`@push-based/ngstream-nitro`](../reference/nitro.md)             | Nitro: `defineStreamingHandler()`                                          |
 
 Hono, Deno, Bun, Fastly Compute, Vercel, Netlify and Azure Functions hand the
 server a web `Request` themselves, so there the core is all it takes.

@@ -12,7 +12,7 @@ export const FRAGMENT_PREFIX = '/_fragment';
  */
 export const FRAGMENT_BUILD_HEADER = 'x-fragment-build';
 
-/** What `fragmentsBuild()` from `@push-based/angular-ssr-stream-fragments/vite` compiles in. */
+/** What `fragmentsBuild()` from `@push-based/ngstream-fragments/vite` compiles in. */
 declare const __FRAGMENTS_BUILD__: string | undefined;
 
 /**

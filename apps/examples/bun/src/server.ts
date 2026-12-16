@@ -1,6 +1,6 @@
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { ExamplePage } from '@angular-ssr-stream/stream-example';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { ExamplePage } from '@ngstream/stream-example';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { config } from './app/app.config.server';
 
 /** The browser build. This file is built to dist/server/server.js, next to it. */

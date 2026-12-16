@@ -9,14 +9,14 @@
     "start": "NODE_ENV=production node dist/server/server.js"
   },
   "dependencies": {
-    "@angular-ssr-stream/stream-example": "workspace:*",
+    "@ngstream/stream-example": "workspace:*",
     "@angular/common": "22.3.0-rc.0",
     "@angular/compiler": "22.3.0-rc.0",
     "@angular/core": "22.3.0-rc.0",
     "@angular/platform-browser": "22.3.0-rc.0",
     "@angular/platform-server": "22.3.0-rc.0",
-    "@push-based/angular-ssr-stream-core": "workspace:*",
-    "@push-based/angular-ssr-stream-node": "workspace:*",
+    "@push-based/ngstream-core": "workspace:*",
+    "@push-based/ngstream-node": "workspace:*",
     "compression": "^1.8.2",
     "express": "^5.3.0",
     "rxjs": "~7.8.0",

@@ -11,7 +11,7 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@angular-ssr-stream/press-kit": "workspace:*",
+    "@ngstream/press-kit": "workspace:*",
     "@angular/common": "22.3.0-rc.0",
     "@angular/compiler": "22.3.0-rc.0",
     "@angular/core": "22.3.0-rc.0",
@@ -19,9 +19,9 @@
     "@angular/platform-browser": "22.3.0-rc.0",
     "@angular/platform-server": "22.3.0-rc.0",
     "@angular/router": "22.3.0-rc.0",
-    "@push-based/angular-ssr-stream-cloudflare": "workspace:*",
-    "@push-based/angular-ssr-stream-core": "workspace:*",
-    "@push-based/angular-ssr-stream-fragments": "workspace:*",
+    "@push-based/ngstream-cloudflare": "workspace:*",
+    "@push-based/ngstream-core": "workspace:*",
+    "@push-based/ngstream-fragments": "workspace:*",
     "@push-based/ngx-fast-svg": "^22.0.0",
     "@rx-angular/cdk": "^22.0.0",
     "@rx-angular/state": "^22.0.0",

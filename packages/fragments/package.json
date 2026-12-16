@@ -1,5 +1,5 @@
 {
-  "name": "@push-based/angular-ssr-stream-fragments",
+  "name": "@push-based/ngstream-fragments",
   "version": "0.0.0",
   "description": "Fragment navigation for Angular: on a client-side navigation the server renders the routed component alone, and the browser hydrates that markup instead of rendering the page.",
   "keywords": [
@@ -57,7 +57,7 @@
     }
   },
   "dependencies": {
-    "@push-based/angular-ssr-stream-core": "workspace:*"
+    "@push-based/ngstream-core": "workspace:*"
   },
   "peerDependencies": {
     "@angular/common": "^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",

@@ -501,6 +501,15 @@ export const DOCS: DocSection[] = [
               'The API of @push-based/angular-ssr-stream-nitro: an h3 handler, and a Vite plugin that gives it the template.',
             load: () => import('../../content/reference/nitro.md'),
           },
+          {
+            dir: 'reference',
+            slug: 'fragments',
+            title: 'angular-ssr-stream-fragments',
+            headline: '@push-based/angular-ssr-stream-fragments: fragment navigation for Angular',
+            description:
+              'Fragment navigation, experimental: the server renders the next page alone, and the browser hydrates it. Setup, API and limits.',
+            load: () => import('../../content/reference/fragments.md'),
+          },
         ],
       },
     ],

@@ -59,8 +59,9 @@ With incremental hydration off, the server renders no `@defer` block with a
 `hydrate` trigger, so nothing streams. In development the server says so in a
 warning.
 
-The ngp setups are the exception: ngp builds exactly `22.3.0-rc.0`, and no
-other version.
+Two exceptions. The ngp setups: ngp builds exactly `22.3.0-rc.0`, and no other
+version. And [fragment navigation](../reference/fragments.md), which needs
+21.2.13 or later, or 22.
 
 The matrix is in `.github/workflows/compat.yml` and runs
 [`compat/run.mjs`](https://github.com/push-based/angular-ssr-stream/blob/main/compat/run.mjs)
@@ -105,12 +106,18 @@ few lines around it.
 | Nitro, and the hosts its presets deploy to      | `@push-based/angular-ssr-stream-nitro`       | [Nitro](nitro.md)                             |
 | A Service Worker, in the browser (experimental) | none                                         | [Service Worker](../guides/service-worker.md) |
 
+Not tied to a runtime, and optional:
+[`@push-based/angular-ssr-stream-fragments`](../reference/fragments.md)
+(experimental) has the server render the next page on a navigation inside the
+app, too.
+
 Every package is released together, with one version: install the same
 version of each. [Releases and upgrading](../reference/releases.md) has how
 versions work and how to upgrade.
 
-The packages ship ESM and type declarations, and carry no Angular decorators,
-so they need no Angular compilation of their own.
+The packages ship ESM and type declarations, and work in any Angular build.
+All but the fragments package carry no Angular decorators; that one has a
+directive, and ships partially compiled, the way Angular libraries do.
 
 ## Developing
 

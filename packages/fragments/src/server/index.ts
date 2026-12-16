@@ -5,4 +5,4 @@ export {
   FRAGMENT_BUILD_HEADER,
   FRAGMENT_PREFIX,
   type FragmentPayload,
-} from '../protocol';
+} from '../shared/protocol';

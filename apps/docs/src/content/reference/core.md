@@ -258,7 +258,6 @@ the server itself. A page does not need them: `createStreamingHandler()` and
   between change detection passes. That is how the renderer avoids NG0600 from
   a `hydrate when` block.
 
-They read Angular's internals and are exported for the fragment navigation
-spike in the repository
-([`libs/fragments`](../../../../../libs/fragments/README.md)).
-Treat them as unstable.
+They read Angular's internals and are exported for
+[`@push-based/angular-ssr-stream-fragments`](fragments.md). Treat them as
+unstable.

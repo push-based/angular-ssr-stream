@@ -41,10 +41,10 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The two packages an Angular CLI app installs, packed as npm would get them.
+      # The packages an Angular CLI app installs, packed as npm would get them.
       - run: |
           mkdir -p packs
-          for name in core angular-ssr; do
+          for name in core angular-ssr fragments; do
             (cd packages/$name && pnpm run build && pnpm pack --pack-destination ../../packs)
           done
       - uses: actions/upload-artifact@v4

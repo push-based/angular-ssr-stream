@@ -1,6 +1,6 @@
 import type { ApplicationConfig } from '@angular/core';
 import { ɵisHostAllowed } from '@angular/platform-server';
-import { FRAGMENT_BUILD, FRAGMENT_BUILD_HEADER, FRAGMENT_PREFIX } from '../protocol';
+import { FRAGMENT_BUILD, FRAGMENT_BUILD_HEADER, FRAGMENT_PREFIX } from '../shared/protocol';
 import { renderFragment } from './render-fragment';
 
 export interface FragmentHandlerOptions {

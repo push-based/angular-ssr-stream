@@ -16,7 +16,7 @@ import {
   ServerDeferBlocks,
   nameTemplates,
 } from '@push-based/angular-ssr-stream-core/server';
-import { FRAGMENT_BUILD, type FragmentPayload } from '../protocol';
+import { FRAGMENT_BUILD, type FragmentPayload } from '../shared/protocol';
 
 /**
  * All the document a fragment needs. Angular's server platform wants one to

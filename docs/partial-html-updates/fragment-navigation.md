@@ -10,6 +10,13 @@ Everything here was run on this repository at Angular 22.3.0-rc.0, Node 26.15,
 on one laptop. Where a statement is my reading and not something I ran, it says
 so.
 
+> **Since then.** The library was written as a private lib and became a package,
+> `@push-based/angular-ssr-stream-fragments` (`packages/fragments`), on
+> 2026-12-16. Its code did not change; the paths below are the new ones. Packed
+> and installed in an Angular CLI app it works on 21.2.13, 21.2.27, 22.0.8 and
+> 22.3.3. It does not on 19.2.22 (no `Router.currentNavigation`) and 20.3.21
+> (`createApplication()` takes no platform, `NG0401`).
+
 ## Summary
 
 1. **It works, in a real app, with ordinary Angular code.** In `apps/demos/movies`,
@@ -50,18 +57,18 @@ so.
 
 | Piece                     | Where                                                            | What it does                                                                                           |
 | ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `renderFragment()`        | `libs/fragments/src/server/render-fragment.ts`                   | Renders the root outlet's component for one URL, in an empty document.                                 |
-| `createFragmentHandler()` | `libs/fragments/src/server/fragment-handler.ts`                  | Answers `/_fragment/*` with the payload as JSON; null for any other request.                           |
-| `fragmentRoutes()`        | `libs/fragments/src/fragment-routes.ts`                          | Puts the routes under one route whose resolver fetches the fragment.                                   |
-| `FragmentClient`          | `libs/fragments/src/fragment-client.ts`                          | Decides whether a navigation needs a fragment, fetches it, and folds it into Angular's hydration data. |
-| `FragmentOutlet`          | `libs/fragments/src/fragment-outlet.ts`                          | The root outlet. Creates the component on the fragment's markup, or the usual way.                     |
+| `renderFragment()`        | `packages/fragments/src/server/render-fragment.ts`               | Renders the root outlet's component for one URL, in an empty document.                                 |
+| `createFragmentHandler()` | `packages/fragments/src/server/fragment-handler.ts`              | Answers `/_fragment/*` with the payload as JSON; null for any other request.                           |
+| `fragmentRoutes()`        | `packages/fragments/src/client/fragment-routes.ts`               | Puts the routes under one route whose resolver fetches the fragment.                                   |
+| `FragmentClient`          | `packages/fragments/src/client/fragment-client.ts`               | Decides whether a navigation needs a fragment, fetches it, and folds it into Angular's hydration data. |
+| `FragmentOutlet`          | `packages/fragments/src/client/fragment-outlet.ts`               | The root outlet. Creates the component on the fragment's markup, or the usual way.                     |
 | `nameTemplates()`         | `packages/core/src/server/template-ids.ts`                       | Template ids that are the same in every server process. Now also used by the streaming renderer.       |
-| `fragmentsBuild()`        | `libs/fragments/src/vite.ts`                                     | A Vite plugin: one build id in the browser bundle and the server bundle (section 8.3).                 |
+| `fragmentsBuild()`        | `packages/fragments/src/vite.ts`                                 | A Vite plugin: one build id in the browser bundle and the server bundle (section 8.3).                 |
 | Movies integration        | `apps/demos/movies/src/app/app.config.ts`, `app.ts`, `worker.ts` | Three edits: the routes, the outlet, the Worker entry. And the plugin in `vite.config.ts`.             |
 | Demo                      | `apps/demos/fragments` (`pnpm dev:fragments`)                    | Three pages on a fake API, with a log of what each navigation did and a switch to turn fragments off.  |
 
 The wire format is one JSON object, `FragmentPayload` in
-`libs/fragments/src/protocol.ts`:
+`packages/fragments/src/shared/protocol.ts`:
 
 ```ts
 interface FragmentPayload {
@@ -598,7 +605,7 @@ still runs the old components; a fragment from the new server has the new
 ones' markup and hydration data. Production does not validate what it
 hydrates, so that would not fail loudly.
 
-`fragmentsBuild()` (`@angular-ssr-stream/fragments/vite`) defines one id for
+`fragmentsBuild()` (`@push-based/angular-ssr-stream-fragments/vite`) defines one id for
 the build, `FRAGMENT_BUILD`, in the browser bundle and the server bundle. The
 browser sends it with each fragment request (`x-fragment-build`), and a server
 of another build answers `204` without rendering. The payload carries the

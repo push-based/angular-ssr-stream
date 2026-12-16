@@ -28,7 +28,7 @@ import {
   type FragmentPayload,
   NGH,
   fragmentUrl,
-} from './protocol';
+} from '../shared/protocol';
 
 type SerializedView = Record<string, unknown>;
 type SerializedDeferBlock = Record<string, unknown>;

@@ -1,4 +1,4 @@
-import { fragmentsBuild } from '@angular-ssr-stream/fragments/vite';
+import { fragmentsBuild } from '@push-based/angular-ssr-stream-fragments/vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { defineConfig, lazyPlugins } from 'vite-plus';

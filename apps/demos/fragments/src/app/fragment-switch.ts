@@ -1,5 +1,5 @@
 import { Service, inject, signal } from '@angular/core';
-import { type FragmentLoader, fetchFragment } from '@angular-ssr-stream/fragments';
+import { type FragmentLoader, fetchFragment } from '@push-based/angular-ssr-stream-fragments';
 
 /**
  * The demo's switch: with fragments off, the browser renders every page

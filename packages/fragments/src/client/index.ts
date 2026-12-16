@@ -15,4 +15,4 @@ export {
   FRAGMENT_PREFIX,
   type FragmentPayload,
   fragmentUrl,
-} from './protocol';
+} from '../shared/protocol';

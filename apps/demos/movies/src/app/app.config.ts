@@ -5,7 +5,7 @@ import { tmdbContentTypeInterceptor } from './data-access/api/tmdbContentTypeInt
 import { tmdbReadAccessInterceptor } from './auth/tmdb-http-interceptor.feature';
 import { provideTmdbImageLoader } from './data-access/images/image-loader';
 import { provideRouter, TitleStrategy } from '@angular/router';
-import { fragmentRoutes } from '@angular-ssr-stream/fragments';
+import { fragmentRoutes } from '@push-based/angular-ssr-stream-fragments';
 import { PageTitleStrategy } from './shared/router/page-title';
 import { ROUTES } from './routes';
 import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';

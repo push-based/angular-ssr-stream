@@ -52,13 +52,15 @@ apart.
 | [`@push-based/angular-ssr-stream-cloudflare`](../reference/cloudflare.md)   | `createStreamingWorker()`: a Cloudflare Worker `fetch` handler over the `ASSETS` binding.                    |
 | [`@push-based/angular-ssr-stream-aws-lambda`](../reference/aws-lambda.md)   | `createStreamingLambda()`: a response-streaming handler for a Lambda Function URL.                           |
 | [`@push-based/angular-ssr-stream-nitro`](../reference/nitro.md)             | `defineStreamingHandler()`: an h3 handler for a Nitro server.                                                |
+| [`@push-based/angular-ssr-stream-fragments`](../reference/fragments.md)     | `<fragment-outlet />`, experimental: the server renders the next page on a navigation, too.                  |
 
 An app uses both halves of the core: providers in its browser config, and a
 server entry that streams. The server entry is where runtimes differ. A runtime
 that hands the server a web `Request` and takes a `Response` back (Hono, Deno,
 Bun, Fastly Compute, Vercel, Netlify, Azure Functions) needs only the core's
 [`createStreamingHandler()`](../reference/core.md#createstreaminghandler). The
-others get a small adapter over it, which is what the rest of the packages are.
+others get a small adapter over it, which is what the rest of the packages are, apart
+from the last.
 An Angular CLI app keeps `@angular/ssr` as its server and adds
 `withStreaming()` to its engine.
 

@@ -129,6 +129,30 @@ pre.mermaid {
   color: var(--color-text-muted);
 }
 
+/*
+ * How far a part of the project is, in words next to its name. Plain case in a
+ * row of capitals, so it reads as a note on the name and not as part of it.
+ */
+.status {
+  display: inline-block;
+  padding: var(--space-0-5) var(--space-2);
+  border: 1px solid var(--color-primary-200);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+h2 .status {
+  vertical-align: middle;
+}
+
 /* Header: brand and the site's links, in one row that stays in view. */
 
 .top {
@@ -1211,28 +1235,17 @@ pre.mermaid[data-processed] svg {
   text-wrap: balance;
 }
 
-.home-mark {
-  display: block;
-  margin: 0 0 var(--space-4) calc(-1 * var(--space-1));
-}
-
-/* On a phone the header's logo is a thumb above, and the room goes to the buttons. */
-@media (max-width: 560px) {
-  .home-mark {
-    display: none;
-  }
-}
-
-/*
- * The first screen: the pitch and its two buttons, next to the animation.
- * Under about 45rem of room the animation goes below the buttons.
- */
+/* The first screen: the pitch and its two buttons, then the three moments. */
 .home-hero {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-  align-items: center;
-  gap: var(--space-8) var(--space-10);
   margin-bottom: var(--space-16);
+}
+
+.home-hero .lede {
+  max-width: 44rem;
+}
+
+.home-hero docs-home-moments {
+  margin-top: var(--space-10);
 }
 
 .home-actions {
@@ -1243,7 +1256,7 @@ pre.mermaid[data-processed] svg {
 }
 
 .home-section {
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-16);
 }
 
 /* Running text keeps to a line a reader can follow. */
@@ -1253,7 +1266,7 @@ pre.mermaid[data-processed] svg {
 }
 
 /*
- * The hero's animation (home-race.ts): one page sent whole and streamed, on
+ * The streaming section's animation (home-race.ts): one page sent whole and streamed, on
  * one clock. A cycle is 8 s: the 4 s on the clock, a hold, and a reset. Every
  * animation runs on that cycle, so they stay in step; the keyframes hold the
  * times (0.1 s is 1.25%, 0.5 s is 6.25%, 1 s is 12.5%).
@@ -1645,80 +1658,139 @@ pre.mermaid[data-processed] svg {
   }
 }
 
-/* The three things that happen, in order: the number is the list's own. */
-.steps {
+/*
+ * One of the three parts of the project: the difference drawn, next to what it
+ * takes.
+ */
+.home-pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-6);
-  list-style: none;
-  margin: var(--space-6) 0;
-  padding: 0;
-  counter-reset: step;
-}
-
-.steps li {
-  counter-increment: step;
-  padding-top: var(--space-4);
-  border-top: 2px solid var(--color-primary-600);
-}
-
-.steps li::before {
-  content: counter(step);
-  display: block;
-  margin-bottom: var(--space-2);
-  color: var(--color-primary-700);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 600;
-}
-
-.steps h3 {
-  margin: 0;
-}
-
-.steps p {
-  margin: var(--space-1-5) 0 0;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
-}
-
-/* The two ways on: side by side, the button of each on one line. */
-.paths {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
   gap: var(--space-5);
-  margin-bottom: var(--space-12);
+  margin-top: var(--space-6);
 }
 
-.path {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+/* Two pages to compare, each with what happened. */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  padding: var(--space-8);
+  padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-subtle);
 }
 
-.path--primary {
-  border-color: var(--color-primary-200);
-  background: var(--color-primary-50);
+.compare-side p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-neutral-600);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
 }
 
-.path p {
+.compare-side .compare-name {
+  margin: 0 0 var(--space-1-5);
+  color: var(--color-text-heading);
+  font-weight: 500;
+}
+
+.measured {
+  width: 100%;
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  border-spacing: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.measured caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-heading);
+  font-weight: 500;
+  text-align: left;
+}
+
+.measured th,
+.measured td {
+  padding: var(--space-3) var(--space-4);
+  text-align: right;
+  vertical-align: bottom;
+}
+
+.measured th:first-child {
+  text-align: left;
+}
+
+.measured thead th {
+  color: var(--color-neutral-600);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+.measured tbody th {
+  font-weight: 400;
+}
+
+.measured tbody :is(th, td) {
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.measured td {
+  color: var(--color-text-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* What it takes and where it stops, under the pair. */
+.home-facts {
+  max-width: 44rem;
+  margin: var(--space-4) 0 0;
+  color: var(--color-neutral-600);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+
+/* The smaller things in the toolkit. */
+.kit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-6) var(--space-8);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit li {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.kit h3 {
   margin: 0;
 }
 
-.path .pb-btn {
-  margin-top: auto;
+.kit p {
+  margin: var(--space-1-5) 0 0;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
 }
 
-/* The ghost button is tinted violet itself; on a tinted panel it needs a white ground. */
-.path .pb-btn-ghost {
-  --btn-bg: var(--color-surface);
-  --btn-bg-hover: var(--color-primary-25);
+/* The ways on from a section. */
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-links a {
+  display: inline-block;
+  padding-block: var(--space-1-5);
+  font-weight: 500;
 }
 
 .home h2 {
@@ -1763,34 +1835,6 @@ pre.mermaid[data-processed] svg {
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 400;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-5);
-}
-
-/* The design system's card is 300px wide at most; here the grid sizes it. */
-.cards .pb-card {
-  max-width: none;
-  padding: var(--space-6);
-}
-
-.cards ul {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-}
-
-.cards li {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-.cards li a {
-  display: block;
-  padding-block: var(--space-1-5);
 }
 
 /* Footer: what this is, the ways on from here in three lists, and who made it. */

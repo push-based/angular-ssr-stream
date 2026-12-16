@@ -5,20 +5,34 @@
   </picture>
 </h1>
 
-Streamed server-side rendering for Angular. The browser starts hydrating the
-page while the response is still arriving. The repo holds the packages, their
-docs, and two apps that use them: a demo that shows each step of streamed
-hydration as it happens, and a real TMDB-backed movie browser.
+The performance toolkit for Angular SSR. Angular's server renders a page whole and
+sends it whole; this works on the parts of a page, at three moments of a visit:
+
+- **Streaming**, for the first load. The page goes out at once, its slow parts
+  follow in the same response, and the browser starts hydrating while it is
+  still arriving.
+- **Fragment navigation** (experimental), for the next click. The server
+  renders the component the router is about to show, alone, and the browser
+  hydrates it.
+- **Render caching** (in development, no package yet), for the next visitor.
+  The parts of a page that are the same for everyone are kept and reused. The
+  research and the prototype are in
+  [`docs/component-ssr-cache`](docs/component-ssr-cache/README.md).
+
+The repo holds the packages, their docs, and the apps that use them:
 
 - **[The docs](https://push-based.github.io/angular-ssr-stream/)** explain
-  why to stream, how to use it and how it works: getting started, guides, a
-  real response taken apart flush by flush, and the API.
+  each of the three, how to set it up on your server, how to run it in
+  production, and the API.
 - **[The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)** shows
   it happening, which a static page cannot: a widget streamed into an open
   page and timed, a walkthrough with a log of each step, and every flush of a
   response as it arrives.
+- **[The fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)**
+  logs what each navigation fetched, with a switch that turns fragments off.
 - **[The movie browser](https://angular-ssr-stream-movies.chris-holder.workers.dev/)** is
-  the same technique on a real app.
+  a real app, on the TMDB API, that streams its first load and navigates by
+  fragment.
 
 It works with the Angular CLI: an app made by `ng new --ssr` keeps
 `@angular/ssr` and its server routes, and the routes it renders on the server
@@ -26,7 +40,7 @@ stream. Beyond that, this repo compiles Angular with [ngp][ngp] through Vite,
 and streams from any server that speaks web `Request` and `Response`:
 Cloudflare Workers, Node and its frameworks (Express, Fastify, NestJS, Koa),
 Hono, Deno, Bun, Fastly Compute, Vercel, Netlify, AWS Lambda, Azure Functions,
-and the hosts Nitro deploys to. The two apps run as Cloudflare Workers: the server bundle runs
+and the hosts Nitro deploys to. The demos run as Cloudflare Workers: the server bundle runs
 directly in workerd, static assets are served by Cloudflare's `ASSETS` binding,
 and every navigation falls through to the rendering Worker.
 
@@ -306,10 +320,11 @@ browser hydrates each piece as it lands, and nothing is fetched twice.
 
 The docs cover it for users:
 [the introduction](https://push-based.github.io/angular-ssr-stream/docs/getting-started/introduction),
+[how streaming works](https://push-based.github.io/angular-ssr-stream/docs/streaming/overview),
 [how to make something stream](https://push-based.github.io/angular-ssr-stream/docs/guides/making-something-stream),
 [troubleshooting](https://push-based.github.io/angular-ssr-stream/docs/guides/debugging),
-and, under "How it works", why it streams out of order, a real response taken
-apart flush by flush, and the wire format. Their source is Markdown under
+and, under "Streaming", a real response taken apart flush by flush and the wire
+format. Their source is Markdown under
 [`apps/docs/src/content/`](apps/docs/src/content/).
 
 ### Verifying a change to the packages

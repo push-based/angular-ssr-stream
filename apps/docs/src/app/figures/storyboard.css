@@ -1,0 +1,76 @@
+/*
+ * A figure that stands still: lanes to compare, each a row of moments from
+ * left to right, each moment a drawn page and a line on what is happening.
+ */
+:host {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.lane,
+.moment,
+.note,
+.lane-name {
+  margin: 0;
+}
+
+.lane {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lane + .lane {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.lane-name {
+  color: var(--color-text-heading);
+}
+
+.moments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moment {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.moment-name {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.moment-text,
+.note {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-600);
+}
+
+@container (max-width: 620px) {
+  .moments {
+    grid-auto-flow: row;
+  }
+}
+
+@media (max-width: 560px) {
+  :host {
+    padding: var(--space-4);
+  }
+}

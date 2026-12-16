@@ -23,7 +23,7 @@ import { filter } from 'rxjs';
 import logo from '@angular-ssr-stream/press-kit/symbol/angular-ssr-stream-symbol.svg?no-inline';
 import pushBased from '@angular-ssr-stream/design-system/pushbased-logo.svg?no-inline';
 import { ALL_PAGES, DOCS, type DocSection } from './docs/nav';
-import { DEMO, MOVIES, PUSH_BASED, REPO } from './links';
+import { DEMO, FRAGMENTS_DEMO, MOVIES, PUSH_BASED, REPO } from './links';
 import { trackPageHead } from './page-head';
 import { DocsSearch } from './search/search';
 
@@ -37,13 +37,13 @@ import { DocsSearch } from './search/search';
         <a class="brand text-card-title" routerLink="/">
           <!-- Decorative: the name is the text next to it. -->
           <img [ngSrc]="logo" alt="" width="32" height="32" priority />
-          angular-ssr-stream
+          NgStream
         </a>
         <docs-search />
         <nav class="top-nav text-link-mono" aria-label="Site">
           <a class="top-link" routerLink="/docs/getting-started/introduction">Docs</a>
           <a class="top-link" [href]="demo">Demo</a>
-          <a class="icon-btn" [href]="repo" aria-label="angular-ssr-stream on GitHub">
+          <a class="icon-btn" [href]="repo" aria-label="NgStream on GitHub">
             <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
               <path
                 fill="currentColor"
@@ -92,7 +92,14 @@ import { DocsSearch } from './search/search';
             [open]="isOpen(section)"
             (toggle)="toggled(section, $event)"
           >
-            <summary class="sidebar-title text-subtitle">{{ section.title }}</summary>
+            <summary class="sidebar-title text-subtitle">
+              <span>
+                {{ section.title }}
+                @if (section.status; as status) {
+                  <span class="status">{{ status }}</span>
+                }
+              </span>
+            </summary>
             @for (group of section.groups; track $index) {
               @if (group.title) {
                 <p class="sidebar-group">{{ group.title }}</p>
@@ -132,11 +139,11 @@ import { DocsSearch } from './search/search';
         <div class="bottom-about">
           <a class="brand text-card-title" routerLink="/">
             <img [ngSrc]="logo" alt="" width="32" height="32" />
-            angular-ssr-stream
+            NgStream
           </a>
           <p>
-            Streamed server-side rendering for Angular: the page goes out at once, and its slow
-            parts follow in the same response.
+            The performance toolkit for Angular SSR: streaming, fragment navigation, and render
+            caching on the way.
           </p>
         </div>
         <nav class="bottom-nav" aria-label="Footer">
@@ -155,7 +162,8 @@ import { DocsSearch } from './search/search';
           <div class="bottom-live">
             <p class="bottom-title text-subtitle" id="footer-live">See it run</p>
             <ul aria-labelledby="footer-live">
-              <li><a [href]="demo">The live demo</a></li>
+              <li><a [href]="demo">Streaming</a></li>
+              <li><a [href]="fragmentsDemo">Fragment navigation</a></li>
               <li><a [href]="movies">Angular Movies</a></li>
             </ul>
           </div>
@@ -193,6 +201,7 @@ export class App {
   protected readonly pushBasedSite = PUSH_BASED;
   protected readonly docs = DOCS;
   protected readonly demo = DEMO;
+  protected readonly fragmentsDemo = FRAGMENTS_DEMO;
   protected readonly movies = MOVIES;
   protected readonly repo = REPO;
   protected readonly issues = REPO + '/issues';

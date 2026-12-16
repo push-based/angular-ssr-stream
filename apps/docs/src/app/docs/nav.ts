@@ -16,7 +16,7 @@ export interface DocPageEntry {
    * read it with `headlineOf()`.
    */
   headline?: string;
-  /** One sentence: the page's meta description and its line on the home page. */
+  /** One sentence: the page's meta description and its line in llms.txt. */
   description: string;
   /** Set on a runtime's setup page: shown under its title, and on the home page. */
   runtime?: RuntimeFacts;
@@ -47,16 +47,24 @@ export interface DocGroup {
   pages: DocPageEntry[];
 }
 
+/** How far a part of the project is: usable but open to change, or not usable yet. */
+export type SectionStatus = 'Experimental' | 'In development';
+
 export interface DocSection {
   id: string;
   title: string;
-  /** One sentence, for the home page. */
+  /** One sentence, for llms.txt. */
   description: string;
   /**
    * The pages are alternatives, not a sequence: a reader needs one of them.
    * Previous and next skip them (`neighboursOf()`).
    */
   alternatives?: boolean;
+  /**
+   * Set on a part of the project that is not finished: shown next to its title
+   * wherever the section is named, and on each of its pages.
+   */
+  status?: SectionStatus;
   /** Folded in the sidebar until the reader is in it or opens it. */
   collapsed?: boolean;
   groups: DocGroup[];
@@ -69,8 +77,8 @@ export interface DocSection {
 export const DOCS: DocSection[] = [
   {
     id: 'getting-started',
-    title: 'Getting started',
-    description: 'What it is, what it needs, and which packages to install.',
+    title: 'Start here',
+    description: 'What the project is made of, what it needs, and which packages to install.',
     groups: [
       {
         pages: [
@@ -78,9 +86,9 @@ export const DOCS: DocSection[] = [
             dir: 'getting-started',
             slug: 'introduction',
             title: 'Introduction',
-            headline: 'Introduction: streaming SSR for Angular',
+            headline: 'NgStream: a performance toolkit for Angular SSR',
             description:
-              'What streamed hydration is: one response, sent in pieces, hydrated while it is still arriving.',
+              'What the packages do for a server-rendered Angular app: on the first load, on the next click and for the next visitor, and what is ready to use.',
             load: () => import('../../content/getting-started/introduction.md'),
           },
           {
@@ -90,6 +98,143 @@ export const DOCS: DocSection[] = [
             headline: 'Installing streaming SSR in an Angular app',
             description: 'The packages, what they need, and how to install them.',
             load: () => import('../../content/getting-started/installation.md'),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'streaming',
+    title: 'Streaming',
+    description:
+      'The first load: the page goes out at once, and its slow parts follow in the same response.',
+    groups: [
+      {
+        pages: [
+          {
+            dir: 'streaming',
+            slug: 'overview',
+            title: 'How streaming works',
+            headline: 'Streaming a server-rendered Angular page',
+            description:
+              'One response, sent in pieces and hydrated while it is still arriving: what you write, what it changes, and what it does not.',
+            load: () => import('../../content/streaming/overview.md'),
+          },
+          {
+            dir: 'guides',
+            slug: 'making-something-stream',
+            title: 'Making something stream',
+            headline: 'Making a @defer block stream from the server',
+            description:
+              'Which parts of a template stream, which hydrate trigger to pick, and the rules a block follows.',
+            load: () => import('../../content/guides/making-something-stream.md'),
+          },
+          {
+            dir: 'streaming',
+            slug: 'data',
+            title: 'Data and failures',
+            headline: 'Loading data for a streamed page',
+            description:
+              'What the server waits for, what happens when a request fails, and how to stream data that does not come through HttpClient.',
+            load: () => import('../../content/streaming/data.md'),
+          },
+          {
+            dir: 'concepts',
+            slug: 'walkthrough',
+            title: 'One response, flush by flush',
+            headline: 'One streamed Angular response, flush by flush',
+            description:
+              'A real response taken apart: the HTML each flush carries, and when each part hydrates.',
+            load: () => import('../../content/concepts/walkthrough.md'),
+          },
+          {
+            dir: 'concepts',
+            slug: 'internals',
+            title: 'Wire format and internals',
+            headline: 'Wire format and internals of streamed Angular SSR',
+            description:
+              'The chunk format, what the server does on each flush, and what the browser does with it.',
+            load: () => import('../../content/concepts/internals.md'),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'fragments',
+    title: 'Fragment navigation',
+    status: 'Experimental',
+    description:
+      'The next click: the server renders the new page alone, and the browser hydrates it.',
+    groups: [
+      {
+        pages: [
+          {
+            dir: 'fragments',
+            slug: 'overview',
+            title: 'What a fragment is',
+            headline: 'Fragment navigation for Angular',
+            description:
+              "On a navigation inside the app, the server renders the next page's component alone and the browser hydrates it. What that saves, what it costs, and when to use it.",
+            load: () => import('../../content/fragments/overview.md'),
+          },
+          {
+            dir: 'fragments',
+            slug: 'setup',
+            title: 'Setting it up',
+            headline: 'Setting up fragment navigation',
+            description:
+              'The routes, the outlet, the server handler and the build id, on a Worker, on Node and with the Angular CLI.',
+            load: () => import('../../content/fragments/setup.md'),
+          },
+          {
+            dir: 'fragments',
+            slug: 'how-it-works',
+            title: 'How a navigation works',
+            headline: 'One fragment navigation, step by step',
+            description:
+              'One navigation from the click to the hydrated page, on both sides, and what is sent in between.',
+            load: () => import('../../content/fragments/how-it-works.md'),
+          },
+          {
+            dir: 'fragments',
+            slug: 'limits',
+            title: 'Fallbacks and limits',
+            headline: 'Fragment navigation: fallbacks and limits',
+            description:
+              'When the browser renders the page itself, how to find out why, and what does not work yet.',
+            load: () => import('../../content/fragments/limits.md'),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'caching',
+    title: 'Render caching',
+    status: 'In development',
+    description:
+      'The next visitor: parts of a page the server has already rendered are not rendered again.',
+    groups: [
+      {
+        pages: [
+          {
+            dir: 'caching',
+            slug: 'overview',
+            title: 'What it is for',
+            headline: 'Caching parts of a server-rendered Angular page',
+            description:
+              'Keeping rendered parts of a page on the server and reusing them between requests: the idea, what a prototype measured, and what to do until it ships.',
+            load: () => import('../../content/caching/overview.md'),
+          },
+          {
+            dir: 'caching',
+            slug: 'design',
+            title: 'Design and measurements',
+            headline: 'Render caching: the design, and what was measured',
+            description:
+              'What has to be kept besides the HTML, the three kinds of key that were tried, what each one saved, and what is missing before a release.',
+            load: () => import('../../content/caching/design.md'),
           },
         ],
       },
@@ -285,37 +430,20 @@ export const DOCS: DocSection[] = [
   },
   {
     id: 'guides',
-    title: 'Guides',
+    title: 'Going live',
     description:
-      'Making a page stream, checking and testing that it does, getting it through a proxy, and running it in production.',
+      'Testing a streamed app, finding out why one does not stream, and running it in production.',
     groups: [
       {
         pages: [
           {
             dir: 'guides',
-            slug: 'making-something-stream',
-            title: 'Making something stream',
-            headline: 'Making a @defer block stream from the server',
+            slug: 'testing',
+            title: 'Testing',
+            headline: 'Testing streamed Angular SSR',
             description:
-              'Which parts of a template stream, which hydrate trigger to pick, and what to expect from them.',
-            load: () => import('../../content/guides/making-something-stream.md'),
-          },
-          {
-            dir: 'guides',
-            slug: 'coming-from-react-suspense',
-            title: 'React Suspense streaming, in Angular',
-            description:
-              'A Suspense boundary, its fallback and loading.js: what each maps to here, and where streaming an Angular page differs from streaming a React one.',
-            load: () => import('../../content/guides/coming-from-react-suspense.md'),
-          },
-          {
-            dir: 'guides',
-            slug: 'analog-streaming-ssr',
-            title: "Analog's streaming SSR, compared",
-            headline: "Analog's streaming SSR and angular-ssr-stream, compared",
-            description:
-              'One page sent through both, step by step: when each part can be read and clicked, what is better here, and what Analog does that this library does not.',
-            load: () => import('../../content/guides/analog-streaming-ssr.md'),
+              'Component tests in a browser environment, server render tests in Node that read the stream chunk by chunk, and end-to-end tests that see the page hydrate.',
+            load: () => import('../../content/guides/testing.md'),
           },
           {
             dir: 'guides',
@@ -328,12 +456,12 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'guides',
-            slug: 'testing',
-            title: 'Testing',
-            headline: 'Testing streamed Angular SSR',
+            slug: 'production',
+            title: 'Going to production',
+            headline: 'Server-rendered Angular in production, streamed',
             description:
-              'Component tests in a browser environment, server render tests in Node that read the stream chunk by chunk, and end-to-end tests that see the page hydrate.',
-            load: () => import('../../content/guides/testing.md'),
+              'Status codes, crawlers and metadata, Content Security Policy, caching, deployments, Web Vitals and request context, with a checklist.',
+            load: () => import('../../content/guides/production.md'),
           },
           {
             dir: 'guides',
@@ -345,13 +473,12 @@ export const DOCS: DocSection[] = [
             load: () => import('../../content/guides/streaming-through-proxies.md'),
           },
           {
-            dir: 'guides',
-            slug: 'production',
-            title: 'Going to production',
-            headline: 'Streamed Angular SSR in production',
-            description:
-              'Status codes, crawlers and metadata, Content Security Policy, caching, Web Vitals and request context, with a checklist.',
-            load: () => import('../../content/guides/production.md'),
+            dir: 'reference',
+            slug: 'limitations',
+            title: 'Caveats and limitations',
+            headline: 'Caveats and limitations',
+            description: 'What does not work yet, and why, for each part of the project.',
+            load: () => import('../../content/reference/limitations.md'),
           },
           {
             dir: 'guides',
@@ -369,9 +496,9 @@ export const DOCS: DocSection[] = [
   },
   {
     id: 'concepts',
-    title: 'How it works',
+    title: 'Background',
     description:
-      'What Angular has and what it lacks, why stream out of order, what goes over the wire, and what does not work yet.',
+      'What Angular has and what it lacks, why stream out of order, and how this compares with React and Analog.',
     groups: [
       {
         pages: [
@@ -393,30 +520,21 @@ export const DOCS: DocSection[] = [
             load: () => import('../../content/concepts/why-stream-out-of-order.md'),
           },
           {
-            dir: 'concepts',
-            slug: 'walkthrough',
-            title: 'One response, flush by flush',
-            headline: 'One streamed Angular response, flush by flush',
+            dir: 'guides',
+            slug: 'coming-from-react-suspense',
+            title: 'React Suspense streaming, in Angular',
             description:
-              'A real response taken apart: the HTML each flush carries, and when each part hydrates.',
-            load: () => import('../../content/concepts/walkthrough.md'),
+              'A Suspense boundary, its fallback and loading.js: what each maps to here, and where streaming an Angular page differs from streaming a React one.',
+            load: () => import('../../content/guides/coming-from-react-suspense.md'),
           },
           {
-            dir: 'concepts',
-            slug: 'internals',
-            title: 'Wire format and internals',
-            headline: 'Wire format and internals of streamed Angular SSR',
+            dir: 'guides',
+            slug: 'analog-streaming-ssr',
+            title: "Analog's streaming SSR, compared",
+            headline: "Analog's streaming SSR and NgStream, compared",
             description:
-              'The chunk format, what the server does on each flush, and what the browser does with it.',
-            load: () => import('../../content/concepts/internals.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'limitations',
-            title: 'Caveats and limitations',
-            headline: 'Caveats and limitations of streaming Angular SSR',
-            description: 'What does not work yet, and why.',
-            load: () => import('../../content/reference/limitations.md'),
+              'One page sent through both, step by step: when each part can be read and clicked, what is better here, and what Analog does that this library does not.',
+            load: () => import('../../content/guides/analog-streaming-ssr.md'),
           },
         ],
       },
@@ -425,7 +543,8 @@ export const DOCS: DocSection[] = [
   {
     id: 'reference',
     title: 'API reference',
-    description: 'Every export of every package, in the order of the runtimes.',
+    description:
+      'Every export of every package: the core, fragments, then the adapters in the order of the runtimes.',
     collapsed: true,
     groups: [
       {
@@ -438,6 +557,15 @@ export const DOCS: DocSection[] = [
             description:
               'The API of @push-based/angular-ssr-stream-core: the client providers and the runtime-agnostic server handler.',
             load: () => import('../../content/reference/core.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'fragments',
+            title: 'angular-ssr-stream-fragments',
+            headline: '@push-based/angular-ssr-stream-fragments API',
+            description:
+              'The API of @push-based/angular-ssr-stream-fragments: the routes helper, the outlet, the client, the server handler and the Vite plugin.',
+            load: () => import('../../content/reference/fragments.md'),
           },
           {
             dir: 'reference',
@@ -501,15 +629,6 @@ export const DOCS: DocSection[] = [
               'The API of @push-based/angular-ssr-stream-nitro: an h3 handler, and a Vite plugin that gives it the template.',
             load: () => import('../../content/reference/nitro.md'),
           },
-          {
-            dir: 'reference',
-            slug: 'fragments',
-            title: 'angular-ssr-stream-fragments',
-            headline: '@push-based/angular-ssr-stream-fragments: fragment navigation for Angular',
-            description:
-              'Fragment navigation, experimental: the server renders the next page alone, and the browser hydrates it. Setup, API and limits.',
-            load: () => import('../../content/reference/fragments.md'),
-          },
         ],
       },
     ],
@@ -534,7 +653,7 @@ export const DOCS: DocSection[] = [
             dir: 'reference',
             slug: 'releases',
             title: 'Releases and upgrading',
-            headline: 'angular-ssr-stream releases, and upgrading Angular and the packages',
+            headline: 'NgStream releases, and upgrading Angular and the packages',
             description:
               'How the packages are versioned and tagged, where the release notes are, and how to upgrade Angular and the packages.',
             load: () => import('../../content/reference/releases.md'),
@@ -605,6 +724,10 @@ export function neighboursOf(page: FlatDocPage): {
   const index = sequence.indexOf(page);
   return { previous: sequence[index - 1], next: sequence[index + 1] };
 }
+
+/** How far each unfinished section is, by its id; the home page repeats it. */
+export const SECTION_STATUS: Readonly<Record<string, SectionStatus | undefined>> =
+  Object.fromEntries(DOCS.map((section) => [section.id, section.status]));
 
 /** What `scripts/prerender.ts` writes, relative to the base href. `404` becomes `404.html`. */
 export const PRERENDERED_ROUTES: string[] = ['', ...ALL_PAGES.map((page) => page.path), '404'];

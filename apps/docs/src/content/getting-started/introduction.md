@@ -1,79 +1,119 @@
-Angular renders a page on the server and sends it whole, so the page is as slow
-as its slowest request. angular-ssr-stream sends it in pieces instead, over one
-response:
+NgStream is a toolkit for making server-rendered Angular apps fast.
+Angular can render a page on the server and hydrate it in the browser, but it
+does so once, for the first page a visitor opens, and it sends that page whole.
+The toolkit works on the parts of a page instead, at three moments:
 
-1. **Shell.** The server bootstraps, waits for the route and its `@defer` blocks
-   to exist (not for their data) and sends that state, annotated for hydration,
-   with the entry script at the end marked `async`. The browser loads Angular
-   and hydrates the shell while the response is still open.
-2. **Chunks.** Each time a request finishes and the application has rendered
-   the result, the server sends every `@defer` block that changed: its markup in
-   a `<template>`, then an inline script carrying the block's hydration data and
-   the transfer state the change came from. The script swaps the markup in front
-   of the block's anchor comment, whether or not Angular is running yet.
-3. **Hydration.** The block hydrates against the streamed markup when its
-   trigger fires. Nothing is fetched twice: a request the server is already
-   making is held back in the browser until its response arrives on the stream.
+| When                 | Angular on its own                                                       | With these packages                                                                                             | Where it stands                                              |
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **The first load**   | The server waits for every request the page makes, then sends the page   | [Streaming](#streaming): the page goes out at once, and each slow part follows in the same response             | Works on Angular 19.2 to 22, checked in CI. No release yet   |
+| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Fragment navigation](#fragment-navigation): the server renders the new page alone, and the browser hydrates it | Experimental, and not streamed. Angular 21.2 and 22          |
+| **The next visitor** | The server renders the same page again, from nothing                     | [Render caching](#render-caching): the parts that are the same for everyone are kept and reused                 | In development: a prototype was measured, nothing to install |
 
-The page is usable as soon as its shell is, and each slow part fills in when
-its own data is there, in whatever order that happens.
+Each one works without the next. Streaming is where to start, and the other two
+are built on its renderer.
 
-## One page load, step by step
+## Streaming
 
-There is no second request and no fetching from the browser. The server keeps
-the response open and adds to it. Step through one page load. Its two slow
-parts arrive in the order their data does, not the order of the page, and each
-one hydrates on its own:
+A page is as slow as its slowest request when it is sent whole. Streamed, the
+server sends everything that does not wait for data, keeps the response open,
+and adds each slow part when its data is there. The browser hydrates the first
+piece while the rest is still on its way.
 
-<!-- figure response -->
+A slow part is a `@defer` block with a `hydrate` trigger, which Angular already
+has:
 
-The page and its response are made up, and cut down to what does the work.
-[One response, flush by flush](../concepts/walkthrough.md) takes a real one
-apart.
+```angular-html
+<section>
+  @defer (on immediate; hydrate when reviews()) {
+    <div>
+      @if (reviews(); as list) {
+        <app-reviews [reviews]="list" />
+      } @else {
+        <p>Loading the reviews…</p>
+      }
+    </div>
+  }
+</section>
+```
 
-## See it
+[How streaming works](../streaming/overview.md) steps through one page load,
+and [the streaming demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)
+does it live.
 
-- **[The demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)** is
-  streaming as it happens: a widget that arrives five seconds after its page,
-  timed as it lands and as it hydrates, four blocks with a log of each step,
-  and every flush of a real response as it arrives.
-- **[Angular Movies](https://angular-ssr-stream-movies.chris-holder.workers.dev/)** is the
-  same technique on a real app, backed by the TMDB API.
+## Fragment navigation
+
+After the first load, an Angular app leaves the server behind: the browser
+renders every page from then on. With fragment navigation, a click on a link
+asks the server for the one component the router is about to show. It comes back
+as HTML with its data and what hydration needs, and Angular hydrates it in place.
+The header, the menu and everything else around the outlet stay as they are.
+
+It takes three changes: the routes, the root outlet, and the server entry.
+
+```ts
+provideRouter(fragmentRoutes(routes));
+```
+
+[What a fragment is](../fragments/overview.md) says what that saves and what it
+costs, and
+[the fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)
+logs what each navigation did.
+
+## Render caching
+
+Most of a page is the same for every visitor, and a server renders all of it
+for each of them. Render caching keeps a part the server has rendered, with what
+the browser needs to hydrate it, and writes it out again for the next request.
+The browser cannot tell the difference.
+
+There is no package for this yet. A prototype was built into a copy of the movie
+browser below and measured; the public one does not run it.
+[What it is for](../caching/overview.md) has the idea, the numbers, and what to
+do in the meantime.
+
+## What you can look at
+
+- **[The streaming demo](https://angular-ssr-stream-demo.chris-holder.workers.dev/)**:
+  one slow widget, timed as it arrives and as it hydrates, then a walkthrough
+  with a log and every flush of a real response.
+- **[The fragments demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/)**:
+  three pages, a log of every navigation, and a switch that turns fragments off.
+- **[Angular Movies](https://angular-ssr-stream-movies.chris-holder.workers.dev/)**:
+  a real app on the TMDB API that streams its first load and navigates by
+  fragment.
 
 ## The packages
 
-| Package                                                                     | What it is                                                                                                   |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [`@push-based/angular-ssr-stream-core`](../reference/core.md)               | The renderer, its inline runtime and the client. Runtime-agnostic: web `Request`, `Response` and streams.    |
-| [`@push-based/angular-ssr-stream-angular-cli`](../reference/angular-cli.md) | `withStreaming()`: streams an Angular CLI app's server-rendered routes, with `@angular/ssr` still in charge. |
-| [`@push-based/angular-ssr-stream-node`](../reference/node.md)               | `createNodeHandler()`: a Node request handler for `node:http`, Express, Connect and Koa.                     |
-| [`@push-based/angular-ssr-stream-fastify`](../reference/fastify.md)         | `angularStream`: a Fastify plugin that streams every page route.                                             |
-| [`@push-based/angular-ssr-stream-nestjs`](../reference/nestjs.md)           | `AngularStreamModule`: a Nest module, on Express or on Fastify.                                              |
-| [`@push-based/angular-ssr-stream-cloudflare`](../reference/cloudflare.md)   | `createStreamingWorker()`: a Cloudflare Worker `fetch` handler over the `ASSETS` binding.                    |
-| [`@push-based/angular-ssr-stream-aws-lambda`](../reference/aws-lambda.md)   | `createStreamingLambda()`: a response-streaming handler for a Lambda Function URL.                           |
-| [`@push-based/angular-ssr-stream-nitro`](../reference/nitro.md)             | `defineStreamingHandler()`: an h3 handler for a Nitro server.                                                |
-| [`@push-based/angular-ssr-stream-fragments`](../reference/fragments.md)     | `<fragment-outlet />`, experimental: the server renders the next page on a navigation, too.                  |
+Two packages hold the features:
 
-An app uses both halves of the core: providers in its browser config, and a
-server entry that streams. The server entry is where runtimes differ. A runtime
-that hands the server a web `Request` and takes a `Response` back (Hono, Deno,
-Bun, Fastly Compute, Vercel, Netlify, Azure Functions) needs only the core's
-[`createStreamingHandler()`](../reference/core.md#createstreaminghandler). The
-others get a small adapter over it, which is what the rest of the packages are, apart
-from the last.
-An Angular CLI app keeps `@angular/ssr` as its server and adds
-`withStreaming()` to its engine.
+| Package                                                                 | What it is                                                                                                |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [`@push-based/angular-ssr-stream-core`](../reference/core.md)           | Streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
+| [`@push-based/angular-ssr-stream-fragments`](../reference/fragments.md) | Fragment navigation: `fragmentRoutes()`, `<fragment-outlet />` and `createFragmentHandler()`.             |
+
+The rest are adapters, for servers that need more than a web `Request` and
+`Response`:
+
+| Package                                                                     | Where it runs                                                              |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`@push-based/angular-ssr-stream-angular-cli`](../reference/angular-cli.md) | An Angular CLI app, with `@angular/ssr` still in charge: `withStreaming()` |
+| [`@push-based/angular-ssr-stream-node`](../reference/node.md)               | Node, Express, Connect and Koa: `createNodeHandler()`                      |
+| [`@push-based/angular-ssr-stream-fastify`](../reference/fastify.md)         | Fastify: the `angularStream` plugin                                        |
+| [`@push-based/angular-ssr-stream-nestjs`](../reference/nestjs.md)           | NestJS, on Express or Fastify: `AngularStreamModule`                       |
+| [`@push-based/angular-ssr-stream-cloudflare`](../reference/cloudflare.md)   | Cloudflare Workers: `createStreamingWorker()`                              |
+| [`@push-based/angular-ssr-stream-aws-lambda`](../reference/aws-lambda.md)   | AWS Lambda, behind a streaming Function URL: `createStreamingLambda()`     |
+| [`@push-based/angular-ssr-stream-nitro`](../reference/nitro.md)             | Nitro: `defineStreamingHandler()`                                          |
+
+Hono, Deno, Bun, Fastly Compute, Vercel, Netlify and Azure Functions hand the
+server a web `Request` themselves, so there the core is all it takes.
 
 ## Where to go next
 
-- [Installation](installation.md): what the packages need, and which of them
-  your runtime takes.
-- Your runtime's setup page, from [the table there](installation.md#install) or
-  under "Runtimes" in the contents: the whole setup, from the app config to
-  running it.
-- [Making something stream](../guides/making-something-stream.md): which parts
-  of a template stream, and how to write them.
-- [Why stream out of order](../concepts/why-stream-out-of-order.md): what it
-  buys, and how other frameworks came to it.
-- [One response, flush by flush](../concepts/walkthrough.md): a real page's
-  response, and what each piece of it carries.
+1. [Installation](installation.md): what the packages need, and which of them
+   your server takes.
+2. Your runtime's page, from [the table there](installation.md#install): the
+   whole setup for a page that streams.
+3. [Making something stream](../guides/making-something-stream.md): the template
+   side of it.
+4. [Setting up fragment navigation](../fragments/setup.md), once pages stream.
+5. [Going to production](../guides/production.md), before any of it goes live.

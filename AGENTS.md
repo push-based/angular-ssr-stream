@@ -100,8 +100,14 @@ together; the short version:
   before that, `createApplication()` cannot be given a server platform. The
   compat matrix checks a navigation with it, and one with `<router-outlet />`
   on 19 and 20. What was measured and what does not work yet is in
-  `docs/partial-html-updates/fragment-navigation.md`; keep that record and its
-  docs page (`reference/fragments.md`) true when the package changes.
+  `docs/partial-html-updates/fragment-navigation.md`; keep that record and the
+  docs true when the package changes: the four pages in
+  `apps/docs/src/content/fragments/`, and the API in `reference/fragments.md`.
+- **Render caching (in development)**: research and a prototype in
+  `docs/component-ssr-cache/`, no package. The docs describe it as that
+  (`apps/docs/src/content/caching/`): what was measured, what is designed and
+  not built, and nothing to install. Do not write there as if it could be used,
+  and change its numbers only with the record's.
 - **`packages/` or `libs/`**: `packages/` is what we publish, `libs/` is private
   code the apps share, and a lib never depends on a package. What connects the
   core to one runtime is a runtime adapter and goes in `packages/adapters/`;
@@ -190,13 +196,19 @@ together; the short version:
   Quotes in the docs' "Why stream out of order" are verbatim from the linked
   sources; do not reword them.
 - **Docs vs demo**: the demo shows (live streams, and what can only be seen in
-  one); the docs explain (written pages: getting started, guides, how it works,
-  API). Written explanation goes in `apps/docs/src/content/`, not in the demo
+  one); the docs explain. Their contents follow the features: streaming,
+  fragment navigation and render caching have a section each, then come the
+  runtimes, going live, background and the API. A section whose feature is not
+  ready has a `status` in `nav.ts`, shown next to its name; change it there when
+  that changes. Written explanation goes in `apps/docs/src/content/`, not in the demo
   or the README, and so does anything that needs no request: a code sample, a
   comparison, or a drawing. A drawing that moves is a figure: a component in
   `apps/docs/src/app/figures/`, listed in `names.ts` and placed in a page with
   `<!-- figure <name> -->`. Two have fixed times and made-up content: `race`,
   the same page sent three ways, and `response`, one response stepped through.
+  Two are storyboards that do not move (`figures/storyboards.ts`): `navigation`,
+  a click rendered by the browser and by a fragment, and `render-cache`, two
+  requests with a part kept in between. They show an order, not times.
   Three draw a recording (`figures/analog-recording.ts`) for the Analog
   comparison: `analog-replay`, one page loading through Analog buffered,
   Analog streamed and this library on one clock at recorded speed,
@@ -212,13 +224,25 @@ together; the short version:
   are static: `vp build` plus `scripts/prerender.ts`, no Worker, so nothing
   there may depend on a request.
   The docs' home page is the exception to "the docs explain": its first screen
-  is the hook, a headline, the two ways on (get started, the live demo) and one
-  drawing, `src/app/home-race.ts`: one page sent whole and streamed, which is
-  the `race` figure in two lanes with the same parts in the same order and the
-  same made-up times. It adds hydration, in the colours of the other figures
-  (`figures/mock.css`): each part is hydrated half a second after it lands, the
-  whole page at once when it is sent whole, a part at a time when it is
-  streamed. Keep the two in step, and the buttons on the first screen.
+  is the hook. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and how it
+  gets there: Angular works in whole pages and the toolkit in parts, at three
+  moments: the first load (streaming), the next click (fragments) and the next
+  visitor (caching). The README, the introduction, the footer, `page-head.ts` and
+  `llms.ts` say the same; change them together. The first screen says it,
+  with the two ways on (get started, the live demo), and shows the three next to
+  each other in one drawing, `src/app/home-moments.ts`: one made-up page with
+  the same three parts each time. Then each has a section in the same order:
+  what gets faster, the difference drawn, what it takes (code; for caching, which
+  cannot be installed, the prototype's numbers), its limits and the links on. The smaller things the packages do for speed follow (`KIT`: only what they do
+  today, each linking to the page that says more), and it ends on the choice of a
+  runtime. A feature's status there comes from `nav.ts`,
+  and the caching numbers are the ones in `caching/overview.md`. The contents
+  are not repeated on it: they are in the sidebar and the footer.
+  The streaming section's drawing, `src/app/home-race.ts`, is the `race` figure
+  in two lanes with the same parts in the same order and the same made-up times.
+  It adds hydration, in the colours of the other figures (`figures/mock.css`):
+  each part is hydrated half a second after it lands, the whole page at once when
+  it is sent whole, a part at a time when it is streamed. Keep the two in step.
 - **Styles (demo and docs)**: both use the PushBased design system in
   `libs/design-system/` (read its `README.md`). Use its tokens and the
   `.pb-*` component classes and `.text-*` type styles; never hard-code colours,

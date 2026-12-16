@@ -5,7 +5,7 @@ rendering, and the [roadmap][roadmap] lists no plan for it.
 
 What Angular does have is the half of streaming that is hard to add from
 outside: [incremental hydration][ih], which lets a part of the page stay plain
-server HTML underneath a running application. angular-ssr-stream adds the other
+server HTML underneath a running application. NgStream adds the other
 half on top of it. The rest of this page shows where each of those statements
 comes from.
 
@@ -99,7 +99,7 @@ sends one page through both.
 
 ## Adding the other half
 
-angular-ssr-stream does the sending. It renders with Angular's own platform, but
+NgStream does the sending. It renders with Angular's own platform, but
 it does not wait for the application to be stable before the first byte:
 
 1. **The shell goes out at once**: everything that does not wait for data,
@@ -125,7 +125,7 @@ template is specific to this library:
 The rest is a few providers in the app config and a server entry for where the
 app runs:
 
-- [Introduction](../getting-started/introduction.md): the three steps above, in
+- [How streaming works](../streaming/overview.md): the three steps above, in
   more detail.
 - [Installation](../getting-started/installation.md): what it needs, and the
   setup page for each server and platform.

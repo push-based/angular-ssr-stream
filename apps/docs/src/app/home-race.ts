@@ -13,7 +13,7 @@ const PARTS = [
 ];
 
 /**
- * The home page's hero: one product page sent whole and streamed, on one
+ * The home page's streaming section: one product page sent whole and streamed, on one
  * clock. A drawing, not a measurement: the product renders at once, the reviews
  * take one second and the recommendations three, the times of the `race`
  * figure (`figures/race.ts`) in "Why stream out of order". A part lands as
@@ -21,7 +21,7 @@ const PARTS = [
  * one go when it was sent whole, a part at a time when it was streamed, the
  * reviews at the bottom before the recommendations above them.
  *
- * It is all CSS (`styles.css`, "The hero's animation"), so it plays in the
+ * It is all CSS (`styles.css`, "The streaming section's animation"), so it plays in the
  * prerendered page before Angular is there. It loops, so it can be paused; a
  * reader who asked for reduced motion gets the frame at 1.25 s, standing still.
  */

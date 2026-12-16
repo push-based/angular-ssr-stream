@@ -1,0 +1,358 @@
+/*
+ * The home page's first drawing (home-moments.ts). A cycle is 10 s, for all of
+ * it: the first page fills, then the second changes, then the third, then it
+ * holds and starts again. The keyframes hold the times (1 s is 10%).
+ */
+:host {
+  /* What a colour means, as in the figures (figures/mock.css, figures/page-sketch.css). */
+  --server: var(--color-info-700);
+  --server-bg: var(--color-info-50);
+  --placeholder: var(--color-warning-700);
+  --placeholder-bg: var(--color-warning-50);
+  --hydrated: var(--color-success-700);
+  --hydrated-bg: var(--color-success-50);
+  --stored: var(--color-primary-700);
+  --stored-bg: var(--color-primary-50);
+  container-type: inline-size;
+  display: block;
+}
+
+.moments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Its four rows are the list's, so the pages line up when a line above one wraps. */
+.moment {
+  position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-subtle);
+}
+
+.when,
+.title,
+.text,
+.note {
+  margin: 0;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-primary-700);
+}
+
+.title {
+  margin-top: var(--space-1);
+}
+
+/* The whole card is the link's target. */
+.title a {
+  color: var(--color-text-heading);
+  text-decoration: none;
+}
+
+.title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.moment:hover {
+  border-color: var(--color-primary-600);
+}
+
+.moment:hover .title a {
+  color: var(--color-primary-700);
+}
+
+.text {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+
+.page {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-2-5);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* What is drawn one over the other: an address, or a part at one time after another. */
+.bar,
+.part {
+  display: grid;
+}
+
+.address,
+.face {
+  grid-area: 1 / 1;
+}
+
+.address {
+  padding-inline: var(--space-1);
+  background: var(--color-surface);
+  color: var(--color-neutral-600);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--space-8);
+  padding-inline: var(--space-2-5);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-base);
+  background: var(--color-surface);
+  color: var(--color-text-heading);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.face small {
+  color: var(--color-neutral-600);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.face--loading {
+  border-style: dashed;
+  border-color: var(--placeholder);
+  background: var(--placeholder-bg);
+}
+
+.face--loading small {
+  color: var(--placeholder);
+}
+
+.face--server {
+  border-color: var(--server);
+  background: var(--server-bg);
+}
+
+.face--server small {
+  color: var(--server);
+}
+
+.face--hydrated {
+  border-color: var(--hydrated);
+  background: var(--hydrated-bg);
+}
+
+.face--hydrated small {
+  color: var(--hydrated);
+}
+
+.face--stored {
+  border-color: var(--stored);
+  background: var(--stored-bg);
+}
+
+.face--stored small {
+  color: var(--stored);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--color-neutral-600);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/* The same width for "Pause" and "Play", so the note does not move. */
+.toggle {
+  flex: none;
+  justify-content: center;
+  min-width: var(--space-16);
+  padding: var(--space-1) var(--space-3);
+}
+
+@container (max-width: 38rem) {
+  .moments {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moment + .moment {
+    margin-top: var(--space-4);
+  }
+}
+
+/*
+ * A later face covers the one before it. The page streams in at 1 s, 2.5 s and
+ * 3 s; the click is answered at 4.5 s and hydrated at 5 s; the next visitor
+ * comes at 6.5 s.
+ */
+.at {
+  /* Not the shorthand: without a name in it, the build minifies it to `none`. */
+  animation-duration: 10s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.at-a {
+  animation-name: at-a;
+}
+
+.at-b {
+  animation-name: at-b;
+}
+
+.at-c {
+  animation-name: at-c;
+}
+
+.at-d {
+  animation-name: at-d;
+}
+
+.at-e {
+  animation-name: at-e;
+}
+
+.at-f {
+  animation-name: at-f;
+}
+
+@keyframes at-a {
+  0%,
+  10% {
+    opacity: 0;
+  }
+  12%,
+  95% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes at-b {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  27%,
+  95% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes at-c {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  32%,
+  95% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes at-d {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  47%,
+  95% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes at-e {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  52%,
+  95% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes at-f {
+  0%,
+  65% {
+    opacity: 0;
+  }
+  67%,
+  95% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.moments--paused .at {
+  animation-play-state: paused;
+}
+
+/*
+ * Reduced motion: nothing moves, and each page stands at the time that says
+ * most: one part still loading, the new page just arrived, the second visitor.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .at {
+    animation-delay: -2s;
+    animation-play-state: paused;
+  }
+
+  .moment--fragments .at {
+    animation-delay: -4.8s;
+  }
+
+  .moment--caching .at {
+    animation-delay: -8s;
+  }
+
+  .toggle {
+    display: none;
+  }
+}

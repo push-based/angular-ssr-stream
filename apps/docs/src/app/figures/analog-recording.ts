@@ -16,7 +16,7 @@
 export const RENDERERS = {
   buffered: 'Analog, buffered',
   analog: 'Analog, streamed',
-  here: 'angular-ssr-stream',
+  here: 'NgStream',
 } as const;
 
 export type Renderer = keyof typeof RENDERERS;

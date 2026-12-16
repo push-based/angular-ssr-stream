@@ -57,7 +57,8 @@ template inside it adds its own slot, `c2060624494.2.0`.
 These names are the same in every server process and in every render. One
 response always agrees with itself, so a page does not need that. Markup that
 another render sends to the same page later does, because the browser keeps
-the name it first learned for a template. [Fragment navigation](../reference/fragments.md) is built on it.
+the name it first learned for a template. [Fragment navigation](../fragments/how-it-works.md#why-it-needs-names-for-templates)
+is built on it.
 
 The buffered fallback names its templates the same way. If naming fails on
 some release of Angular, the server warns once and the ids are Angular's again:

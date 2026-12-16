@@ -194,7 +194,7 @@ export class AnalogPatch {
     const scenario = this.scenario();
     return [
       { id: 'analog', name: 'Analog 3.0.0', stages: scenario.analog },
-      { id: 'here', name: 'angular-ssr-stream', stages: scenario.here },
+      { id: 'here', name: 'NgStream', stages: scenario.here },
     ];
   });
 

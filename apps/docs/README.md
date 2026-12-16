@@ -1,6 +1,6 @@
 # docs
 
-The documentation site for angular-ssr-stream: Angular, server-rendered by ngp,
+The documentation site for NgStream: Angular, server-rendered by ngp,
 prerendered to static HTML and published to GitHub Pages.
 
 ## Develop
@@ -58,7 +58,9 @@ is about to someone who has not seen the site.
 Where a page sits in the contents is its place in `DOCS`, not its folder: the
 runtimes' setup pages are in `content/getting-started/` and listed under
 "Runtimes", so moving a page in the contents never changes its URL. A section
-may be `collapsed` (folded in the sidebar until the reader is in it) and its
+may be `collapsed` (folded in the sidebar until the reader is in it), have a
+`status` ("Experimental", "In development": shown next to its name in the
+sidebar and above the title of its pages), and its
 pages `alternatives` (previous/next skip them, and the home page shows them as
 a choice).
 
@@ -110,7 +112,9 @@ placed in a page by a line of its own:
 ```
 
 `race` is one page sent three ways on one clock, `response` one response
-stepped through. `analog-replay`, `analog-steps` and `analog-timeline` are one
+stepped through. `navigation` and `render-cache` stand still: storyboards of a
+click rendered by the browser and by a fragment, and of two requests with a part
+kept in between (`figures/storyboards.ts`, drawn with `figures/page-sketch.ts`). `analog-replay`, `analog-steps` and `analog-timeline` are one
 page sent through Analog and this library: played back at recorded speed,
 stepped through, and as a chart of when each part was readable and clickable;
 all three draw the recording in `figures/analog-recording.ts`. `analog-patch`

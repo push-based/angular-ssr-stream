@@ -29,6 +29,7 @@ import {
   NGH,
   fragmentUrl,
 } from '../shared/protocol';
+import { type RenderOn, renderOnOf } from './render-on';
 
 type SerializedView = Record<string, unknown>;
 type SerializedDeferBlock = Record<string, unknown>;
@@ -136,6 +137,7 @@ export interface FragmentReport {
     | 'hydration is off'
     | 'templates not named'
     | 'route reused'
+    | 'browser asked for'
     | 'no fragment'
     | 'not adopted';
   /** How long the fragment took to arrive, in milliseconds. */
@@ -224,8 +226,9 @@ export class FragmentClient {
   /**
    * Fetches the fragment for the navigation in progress, if it needs one.
    * Resolves once it is here, or once it is clear there will be none.
+   * `byDefault` is who renders the page when the navigation does not say.
    */
-  async prepare(state: RouterStateSnapshot): Promise<boolean> {
+  async prepare(state: RouterStateSnapshot, byDefault: RenderOn = 'server'): Promise<boolean> {
     this.staged = null;
     // Whatever was being fetched was for a navigation this one replaces.
     this.fetching?.abort();
@@ -253,6 +256,9 @@ export class FragmentClient {
     }
     if (!this.changesPage(state.root, this.router.routerState.snapshot.root)) {
       return this.rendersItself(url, 'route reused');
+    }
+    if ((renderOnOf(navigation.extras.info) ?? byDefault) === 'browser') {
+      return this.rendersItself(url, 'browser asked for');
     }
 
     // The router loads a lazy route's component after its resolvers, which is

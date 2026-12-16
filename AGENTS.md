@@ -90,7 +90,8 @@ together; the short version:
 - **Fragment navigation (experimental)**: `packages/fragments`
   (`@push-based/angular-ssr-stream-fragments`) renders the routed component alone on a
   client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
-  and `createFragmentHandler()`. `apps/demos/movies` uses it, and
+  and `createFragmentHandler()`. `renderOn` on a `routerLink` chooses, per
+  link, between that and a render in the browser. `apps/demos/movies` uses it, and
   `apps/demos/fragments` (`pnpm dev:fragments`, deployed by CI like the other
   demos) shows it with an in-process fake API.
   Both build with `fragmentsBuild()` in their `vite.config.ts`, which gives the
@@ -135,7 +136,7 @@ together; the short version:
   `loadTemplate`. Packages carry no Angular decorators (they are not compiled
   by Angular when published): provide services through an `InjectionToken`
   with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/fragments` is
-  the one exception, for `<fragment-outlet />`: its build runs `ngc` in partial
+  the one exception, for `<fragment-outlet />` and `renderOn`: its build runs `ngc` in partial
   mode into `out-tsc/`, and `vp pack` bundles that.
 - **New runtime adapter**: a new `packages/<runtime>` named
   `@push-based/angular-ssr-stream-<runtime>`, tagged `type:package` and

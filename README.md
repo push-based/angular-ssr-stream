@@ -350,12 +350,12 @@ is `packages/cloudflare/src/index.ts`: the handler, with the template read from
 | -------------------------------------- | ----------------------------------------------------------------------------- |
 | `server/handler.ts`                    | `createStreamingHandler()`: host guard, template, stream, buffered fallback   |
 | `server/streaming-angular-renderer.ts` | The response: shell, then a flush per finished request                        |
-| `server/hydration-stream.ts`           | Re-annotates the app each flush and cuts out the blocks that changed          |
+| `server/chunk-renderer.ts`             | Re-annotates the app each flush and cuts out the blocks that changed          |
 | `server/defer-blocks.ts`               | Renders `hydrate` blocks on the server between change detection passes        |
-| `server/stream-runtime.ts`             | The inline script in the shell that applies chunks                            |
-| `client/stream-hydration.ts`           | Keeps Angular's hydration data, block registry, HTTP and event replay in step |
-| `client/followed-pending-tasks.ts`     | Angular's `PendingTasks` during a streamed render: followed, not waited for   |
-| `client/stream-protocol.ts`            | The wire format shared by all of the above                                    |
+| `server/inline-runtime.ts`             | The inline script in the shell that applies chunks                            |
+| `client/stream-hydration-client.ts`    | Keeps Angular's hydration data, block registry, HTTP and event replay in step |
+| `shared/followed-pending-tasks.ts`     | Angular's `PendingTasks` during a streamed render: followed, not waited for   |
+| `shared/stream-protocol.ts`            | The wire format shared by all of the above                                    |
 
 ### Caveats and limitations
 

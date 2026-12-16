@@ -1,6 +1,6 @@
 ## The wire format
 
-Defined in [`stream-protocol.ts`](../../../../../packages/core/src/client/stream-protocol.ts).
+Defined in [`stream-protocol.ts`](../../../../../packages/core/src/shared/stream-protocol.ts).
 Field names are short because every chunk repeats them.
 
 A chunk is the stylesheets of any components new to the page, then one
@@ -50,7 +50,7 @@ Hydration data refers to each template (the content of an `@if`, a `@for`, a
 `@defer` block, an `<ng-template>`) by an id. Angular's own are `t0`, `t1`, …:
 a counter in the server process, in the order that process first serialized
 them. The renderer names them before Angular does, in
-[`template-ids.ts`](../../../../../packages/core/src/server/template-ids.ts):
+[`template-ids.ts`](../../../../../packages/core/src/angular/template-ids.ts):
 `c2060624494.2` is the template in slot 2 of the component with that id, and a
 template inside it adds its own slot, `c2060624494.2.0`.
 
@@ -70,7 +70,7 @@ loops: wait for the next tracked request or task to finish, wait for the app to
 settle (stable, a task, stable again, so near-simultaneous responses share a
 flush), render any new `@defer` blocks, then flush.
 
-[`hydration-stream.ts`](../../../../../packages/core/src/server/hydration-stream.ts) builds
+[`chunk-renderer.ts`](../../../../../packages/core/src/server/chunk-renderer.ts) builds
 the flush. Angular's hydration annotation only works on a whole app, so every
 flush:
 
@@ -92,7 +92,7 @@ pending list, and not done.
 ## What the browser does with a chunk
 
 **The inline runtime**
-([`stream-runtime.ts`](../../../../../packages/core/src/server/stream-runtime.ts)) is a
+([`inline-runtime.ts`](../../../../../packages/core/src/server/inline-runtime.ts)) is a
 classic script, so it exists before Angular does, and each chunk's script
 calls it while the parser is still running. For each block it:
 
@@ -111,7 +111,7 @@ long as that is what queues the page's events; see
 [Event replay](#event-replay).
 
 **`StreamHydrationClient`**
-([`stream-hydration.ts`](../../../../../packages/core/src/client/stream-hydration.ts)) keeps
+([`stream-hydration-client.ts`](../../../../../packages/core/src/client/stream-hydration-client.ts)) keeps
 Angular in step:
 
 - **Hydration data.** It rewrites the view Angular holds for a replaced block

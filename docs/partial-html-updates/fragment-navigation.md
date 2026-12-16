@@ -62,7 +62,7 @@ so.
 | `fragmentRoutes()`        | `packages/fragments/src/client/fragment-routes.ts`               | Puts the routes under one route whose resolver fetches the fragment.                                   |
 | `FragmentClient`          | `packages/fragments/src/client/fragment-client.ts`               | Decides whether a navigation needs a fragment, fetches it, and folds it into Angular's hydration data. |
 | `FragmentOutlet`          | `packages/fragments/src/client/fragment-outlet.ts`               | The root outlet. Creates the component on the fragment's markup, or the usual way.                     |
-| `nameTemplates()`         | `packages/core/src/server/template-ids.ts`                       | Template ids that are the same in every server process. Now also used by the streaming renderer.       |
+| `nameTemplates()`         | `packages/core/src/angular/template-ids.ts`                      | Template ids that are the same in every server process. Now also used by the streaming renderer.       |
 | `fragmentsBuild()`        | `packages/fragments/src/vite.ts`                                 | A Vite plugin: one build id in the browser bundle and the server bundle (section 8.3).                 |
 | Movies integration        | `apps/demos/movies/src/app/app.config.ts`, `app.ts`, `worker.ts` | Three edits: the routes, the outlet, the Worker entry. And the plugin in `vite.config.ts`.             |
 | Demo                      | `apps/demos/fragments` (`pnpm dev:fragments`)                    | Three pages on a fake API, with a log of what each navigation did and a switch to turn fragments off.  |
@@ -221,7 +221,7 @@ The earlier record found that Angular names templates `t0`, `t1`, … from a
 per-process counter, and that a fragment from another process then fails to
 match ([§4.3](./fragment-rendering.md#43-template-ids-the-one-thing-that-breaks)).
 The fix from the spike is now `nameTemplates()` in core. It runs before every
-annotation: in `renderStreamingAngular`, in each `HydrationStream.flush`, and
+annotation: in `renderStreamingAngular`, in each `ChunkRenderer.flush`, and
 in `renderFragment`. It derives the offset of a view's own slots
 (`bindingStartIndex - decls`) instead of hard-coding Angular's `HEADER_OFFSET`.
 
@@ -404,8 +404,8 @@ A streamed fragment would then be:
    is not there yet hold their placeholders. The request tracker and the
    stability overrides `renderStreamingAngular` uses apply unchanged.
 2. **Chunks**: the existing `StreamChunk` format, one per flush, produced by
-   the existing `HydrationStream`. The response becomes a stream of JSON lines
-   (or the fetch is kept open and chunks are read off it); `HydrationStream`
+   the existing `ChunkRenderer`. The response becomes a stream of JSON lines
+   (or the fetch is kept open and chunks are read off it); `ChunkRenderer`
    needs to start from a component's view and not a document's, which is the
    one real change on the server.
 3. **On the client**, `FragmentClient` hands each chunk to

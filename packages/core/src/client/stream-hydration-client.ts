@@ -22,8 +22,8 @@ import {
   ɵwithIncrementalHydration,
 } from '@angular/core';
 import { Observable, defer, finalize, switchMap } from 'rxjs';
-import { FOLLOWED_PENDING_TASKS } from './followed-pending-tasks';
-import { SERVER_REQUEST_TRACKER } from './server-request-tracker';
+import { FOLLOWED_PENDING_TASKS } from '../shared/followed-pending-tasks';
+import { SERVER_REQUEST_TRACKER } from '../shared/server-request-tracker';
 import {
   NGH,
   SerializedDeferBlock,
@@ -33,7 +33,7 @@ import {
   StreamRuntime,
   StreamSink,
   streamRequestKey,
-} from './stream-protocol';
+} from '../shared/stream-protocol';
 
 const NGH_DATA_KEY = makeStateKey<SerializedView[]>(NGH.dataKey);
 const NGH_DEFER_KEY = makeStateKey<Record<string, SerializedDeferBlock>>(NGH.deferKey);

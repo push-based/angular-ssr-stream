@@ -7,7 +7,7 @@ import {
 import { type BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication, ɵisHostAllowed } from '@angular/platform-server';
 import { EVENT_DISPATCH_CONTRACT_ID, renderStreamingAngular } from './streaming-angular-renderer';
-import { nameTemplates } from './template-ids';
+import { nameTemplates } from '../angular/template-ids';
 
 export interface StreamingAppOptions {
   /** The application's root component. */

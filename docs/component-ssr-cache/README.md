@@ -5,6 +5,10 @@
 > published bundles in `node_modules`. The spike is in [`spike/`](spike/) and runs
 > against the workspace's Angular. What other frameworks have done is in
 > [prior-art.md](prior-art.md).
+>
+> **Since then.** On 2026-12-16 `packages/core/src` was put in other folders, and
+> `HydrationStream` became `ChunkRenderer`. The names and paths of our own code
+> below are the new ones.
 
 ## 1. The idea
 
@@ -89,7 +93,7 @@ is not enough.
 | Event replay: `jsaction` and the event types  | `jsaction="click:;"` on each element with a listener, and one script, `__jsaction_bootstrap(document.body, appId, [types], [capture types])`, written from the listeners that were rendered. With none, Angular removes the contract (`platform-server.mjs:55`). | A stored region's listeners were not rendered. Their types are missing from the call, and a click before hydration is lost.                             | The types are stored. The call is rewritten, and the contract put back if Angular removed it.                            |
 | Component styles                              | A `<style ng-app-id>` in `<head>`, added when a component first renders in an application (`SharedStylesHost`).                                                                                                                                                  | On a hit no component in the region renders. The markup arrives unstyled until the browser renders the component.                                       | The stylesheets that mention the region's `_ngcontent-*` and `_nghost-*` attributes are stored and added to `<head>`.    |
 | Text markers: `<!--ngetn-->`, `<!--ngtns-->`  | Comments the annotation pass puts beside empty and adjoining text nodes.                                                                                                                                                                                         | Nothing: they are markup.                                                                                                                               | Stored with it.                                                                                                          |
-| `@defer` blocks with a `hydrate` trigger      | `<!--ngh=dN-->`, `ngb="dN"`, and `__nghDeferData__` in transfer state. A pass numbers blocks from `d0` (`core.mjs:2598`).                                                                                                                                        | The numbers again, and a parent chain between blocks.                                                                                                   | Not handled: a region with one inside is rendered every time. `HydrationStream.extract()` already renumbers these (§7).  |
+| `@defer` blocks with a `hydrate` trigger      | `<!--ngh=dN-->`, `ngb="dN"`, and `__nghDeferData__` in transfer state. A pass numbers blocks from `d0` (`core.mjs:2598`).                                                                                                                                        | The numbers again, and a parent chain between blocks.                                                                                                   | Not handled: a region with one inside is rendered every time. `ChunkRenderer.extract()` already renumbers these (§7).    |
 | Transfer state written from inside the region | `TransferState`, for instance HTTP responses kept by the transfer cache.                                                                                                                                                                                         | On a hit the request is not made, so nothing is kept, and the browser makes the request itself after hydration.                                         | Not handled. See §6.                                                                                                     |
 
 The order Angular does this in matters for where a cache can step in
@@ -129,7 +133,7 @@ pass and then decides whether to call `createEmbeddedView`.
 |     | Boundary                                                                | How a hit skips the render                                                                             | What it costs                                                                                                                                                                                                                                                          |
 | --- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A   | `<app-card *ssrCache="key" />`, a structural directive where it is used | The directive does not create its view.                                                                | The repairs in §3, with Angular's internal view arrays read to find the entry to write into. **This is the spike.**                                                                                                                                                    |
-| B   | A `@defer (hydrate …)` block, with the key on the element around it     | `ServerDeferBlocks` already renders these blocks by hand. On a hit it would not.                       | Least new code here: `HydrationStream.extract()` already cuts a block out with its hydration data renumbered, and the client already takes it. Only works where a block may be streamed, and the region becomes a `@defer` block in the browser too. Not tried.        |
+| B   | A `@defer (hydrate …)` block, with the key on the element around it     | `ServerDeferBlocks` already renders these blocks by hand. On a hit it would not.                       | Least new code here: `ChunkRenderer.extract()` already cuts a block out with its hydration data renumbered, and the client already takes it. Only works where a block may be streamed, and the region becomes a `@defer` block in the browser too. Not tried.          |
 | C   | An outlet that creates the component with `createComponent`             | The outlet does not create it.                                                                         | The surrounding view records a constant for such a component, `{i: <component id>, r: 1}` (`core.mjs:2582`), so there is less to repair. But the component is no longer written as an element in a template: no bindings, outputs or content the usual way. Not tried. |
 | D   | The component's own template, wrapped at definition time                | Server only: the definition's template is replaced by one that holds the original in an embedded view. | Keeps `<app-card [item]="item" />` as written, and allows a key computed from the inputs. Rewrites a compiled definition, and the hydration data it produces has one level too many, which has to be flattened on every render, hit or miss. Not tried.                |
 
@@ -338,7 +342,7 @@ out.
 `HOST`, `TVIEW`, `PARENT` and `T_HOST` of a view, `HEADER_OFFSET` (28 in this
 version), the keys of the serialized format (`c`, `r`, `e`, `x`, `t`, `i`), the
 `ngh` and `jsaction` attributes, and the text of the event replay bootstrap call.
-None of it is public. `hydration-stream.ts` already depends on about half of that
+None of it is public. `chunk-renderer.ts` already depends on about half of that
 list.
 
 ## 7. How it would fit this library
@@ -347,7 +351,7 @@ list.
   and then cuts the result into shell and tail; `transformDocument` is a hook at
   exactly that point. Writing stored regions into the shell is one `replace` there.
   A streamed chunk's markup is a string too, before `frameChunk()`.
-- **Capture is already written, for blocks.** `HydrationStream.extract()` cuts a
+- **Capture is already written, for blocks.** `ChunkRenderer.extract()` cuts a
   `@defer` block out of an annotated document, with its markup, its view, the
   entries it refers to renumbered from zero, and its block ids translated. That is
   a fragment. The client runtime already takes one and rebases it. For option B, a
@@ -394,7 +398,7 @@ For that:
 ## 9. Open questions
 
 - Is option B (a `@defer` block as the boundary, keyed by an attribute) as small a
-  change as it looks from reading `HydrationStream`? It is step 2 in §11.7.
+  change as it looks from reading `ChunkRenderer`? It is step 2 in §11.7.
 - Can template ids be made the same in every process, so that the store could be
   shared? Rendering every route once at start-up in a fixed order would do it, as
   long as lazy routes load in that order too.
@@ -533,7 +537,7 @@ Read from the code, not built.
   order the annotation pass meets the blocks (`d0`, `d1`, …), so the same page
   structure gives the same ids. A chunk's hydration entries are numbered within the
   chunk and rebased by the client, so they do not depend on the shell's numbering.
-  The request still has to reach the shell's state and run `HydrationStream.begin()`
+  The request still has to reach the shell's state and run `ChunkRenderer.begin()`
   before it can send anything.
 - **The same process, again.** Template ids (§5.5) are in the shell and in the
   chunks. A shell stored by one process and chunks rendered by another disagree.
@@ -718,7 +722,7 @@ strict sense of §6, run it without a DOM when it is not.
   [`hydrate-never.mjs`](spike/hydrate-never.mjs) shows what Angular writes for one:
   no `ngh` attribute and no `jsaction` inside it, only the block's anchor
   (`<!--ngh=d0-->`) and one record with the block's id. So its markup can be pasted
-  as it is, with one id to translate, which `HydrationStream` already does. This is
+  as it is, with one id to translate, which `ChunkRenderer` already does. This is
   the static part of a page in the sense of §11, and the browser loads no code for
   it.
 - **The server's DOM itself.** If most of a render is DOM work, a lighter document
@@ -824,14 +828,14 @@ At one connection the delayed rows mostly measure the delay.
 A profile of the server without the cache says why this is not the spike's 3 to 4
 times. The list is 26 kB of the 106 kB, and rendering is not most of a request:
 
-| Share of CPU | What                                                                               |
-| ------------ | ---------------------------------------------------------------------------------- |
-| about 23%    | `HydrationStream.extract()`: copying each block out of the document and signing it |
-| about 22%    | Change detection, which is where components build their DOM                        |
-| about 7%     | Garbage collection                                                                 |
-| about 6%     | Angular's annotation passes                                                        |
-| about 4%     | Serializing the shell                                                              |
-| about 2%     | `splitOpenBodyDocument()`, which lower-cases the whole document to find `</body>`  |
+| Share of CPU | What                                                                              |
+| ------------ | --------------------------------------------------------------------------------- |
+| about 23%    | `ChunkRenderer.extract()`: copying each block out of the document and signing it  |
+| about 22%    | Change detection, which is where components build their DOM                       |
+| about 7%     | Garbage collection                                                                |
+| about 6%     | Angular's annotation passes                                                       |
+| about 4%     | Serializing the shell                                                             |
+| about 2%     | `splitOpenBodyDocument()`, which lower-cases the whole document to find `</body>` |
 
 A stored list saves at three of those places: its DOM is not built, not annotated,
 and not copied and serialized again inside its block. The rest of a request is the
@@ -1106,7 +1110,7 @@ A profile of the server answering stored routes says where a request goes now:
 | Share of CPU | What                                                                    |
 | ------------ | ----------------------------------------------------------------------- |
 | about 24%    | Change detection: the application's shell, and the route's code running |
-| about 11%    | `HydrationStream.extract()`, on the shell's own blocks                  |
+| about 11%    | `ChunkRenderer.extract()`, on the shell's own blocks                    |
 | about 7%     | Garbage collection                                                      |
 | about 7%     | Annotating and serializing the shell                                    |
 | about 5%     | Starting the application                                                |
@@ -1298,6 +1302,6 @@ above are in these files.
   `renderInternal`, `prepareForHydration`, `insertEventRecordScript`.
 - [`packages/platform-browser/src/dom/shared_styles_host.ts`](https://github.com/angular/angular/blob/main/packages/platform-browser/src/dom/shared_styles_host.ts):
   `SharedStylesHost`.
-- In this repository: [`hydration-stream.ts`](../../packages/core/src/server/hydration-stream.ts),
+- In this repository: [`chunk-renderer.ts`](../../packages/core/src/server/chunk-renderer.ts),
   [`defer-blocks.ts`](../../packages/core/src/server/defer-blocks.ts) and
   [`streaming-angular-renderer.ts`](../../packages/core/src/server/streaming-angular-renderer.ts).

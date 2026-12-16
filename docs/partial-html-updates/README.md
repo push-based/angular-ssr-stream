@@ -839,7 +839,7 @@ in the process that produced them, event-replay types, component styles and
 transfer state. A fragment rendered by a separate request is a separate render,
 so those numbers start from zero and must either be namespaced or merged into
 the running app's view of them. That is the same repair problem the SSR cache
-spike solved for stored regions, and the same one `HydrationStream.extract()`
+spike solved for stored regions, and the same one `ChunkRenderer.extract()`
 solves for streamed `@defer` blocks. Whether a fragment hydrates as a view inside
 the running application or as a separately bootstrapped root sharing an
 environment injector is an Angular question; no platform feature makes either

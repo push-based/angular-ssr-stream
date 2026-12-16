@@ -148,7 +148,7 @@ One trap for anyone measuring: `whenStable()` after `attachView` waits for Angul
 
 - No `BEFORE_APP_SERIALIZED` callbacks run. Angular's own is the transfer state script, replaced here by `toJson()`. A library that registers one would have to be called by hand.
 - No `<!--nghm-->`, no event replay script, no `ng-server-context`. All three belong to the page.
-- `ɵannotateForHydration` is private API. The library already imports it ([`hydration-stream.ts`](../../packages/core/src/server/hydration-stream.ts)).
+- `ɵannotateForHydration` is private API. The library already imports it ([`chunk-renderer.ts`](../../packages/core/src/server/chunk-renderer.ts)).
 - HTTP responses cached in `TransferState` by `HttpClient` are in `toJson()`, but nothing here hands them to the running application's cache in the browser (see "Not verified").
 
 ## 4. Hydrating the fragment in a browser
@@ -175,7 +175,7 @@ One trap for anyone measuring: `whenStable()` after `attachView` waits for Angul
   ```
 
 - **join-outlet**: the same component, but `viewContainerRef.insert(ref.hostView)` into a container of the host page instead of `attachView`.
-- **join-merged**: the fragment's `__nghData__` entries appended to the running application's array and the `ngh` attributes in the markup moved up by the offset. This is what the library's [`stream-hydration.ts`](../../packages/core/src/client/stream-hydration.ts) does for streamed blocks.
+- **join-merged**: the fragment's `__nghData__` entries appended to the running application's array and the `ngh` attributes in the markup moved up by the offset. This is what the library's [`stream-hydration-client.ts`](../../packages/core/src/client/stream-hydration-client.ts) does for streamed blocks.
 
 ### 4.2 Results
 

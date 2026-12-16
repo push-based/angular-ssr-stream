@@ -217,7 +217,7 @@ in that config. With `rootComponent`, the renderer adds them itself.
 `responseInit` is read once the app is stable, so an app that is handed the
 same object, as `@angular/ssr` hands it `RESPONSE_INIT`, can still change the
 status until then. The adapter for `@angular/ssr` is built on these options;
-see [`withStreaming()`](angular-ssr.md#withstreaming).
+see [`withStreaming()`](angular-cli.md#withstreaming).
 
 ### `createBufferedRender()`
 

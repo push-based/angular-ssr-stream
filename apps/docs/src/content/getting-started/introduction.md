@@ -45,7 +45,7 @@ apart.
 | Package                                                                     | What it is                                                                                                   |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | [`@push-based/angular-ssr-stream-core`](../reference/core.md)               | The renderer, its inline runtime and the client. Runtime-agnostic: web `Request`, `Response` and streams.    |
-| [`@push-based/angular-ssr-stream-angular-ssr`](../reference/angular-ssr.md) | `withStreaming()`: streams an Angular CLI app's server-rendered routes, with `@angular/ssr` still in charge. |
+| [`@push-based/angular-ssr-stream-angular-cli`](../reference/angular-cli.md) | `withStreaming()`: streams an Angular CLI app's server-rendered routes, with `@angular/ssr` still in charge. |
 | [`@push-based/angular-ssr-stream-node`](../reference/node.md)               | `createNodeHandler()`: a Node request handler for `node:http`, Express, Connect and Koa.                     |
 | [`@push-based/angular-ssr-stream-fastify`](../reference/fastify.md)         | `angularStream`: a Fastify plugin that streams every page route.                                             |
 | [`@push-based/angular-ssr-stream-nestjs`](../reference/nestjs.md)           | `AngularStreamModule`: a Nest module, on Express or on Fastify.                                              |

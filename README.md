@@ -70,7 +70,7 @@ npm under `@push-based/`:
 | `packages/nestjs`           | `@push-based/angular-ssr-stream-nestjs`: a Nest module, on `platform-express` or `platform-fastify`.                                                          |
 | `packages/aws-lambda`       | `@push-based/angular-ssr-stream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                          |
 | `packages/nitro`            | `@push-based/angular-ssr-stream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
-| `packages/angular-ssr`      | `@push-based/angular-ssr-stream-angular-ssr`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
+| `packages/angular-cli`      | `@push-based/angular-ssr-stream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
 | `packages/fragments`        | `@push-based/angular-ssr-stream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                |
 | `apps/examples/*`           | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                                    |
 | `apps/examples/angular-cli` | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                               |

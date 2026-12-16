@@ -62,7 +62,7 @@ let warnedAboutRenderer = false;
  * const angularApp = withStreaming(new AngularNodeAppEngine());
  *
  * // src/main.server.ts
- * export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';
+ * export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
  * ```
  *
  * A route with `RenderMode.Server` is rendered by the streaming renderer: the
@@ -186,7 +186,7 @@ function warnAboutRenderer(): void {
   warnedAboutRenderer = true;
   console.warn(
     "[ssr] withStreaming(): src/main.server.ts doesn't export streamingRenderer, so pages are " +
-      "rendered without streaming. Add: export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';",
+      "rendered without streaming. Add: export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';",
   );
 }
 

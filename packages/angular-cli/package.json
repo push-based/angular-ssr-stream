@@ -1,5 +1,5 @@
 {
-  "name": "@push-based/angular-ssr-stream-angular-ssr",
+  "name": "@push-based/angular-ssr-stream-angular-cli",
   "version": "0.0.0",
   "description": "Streamed SSR for Angular CLI apps: AngularAppEngine and AngularNodeAppEngine from @angular/ssr, with server-rendered routes streamed.",
   "keywords": [
@@ -13,11 +13,11 @@
     "angular-cli",
     "angular-ssr"
   ],
-  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/angular-ssr",
+  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/angular-cli",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/push-based/angular-ssr-stream.git",
-    "directory": "packages/angular-ssr"
+    "directory": "packages/angular-cli"
   },
   "type": "module",
   "sideEffects": false,

@@ -12,7 +12,7 @@ On Angular 19.2, 20.3 or 21.2, two more apply; see
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-angular-ssr@next
+npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-angular-cli@next
 ```
 
 The core brings the browser providers, the adapter the glue to `@angular/ssr`.
@@ -73,7 +73,7 @@ Wrap the engine in `src/server.ts`, the one line that changes there:
 
 ```ts title="src/server.ts"
 import { AngularNodeAppEngine } from '@angular/ssr/node';
-import { withStreaming } from '@push-based/angular-ssr-stream-angular-ssr';
+import { withStreaming } from '@push-based/angular-ssr-stream-angular-cli';
 
 const angularApp = withStreaming(new AngularNodeAppEngine());
 ```
@@ -89,7 +89,7 @@ const bootstrap = (context: BootstrapContext) => bootstrapApplication(App, confi
 
 export default bootstrap;
 
-export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';
+export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
 ```
 
 The Angular CLI bundles `server.ts` and `main.server.ts` separately, and each

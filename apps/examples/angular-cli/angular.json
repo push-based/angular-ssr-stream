@@ -98,7 +98,7 @@
             "prebundle": {
               "exclude": [
                 "@angular-ssr-stream/stream-example",
-                "@push-based/angular-ssr-stream-angular-ssr",
+                "@push-based/angular-ssr-stream-angular-cli",
                 "@push-based/angular-ssr-stream-core"
               ]
             }

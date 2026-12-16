@@ -500,9 +500,9 @@ importers:
       '@angular/ssr':
         specifier: 22.3.0-rc.0
         version: 22.3.0-rc.0(0213cb82ed5cb3a927f2aea0fc9de3fd)
-      '@push-based/angular-ssr-stream-angular-ssr':
+      '@push-based/angular-ssr-stream-angular-cli':
         specifier: workspace:*
-        version: link:../../../packages/angular-ssr
+        version: link:../../../packages/angular-cli
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -1584,7 +1584,7 @@ importers:
         specifier: ^2.3.0
         version: 2.9.1
 
-  packages/angular-ssr:
+  packages/angular-cli:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*

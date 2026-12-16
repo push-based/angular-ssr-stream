@@ -67,11 +67,11 @@ together; the short version:
   `apps/demos/streaming` (streamed hydration shown step by step, with an
   in-process fake API) are private apps, each deployed as a Cloudflare Worker.
   `packages/core` (`@push-based/angular-ssr-stream-core`: the renderer, inline
-  runtime and client, runtime-agnostic) and the adapters are published to npm:
-  `packages/cloudflare` (`createStreamingWorker()`), `packages/node`
-  (`node:http`, Connect, Express, and a Vite dev plugin), `packages/fastify`,
-  `packages/nestjs` (on Express or Fastify), `packages/aws-lambda`,
-  `packages/nitro` and `packages/angular-cli` (`withStreaming()` for
+  runtime and client, runtime-agnostic) and the runtime adapters are published to npm:
+  `packages/adapters/cloudflare` (`createStreamingWorker()`), `packages/adapters/node`
+  (`node:http`, Connect, Express, and a Vite dev plugin), `packages/adapters/fastify`,
+  `packages/adapters/nestjs` (on Express or Fastify), `packages/adapters/aws-lambda`,
+  `packages/adapters/nitro` and `packages/adapters/angular-cli` (`withStreaming()` for
   `@angular/ssr`'s engine, for Angular CLI apps), each
   `@push-based/angular-ssr-stream-<name>`. Runtimes that
   speak `Request`/`Response` natively (Hono, Deno, Bun, Fastly, Vercel,
@@ -103,7 +103,9 @@ together; the short version:
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and its
   docs page (`reference/fragments.md`) true when the package changes.
 - **`packages/` or `libs/`**: `packages/` is what we publish, `libs/` is private
-  code the apps share, and a lib never depends on a package. A lib moves to
+  code the apps share, and a lib never depends on a package. What connects the
+  core to one runtime is a runtime adapter and goes in `packages/adapters/`;
+  everything else we publish sits directly in `packages/`. A lib moves to
   `packages/` when we decide to publish it. In a package with code for both
   sides, `src/client/` runs in the browser, `src/server/` on the server, and
   `src/shared/` holds only what both import. The core also has
@@ -142,7 +144,7 @@ together; the short version:
   with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/fragments` is
   the one exception, for `<fragment-outlet />` and `renderOn`: its build runs `ngc` in partial
   mode into `out-tsc/`, and `vp pack` bundles that.
-- **New runtime adapter**: a new `packages/<runtime>` named
+- **New runtime adapter**: a new `packages/adapters/<runtime>` named
   `@push-based/angular-ssr-stream-<runtime>`, tagged `type:package` and
   `runtime:<runtime>`, depending on the core with `workspace:*`, wrapping
   `createStreamingHandler()`. Add its tag to the boundary rules in
@@ -160,7 +162,7 @@ together; the short version:
   Outside `apps/examples/angular-cli`, `@angular/ssr` is **not** used, so
   `AngularAppEngine`, `serverRoutes`, per-route render modes and SSR status
   codes are unavailable there. With the Angular CLI, `withStreaming()`
-  (`packages/angular-cli`) leaves `@angular/ssr` in charge and only streams its
+  (`packages/adapters/angular-cli`) leaves `@angular/ssr` in charge and only streams its
   `RenderMode.Server` routes; the renderer it calls has to be exported from
   the app's `main.server.ts`, whose bundle has its own copy of Angular.
 - **Streaming**: content that depends on HTTP data belongs in a `@defer` block
@@ -245,7 +247,7 @@ together; the short version:
   builds and checks (curl-style timing plus headless Chrome) against one
   version, and `.github/workflows/compat.yml` runs it as a matrix. Change the
   peer ranges only together with that matrix, and run the affected rows
-  locally after changing anything in `packages/core` or `packages/angular-cli`
+  locally after changing anything in `packages/core` or `packages/adapters/angular-cli`
   that touches Angular's internals.
 - **Styles**: component `styleUrl` files go through Vite's Sass pipeline. Inline
   `styles` are plain CSS only, no Sass there.

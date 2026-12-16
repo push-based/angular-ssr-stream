@@ -1,34 +1,29 @@
 {
-  "name": "@push-based/angular-ssr-stream-aws-lambda",
+  "name": "@push-based/angular-ssr-stream-angular-cli",
   "version": "0.0.0",
-  "description": "Streamed SSR for Angular on AWS Lambda: a response-streaming handler for a Lambda Function URL.",
+  "description": "Streamed SSR for Angular CLI apps: AngularAppEngine and AngularNodeAppEngine from @angular/ssr, with server-rendered routes streamed.",
   "keywords": [
     "angular",
     "ssr",
     "server-side-rendering",
     "streaming",
-    "streaming-ssr",
     "streamed-ssr",
     "hydration",
     "incremental-hydration",
-    "aws",
-    "lambda",
-    "aws-lambda",
-    "response-streaming"
+    "angular-cli",
+    "angular-ssr"
   ],
-  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/aws-lambda",
-  "bugs": {
-    "url": "https://github.com/push-based/angular-ssr-stream/issues"
-  },
+  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/angular-cli",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/push-based/angular-ssr-stream.git",
-    "directory": "packages/aws-lambda"
+    "directory": "packages/adapters/angular-cli"
   },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./renderer": "./src/renderer.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -46,6 +41,10 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./renderer": {
+        "types": "./dist/renderer.d.ts",
+        "default": "./dist/renderer.js"
+      },
       "./package.json": "./package.json"
     }
   },
@@ -53,14 +52,18 @@
     "@push-based/angular-ssr-stream-core": "workspace:*"
   },
   "peerDependencies": {
-    "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0"
+    "@angular/common": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
+    "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
+    "@angular/router": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
+    "@angular/ssr": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0"
   },
   "devDependencies": {
     "@angular/common": "22.3.0-rc.0",
     "@angular/core": "22.3.0-rc.0",
     "@angular/platform-browser": "22.3.0-rc.0",
     "@angular/platform-server": "22.3.0-rc.0",
-    "@types/node": "^20.19.43",
+    "@angular/router": "22.3.0-rc.0",
+    "@angular/ssr": "22.3.0-rc.0",
     "rxjs": "~7.8.0",
     "typescript": "~6.0.2",
     "vite-plus": "1.8.0"
@@ -68,7 +71,7 @@
   "nx": {
     "tags": [
       "type:package",
-      "runtime:aws-lambda"
+      "runtime:agnostic"
     ]
   }
 }

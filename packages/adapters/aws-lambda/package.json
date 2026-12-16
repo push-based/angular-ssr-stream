@@ -1,7 +1,7 @@
 {
-  "name": "@push-based/angular-ssr-stream-fastify",
+  "name": "@push-based/angular-ssr-stream-aws-lambda",
   "version": "0.0.0",
-  "description": "Streamed SSR for Angular on Fastify: a plugin that renders every page route and streams it through Fastify's reply.",
+  "description": "Streamed SSR for Angular on AWS Lambda: a response-streaming handler for a Lambda Function URL.",
   "keywords": [
     "angular",
     "ssr",
@@ -11,17 +11,19 @@
     "streamed-ssr",
     "hydration",
     "incremental-hydration",
-    "fastify",
-    "fastify-plugin"
+    "aws",
+    "lambda",
+    "aws-lambda",
+    "response-streaming"
   ],
-  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/fastify",
+  "homepage": "https://push-based.github.io/angular-ssr-stream/docs/reference/aws-lambda",
   "bugs": {
     "url": "https://github.com/push-based/angular-ssr-stream/issues"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/push-based/angular-ssr-stream.git",
-    "directory": "packages/fastify"
+    "directory": "packages/adapters/aws-lambda"
   },
   "type": "module",
   "sideEffects": false,
@@ -48,12 +50,10 @@
     }
   },
   "dependencies": {
-    "@push-based/angular-ssr-stream-core": "workspace:*",
-    "@push-based/angular-ssr-stream-node": "workspace:*"
+    "@push-based/angular-ssr-stream-core": "workspace:*"
   },
   "peerDependencies": {
-    "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
-    "fastify": "^5.0.0"
+    "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0"
   },
   "devDependencies": {
     "@angular/common": "22.3.0-rc.0",
@@ -61,16 +61,14 @@
     "@angular/platform-browser": "22.3.0-rc.0",
     "@angular/platform-server": "22.3.0-rc.0",
     "@types/node": "^20.19.43",
-    "fastify": "5.12.8",
     "rxjs": "~7.8.0",
     "typescript": "~6.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-plus": "1.8.0"
   },
   "nx": {
     "tags": [
       "type:package",
-      "runtime:fastify"
+      "runtime:aws-lambda"
     ]
   }
 }

@@ -231,7 +231,7 @@ importers:
         version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@push-based/angular-ssr-stream-cloudflare':
         specifier: workspace:*
-        version: link:../../../packages/cloudflare
+        version: link:../../../packages/adapters/cloudflare
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -298,7 +298,7 @@ importers:
         version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@push-based/angular-ssr-stream-cloudflare':
         specifier: workspace:*
-        version: link:../../../packages/cloudflare
+        version: link:../../../packages/adapters/cloudflare
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -377,7 +377,7 @@ importers:
         version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@push-based/angular-ssr-stream-cloudflare':
         specifier: workspace:*
-        version: link:../../../packages/cloudflare
+        version: link:../../../packages/adapters/cloudflare
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -502,7 +502,7 @@ importers:
         version: 22.3.0-rc.0(0213cb82ed5cb3a927f2aea0fc9de3fd)
       '@push-based/angular-ssr-stream-angular-cli':
         specifier: workspace:*
-        version: link:../../../packages/angular-cli
+        version: link:../../../packages/adapters/angular-cli
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -557,7 +557,7 @@ importers:
         version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@push-based/angular-ssr-stream-aws-lambda':
         specifier: workspace:*
-        version: link:../../../packages/aws-lambda
+        version: link:../../../packages/adapters/aws-lambda
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -710,7 +710,7 @@ importers:
         version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@push-based/angular-ssr-stream-cloudflare':
         specifier: workspace:*
-        version: link:../../../packages/cloudflare
+        version: link:../../../packages/adapters/cloudflare
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -823,7 +823,7 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-node':
         specifier: workspace:*
-        version: link:../../../packages/node
+        version: link:../../../packages/adapters/node
       compression:
         specifier: ^1.8.2
         version: 1.8.2(supports-color@10.2.2)
@@ -893,10 +893,10 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-fastify':
         specifier: workspace:*
-        version: link:../../../packages/fastify
+        version: link:../../../packages/adapters/fastify
       '@push-based/angular-ssr-stream-node':
         specifier: workspace:*
-        version: link:../../../packages/node
+        version: link:../../../packages/adapters/node
       fastify:
         specifier: 5.12.8
         version: 5.12.8
@@ -1061,7 +1061,7 @@ importers:
         version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@push-based/angular-ssr-stream-cloudflare':
         specifier: workspace:*
-        version: link:../../../packages/cloudflare
+        version: link:../../../packages/adapters/cloudflare
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -1125,7 +1125,7 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-node':
         specifier: workspace:*
-        version: link:../../../packages/node
+        version: link:../../../packages/adapters/node
       koa:
         specifier: ^3.3.0
         version: 3.3.0
@@ -1201,7 +1201,7 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-nestjs':
         specifier: workspace:*
-        version: link:../../../packages/nestjs
+        version: link:../../../packages/adapters/nestjs
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -1268,10 +1268,10 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-fastify':
         specifier: workspace:*
-        version: link:../../../packages/fastify
+        version: link:../../../packages/adapters/fastify
       '@push-based/angular-ssr-stream-nestjs':
         specifier: workspace:*
-        version: link:../../../packages/nestjs
+        version: link:../../../packages/adapters/nestjs
       fastify:
         specifier: 5.12.8
         version: 5.12.8
@@ -1384,7 +1384,7 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-nitro':
         specifier: workspace:*
-        version: link:../../../packages/nitro
+        version: link:../../../packages/adapters/nitro
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -1442,7 +1442,7 @@ importers:
         version: link:../../../packages/core
       '@push-based/angular-ssr-stream-node':
         specifier: workspace:*
-        version: link:../../../packages/node
+        version: link:../../../packages/adapters/node
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -1584,11 +1584,11 @@ importers:
         specifier: ^2.3.0
         version: 2.9.1
 
-  packages/angular-cli:
+  packages/adapters/angular-cli:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
     devDependencies:
       '@angular/common':
         specifier: 22.3.0-rc.0
@@ -1618,11 +1618,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
 
-  packages/aws-lambda:
+  packages/adapters/aws-lambda:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
     devDependencies:
       '@angular/common':
         specifier: 22.3.0-rc.0
@@ -1649,11 +1649,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
 
-  packages/cloudflare:
+  packages/adapters/cloudflare:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
     devDependencies:
       '@angular/common':
         specifier: 22.3.0-rc.0
@@ -1677,35 +1677,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
 
-  packages/core:
-    devDependencies:
-      '@angular/common':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)
-      '@angular/platform-browser':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))
-      '@angular/platform-server':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
-      rxjs:
-        specifier: ~7.8.0
-        version: 7.8.2
-      typescript:
-        specifier: ~6.0.2
-        version: 6.0.3
-      vite-plus:
-        specifier: 1.8.0
-        version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
-
-  packages/fastify:
+  packages/adapters/fastify:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@push-based/angular-ssr-stream-node':
         specifier: workspace:*
         version: link:../node
@@ -1741,54 +1717,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
 
-  packages/fragments:
+  packages/adapters/nestjs:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      '@angular/common':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/compiler':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0
-      '@angular/compiler-cli':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(typescript@6.0.3)
-      '@angular/core':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)
-      '@angular/platform-browser':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))
-      '@angular/platform-server':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@angular/router':
-        specifier: 22.3.0-rc.0
-        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
-      rxjs:
-        specifier: ~7.8.0
-        version: 7.8.2
-      tslib:
-        specifier: ^2.3.0
-        version: 2.9.1
-      typescript:
-        specifier: ~6.0.2
-        version: 6.0.3
-      vite:
-        specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
-        version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0)'
-      vite-plus:
-        specifier: 1.8.0
-        version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
-
-  packages/nestjs:
-    dependencies:
-      '@push-based/angular-ssr-stream-core':
-        specifier: workspace:*
-        version: link:../core
+        version: link:../../core
       '@push-based/angular-ssr-stream-node':
         specifier: workspace:*
         version: link:../node
@@ -1842,11 +1775,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
 
-  packages/nitro:
+  packages/adapters/nitro:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
     devDependencies:
       '@angular/common':
         specifier: 22.3.0-rc.0
@@ -1882,11 +1815,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
 
-  packages/node:
+  packages/adapters/node:
     dependencies:
       '@push-based/angular-ssr-stream-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../core
     devDependencies:
       '@angular/common':
         specifier: 22.3.0-rc.0
@@ -1906,6 +1839,73 @@ importers:
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
+        version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0)'
+      vite-plus:
+        specifier: 1.8.0
+        version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
+
+  packages/core:
+    devDependencies:
+      '@angular/common':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)
+      '@angular/platform-browser':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))
+      '@angular/platform-server':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
+      rxjs:
+        specifier: ~7.8.0
+        version: 7.8.2
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite-plus:
+        specifier: 1.8.0
+        version: 1.8.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@20.19.43)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(yaml@2.9.0))(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.0)(typescript@6.0.3)(vitest@5.1.1)(yaml@2.9.0)
+
+  packages/fragments:
+    dependencies:
+      '@push-based/angular-ssr-stream-core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@angular/common':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/compiler':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0
+      '@angular/compiler-cli':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(typescript@6.0.3)
+      '@angular/core':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)
+      '@angular/platform-browser':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))
+      '@angular/platform-server':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.0-rc.0)(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@angular/router':
+        specifier: 22.3.0-rc.0
+        version: 22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0-rc.0(@angular/common@22.3.0-rc.0(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0-rc.0(@angular/compiler@22.3.0-rc.0)(rxjs@7.8.2)))(rxjs@7.8.2)
+      rxjs:
+        specifier: ~7.8.0
+        version: 7.8.2
+      tslib:
+        specifier: ^2.3.0
+        version: 2.9.1
       typescript:
         specifier: ~6.0.2
         version: 6.0.3

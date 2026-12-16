@@ -22,7 +22,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/push-based/angular-ssr-stream.git",
-    "directory": "packages/nitro"
+    "directory": "packages/adapters/nitro"
   },
   "type": "module",
   "sideEffects": false,

@@ -2,7 +2,7 @@ name: Angular compatibility
 
 # Builds an Angular CLI app (compat/fixture) against every Angular version the
 # packages claim to support, zoneless and with Zone.js, and checks that it
-# streams and hydrates: compat/run.mjs. The peer ranges in packages/*/package.json
+# streams and hydrates: compat/run.mjs. The peer ranges of the packages
 # list exactly what this matrix checks.
 
 on:
@@ -44,8 +44,8 @@ jobs:
       # The packages an Angular CLI app installs, packed as npm would get them.
       - run: |
           mkdir -p packs
-          for name in core angular-cli fragments; do
-            (cd packages/$name && pnpm run build && pnpm pack --pack-destination ../../packs)
+          for name in core adapters/angular-cli fragments; do
+            (cd packages/$name && pnpm run build && pnpm pack --pack-destination "$GITHUB_WORKSPACE/packs")
           done
       - uses: actions/upload-artifact@v4
         with:

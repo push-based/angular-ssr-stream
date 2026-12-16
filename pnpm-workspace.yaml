@@ -3,6 +3,7 @@ packages:
   - apps/demos/*
   - apps/examples/*
   - packages/*
+  - packages/adapters/*
   - libs/*
   - press-kit
 

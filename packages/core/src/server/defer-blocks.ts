@@ -1,24 +1,11 @@
 import {
   type ApplicationRef,
   type Provider,
-  ɵCONTAINER_HEADER_OFFSET,
   ɵDEFER_BLOCK_CONFIG,
   ɵDeferBlockBehavior,
-  ɵDeferBlockState,
-  ɵgetDeferBlocks,
-  ɵrenderDeferBlockState,
-  ɵtriggerResourceLoading,
 } from '@angular/core';
-
-type LView = unknown[];
-
-/** A `@defer` block as Angular's own helper reports it. */
-export interface DeferBlockDetails {
-  lContainer: unknown[];
-  lView: LView;
-  tNode: unknown;
-  tDetails: { hydrateTriggers: Map<number, unknown> | null };
-}
+import { allDeferBlocksIn, renderDeferBlock } from '../angular/defer-blocks';
+import { rootViews } from '../angular/views';
 
 /**
  * Stops `@defer` blocks from rendering on their own, so `ServerDeferBlocks`
@@ -56,59 +43,24 @@ export class ServerDeferBlocks {
    */
   async render(): Promise<void> {
     for (;;) {
-      const blocks = this.find().filter(
-        (block) =>
-          (block.tDetails.hydrateTriggers?.size ?? 0) > 0 && !this.rendered.has(block.lContainer),
-      );
+      const blocks = rootViews(this.appRef)
+        .flatMap(allDeferBlocksIn)
+        .filter(
+          (block) =>
+            (block.tDetails.hydrateTriggers?.size ?? 0) > 0 && !this.rendered.has(block.lContainer),
+        );
       if (blocks.length === 0) {
         return;
       }
 
       for (const block of blocks) {
         this.rendered.add(block.lContainer);
-        await (ɵtriggerResourceLoading as (...args: unknown[]) => Promise<unknown>)(
-          block.tDetails,
-          block.lView,
-          block.tNode,
-        );
-        (ɵrenderDeferBlockState as (...args: unknown[]) => void)(
-          ɵDeferBlockState.Complete,
-          block.tNode,
-          block.lContainer,
-        );
+        await renderDeferBlock(block);
       }
 
       // Rendering a block marks its view for refresh without scheduling one.
       this.appRef.tick();
       await this.appRef.whenStable();
-    }
-  }
-
-  private find(): DeferBlockDetails[] {
-    const blocks: DeferBlockDetails[] = [];
-    const viewRefs = (this.appRef as unknown as { _views: Array<{ _lView?: LView }> })._views;
-    for (const viewRef of viewRefs) {
-      if (Array.isArray(viewRef._lView)) {
-        collectDeferBlocks(viewRef._lView, blocks);
-      }
-    }
-
-    return blocks;
-  }
-}
-
-/**
- * Every `@defer` block under a view, outermost first. Angular's helper stops
- * at each block it finds, so the views inside are searched separately.
- */
-export function collectDeferBlocks(lView: LView, out: DeferBlockDetails[]): void {
-  const found: DeferBlockDetails[] = [];
-  (ɵgetDeferBlocks as (lView: LView, blocks: unknown[]) => void)(lView, found);
-
-  for (const block of found) {
-    out.push(block);
-    for (let i = ɵCONTAINER_HEADER_OFFSET; i < block.lContainer.length; i++) {
-      collectDeferBlocks(block.lContainer[i] as LView, out);
     }
   }
 }

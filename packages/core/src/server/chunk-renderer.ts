@@ -1,59 +1,25 @@
+import { APP_ID, type ApplicationRef, TransferState, ɵannotateForHydration } from '@angular/core';
 import {
-  APP_ID,
-  type ApplicationRef,
-  TransferState,
-  makeStateKey,
-  ɵCONTAINER_HEADER_OFFSET,
-  ɵannotateForHydration,
-  ɵgetDeferBlocks,
-} from '@angular/core';
-import {
+  ANCHOR_PREFIX,
+  BLOCK_ATTRIBUTE,
+  HYDRATION_ATTRIBUTE,
   NGH,
+  NGH_DATA_KEY,
+  NGH_DEFER_KEY,
   type SerializedDeferBlock,
   type SerializedView,
-  type StreamBlock,
-  type StreamChunk,
-  type StreamInit,
-} from '../shared/stream-protocol';
+  TEXT_MARKERS,
+  indexViews,
+  rootNodesOf,
+} from '../angular/hydration-data';
 import { nameTemplates } from '../angular/template-ids';
-
-const NGH_DATA_KEY = makeStateKey<SerializedView[]>(NGH.dataKey);
-const NGH_DEFER_KEY = makeStateKey<Record<string, SerializedDeferBlock>>(NGH.deferKey);
-
-// Positions in Angular's internal view arrays, and the node and view type
-// flags read from them. They are private to Angular, which is one more reason
-// the version is pinned.
-const LVIEW_TVIEW = 1;
-const LCONTAINER_NATIVE = 7;
-const TNODE_ELEMENT_CONTAINER = 8;
-const TVIEW_EMBEDDED = 2;
-
-const ANCHOR_PREFIX = 'ngh=';
-const BLOCK_ATTRIBUTE = 'ngb';
-const HYDRATION_ATTRIBUTE = 'ngh';
-const TEXT_MARKERS = new Set(['ngetn', 'ngtns']);
-
-type LView = unknown[];
+import { rootViews } from '../angular/views';
+import type { StreamBlock, StreamChunk, StreamInit } from '../shared/stream-protocol';
+import { type DeferBlock, collectBlocks, replaceable } from './block-tree';
+import { isComment, isElement, rootNodesBefore, walk } from './dom';
 
 /** Templates already reported as not streamable, so each is reported once. */
 const reported = new WeakSet<object>();
-
-interface TNode {
-  type: number;
-  parent: TNode | null;
-  componentOffset: number;
-}
-
-/** A `@defer` block the last annotation pass gave an id to. */
-interface DeferBlock {
-  lContainer: unknown[];
-  tNode: TNode;
-  anchor: Comment;
-  /** The id from the latest pass. Passes number blocks from zero each time. */
-  passId: string;
-  streamable: boolean;
-  children: DeferBlock[];
-}
 
 /** What the server remembers about a block between passes. */
 interface BlockRecord {
@@ -259,13 +225,7 @@ export class ChunkRenderer {
       indexViews(view, viewsById);
     }
 
-    const roots: DeferBlock[] = [];
-    const viewRefs = (this.appRef as unknown as { _views: Array<{ _lView?: LView }> })._views;
-    for (const viewRef of viewRefs) {
-      if (Array.isArray(viewRef._lView)) {
-        collectBlocks(viewRef._lView, viewsById, roots);
-      }
-    }
+    const roots = rootViews(this.appRef).flatMap((view) => collectBlocks(view, viewsById));
 
     const clientIds = new Map<string, string>();
     const assign = (block: DeferBlock) => {
@@ -454,137 +414,4 @@ export class ChunkRenderer {
       marker.remove();
     }
   }
-}
-
-/**
- * Whether a block's root nodes can change in number without invalidating
- * hydration data outside the block.
- *
- * Angular finds nodes by counting. A view records how many root nodes it has,
- * and an `<ng-container>` how many nodes it wraps; both counts include a
- * `@defer` block that sits directly inside. The client already has those
- * counts from the shell, so replacing such a block with a different number of
- * nodes would leave its parent pointing at the wrong ones. A block directly
- * inside an element has no such dependents: the element is one node whatever
- * it contains. Projected blocks are left out as well, because the nodes that
- * follow projected content are addressed by sibling position.
- */
-function hasIndependentFootprint(hostLView: LView, tNode: TNode): boolean {
-  const parent = tNode.parent;
-  if (parent === null) {
-    return (hostLView[LVIEW_TVIEW] as { type: number }).type !== TVIEW_EMBEDDED;
-  }
-
-  return (parent.type & TNODE_ELEMENT_CONTAINER) === 0 && parent.componentOffset === -1;
-}
-
-/**
- * Finds the annotated `@defer` blocks under a view, as a tree. Angular's
- * helper stops at each block it finds, so its views are searched separately.
- * A block without an id — no `hydrate` trigger — is not a boundary, and the
- * blocks inside it are reported in its place.
- */
-function collectBlocks(
-  lView: LView,
-  viewsById: ReadonlyMap<string, SerializedView>,
-  out: DeferBlock[],
-): void {
-  const found: Array<{ lContainer: unknown[]; lView: LView; tNode: TNode }> = [];
-  (ɵgetDeferBlocks as (lView: LView, blocks: unknown[]) => void)(lView, found);
-
-  for (const { lContainer, lView: hostLView, tNode } of found) {
-    const children: DeferBlock[] = [];
-    for (let i = ɵCONTAINER_HEADER_OFFSET; i < lContainer.length; i++) {
-      collectBlocks(lContainer[i] as LView, viewsById, children);
-    }
-
-    const anchor = lContainer[LCONTAINER_NATIVE] as Node | null;
-    const passId =
-      anchor != null && isComment(anchor) && anchor.data.startsWith(ANCHOR_PREFIX)
-        ? anchor.data.slice(ANCHOR_PREFIX.length)
-        : null;
-
-    if (passId === null || !viewsById.has(passId)) {
-      out.push(...children);
-    } else {
-      out.push({
-        lContainer,
-        tNode,
-        anchor: anchor as Comment,
-        passId,
-        streamable: hasIndependentFootprint(hostLView, tNode),
-        children,
-      });
-    }
-  }
-}
-
-/**
- * The outermost blocks that can be replaced on their own. A block that cannot
- * be gives way to the blocks inside it.
- */
-function replaceable(block: DeferBlock): DeferBlock[] {
-  return block.streamable ? [block] : block.children.flatMap(replaceable);
-}
-
-function indexViews(view: SerializedView, viewsById: Map<string, SerializedView>): void {
-  const blockId = view[NGH.blockId];
-  if (typeof blockId === 'string') {
-    viewsById.set(blockId, view);
-  }
-
-  const containers = view[NGH.containers];
-  if (containers === null || typeof containers !== 'object') {
-    return;
-  }
-  for (const views of Object.values(containers)) {
-    if (Array.isArray(views)) {
-      for (const child of views) {
-        indexViews(child, viewsById);
-      }
-    }
-  }
-}
-
-function rootNodesOf(view: SerializedView): number {
-  const count = view[NGH.rootNodes];
-  return typeof count === 'number' ? count : 0;
-}
-
-/**
- * The `count` root nodes in front of a block's anchor, in document order.
- * Text markers sit after the node they describe and are not root nodes
- * themselves, so they are collected without being counted.
- */
-function rootNodesBefore(anchor: Node, count: number): Node[] {
-  const nodes: Node[] = [];
-  let node = anchor.previousSibling;
-  while (count > 0 && node !== null) {
-    if (!(isComment(node) && TEXT_MARKERS.has(node.data))) {
-      count--;
-    }
-    nodes.unshift(node);
-    node = node.previousSibling;
-  }
-
-  if (count > 0) {
-    throw new Error('A @defer block has fewer root nodes than its hydration data says');
-  }
-
-  return nodes;
-}
-
-function walk(node: Node, visit: (node: Node) => void): void {
-  for (let child = node.firstChild; child !== null; child = child.nextSibling) {
-    visit(child);
-    walk(child, visit);
-  }
-}
-
-function isComment(node: Node): node is Comment {
-  return node.nodeType === 8;
-}
-
-function isElement(node: Node): node is Element {
-  return node.nodeType === 1;
 }

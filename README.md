@@ -346,16 +346,29 @@ All under `packages/core/src/`. The Cloudflare entry, `createStreamingWorker()`,
 is `packages/cloudflare/src/index.ts`: the handler, with the template read from
 `ASSETS`.
 
+`client/` runs in the browser, `server/` on the server, and `shared/` is what
+both import. `angular/` is what the package knows about Angular that Angular
+does not document: the layout of its view arrays, the shape of its hydration
+data, tokens it does not export. Start there when an Angular release breaks
+something. The inline runtime has its own copy of a few of those names, because
+it is a string.
+
 | File                                   | Role                                                                          |
 | -------------------------------------- | ----------------------------------------------------------------------------- |
 | `server/handler.ts`                    | `createStreamingHandler()`: host guard, template, stream, buffered fallback   |
 | `server/streaming-angular-renderer.ts` | The response: shell, then a flush per finished request                        |
 | `server/chunk-renderer.ts`             | Re-annotates the app each flush and cuts out the blocks that changed          |
+| `server/block-tree.ts`                 | Which `@defer` blocks there are, and which can be replaced on their own       |
 | `server/defer-blocks.ts`               | Renders `hydrate` blocks on the server between change detection passes        |
 | `server/inline-runtime.ts`             | The inline script in the shell that applies chunks                            |
+| `client/provide-stream-hydration.ts`   | `provideStreamHydration()`: what it puts in Angular's place                   |
 | `client/stream-hydration-client.ts`    | Keeps Angular's hydration data, block registry, HTTP and event replay in step |
+| `client/stream-http-interceptor.ts`    | Holds a request back until the server's answer has arrived on the stream      |
+| `shared/stream-protocol.ts`            | The wire format                                                               |
 | `shared/followed-pending-tasks.ts`     | Angular's `PendingTasks` during a streamed render: followed, not waited for   |
-| `shared/stream-protocol.ts`            | The wire format shared by all of the above                                    |
+| `angular/views.ts`                     | Where things are in Angular's view arrays                                     |
+| `angular/hydration-data.ts`            | The hydration data Angular writes: its keys, attributes and comments          |
+| `angular/template-ids.ts`              | Names templates the same in every server process                              |
 
 ### Caveats and limitations
 

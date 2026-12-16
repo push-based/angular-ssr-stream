@@ -1,28 +1,11 @@
+import type { SerializedDeferBlock, SerializedView } from '../angular/hydration-data';
+
 /**
  * The wire contract between the streaming renderer on the server, the inline
  * runtime it puts in the shell, and the hydration client in the app bundle.
  *
  * Field names are short because every chunk carries them.
  */
-
-/** A view as Angular's hydration annotation serializes it. */
-export type SerializedView = Record<string, unknown>;
-
-/** A `@defer` block as it appears under `__nghDeferData__`. */
-export type SerializedDeferBlock = Record<string, unknown>;
-
-/** Keys Angular itself uses inside a serialized view and in transfer state. */
-export const NGH = {
-  dataKey: '__nghData__',
-  deferKey: '__nghDeferData__',
-  containers: 'c',
-  rootNodes: 'r',
-  blockId: 'di',
-  parentBlockId: 'p',
-  hydrateTriggers: 't',
-  /** `DeferBlockTrigger.Viewport`. */
-  viewportTrigger: 2,
-} as const;
 
 /** One `@defer` block whose content the server rendered again. */
 export interface StreamBlock {

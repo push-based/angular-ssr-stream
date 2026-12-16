@@ -131,7 +131,7 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
  * The home page. It says what the project is, a toolkit for fast server-rendered
  * Angular apps, and how it gets there: it works on the parts of a page where
  * Angular works on the whole, at three moments. The first screen says both and
- * shows the three next to each other; then each has a section with the same
+ * shows the three next to each other, each with its mark; then each has a section with the same
  * order: what gets faster, the difference drawn, and what it takes (the code, or
  * for caching, which cannot be installed, what was measured). The smaller things
  * the packages do for speed follow, and it ends on the choice every reader

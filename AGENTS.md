@@ -230,8 +230,11 @@ together; the short version:
   visitor (caching). The README, the introduction, the footer, `page-head.ts` and
   `llms.ts` say the same; change them together. The first screen says it,
   with the two ways on (get started, the live demo), and shows the three next to
-  each other in one drawing, `src/app/home-moments.ts`: one made-up page with
-  the same three parts each time. Then each has a section in the same order:
+  each other, each with a mark of its own, `src/app/home-moments.ts`: crossing
+  strands, a piece that fits into a page, a stack whose lower layers stay. The
+  marks are symbols: no words in them, the logo's gradient for what the feature
+  is about and grey for the rest, played once and again when pointed at. What
+  happens in detail is drawn in the sections. Then each has a section in the same order:
   what gets faster, the difference drawn, what it takes (code; for caching, which
   cannot be installed, the prototype's numbers), its limits and the links on. The smaller things the packages do for speed follow (`KIT`: only what they do
   today, each linking to the page that says more), and it ends on the choice of a

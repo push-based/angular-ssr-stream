@@ -290,6 +290,12 @@ main > :not(fragment-outlet) {
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 }
 
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 /* A box: the design system's card. */
 .box {
   display: grid;

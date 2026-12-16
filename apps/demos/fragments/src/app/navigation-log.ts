@@ -119,6 +119,11 @@ function describe(report: FragmentReport, switchedOn: boolean): Pick<LogEntry, '
           'The router kept the component that was on the page, so there was nothing to ' +
           'hydrate and no fragment was fetched. The component fetched its new data itself.',
       };
+    case 'browser asked for':
+      return {
+        source: 'browser',
+        text: 'The link asked for this: it says renderOn="browser", so no fragment was fetched.',
+      };
     case 'no fragment':
       return {
         source: 'browser',

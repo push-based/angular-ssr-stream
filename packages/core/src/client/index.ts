@@ -1,11 +1,9 @@
-export {
-  STREAM_HYDRATION_CLIENT,
-  StreamHydrationClient,
-  provideStreamHydration,
-  streamHttpInterceptor,
-} from './stream-hydration-client';
+export { NGH, type SerializedDeferBlock, type SerializedView } from '../angular/hydration-data';
 export {
   SERVER_REQUEST_TRACKER,
   type ServerRequestTracker,
 } from '../shared/server-request-tracker';
 export * from '../shared/stream-protocol';
+export { provideStreamHydration } from './provide-stream-hydration';
+export { STREAM_HYDRATION_CLIENT, StreamHydrationClient } from './stream-hydration-client';
+export { streamHttpInterceptor } from './stream-http-interceptor';

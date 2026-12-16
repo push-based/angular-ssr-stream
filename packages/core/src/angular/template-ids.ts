@@ -17,34 +17,25 @@
  * is nested in.
  */
 
-import { type ApplicationRef, ɵCONTAINER_HEADER_OFFSET } from '@angular/core';
-
-// Positions in Angular's internal view arrays. They are private to Angular,
-// which is one more reason the version is pinned.
-const HOST = 0;
-const TVIEW = 1;
-const CONTEXT = 8;
-const TVIEW_ROOT = 0;
-const TVIEW_COMPONENT = 1;
-
-type LView = unknown[];
-
-interface TView {
-  type: number;
-  data: Array<{ tView?: TView | null } | null | undefined>;
-  bindingStartIndex: number;
-  ssrId: string | null;
-}
+import type { ApplicationRef } from '@angular/core';
+import {
+  CONTEXT,
+  HOST,
+  type LView,
+  TVIEW,
+  TVIEW_COMPONENT,
+  TVIEW_ROOT,
+  type TView,
+  isLContainer,
+  isLView,
+  rootViews,
+  viewsIn,
+} from './views';
 
 interface ComponentDefinition {
   id?: unknown;
   decls?: unknown;
 }
-
-const isLView = (value: unknown): value is LView =>
-  Array.isArray(value) && typeof value[TVIEW] === 'object' && value[TVIEW] !== null;
-const isLContainer = (value: unknown): value is unknown[] =>
-  Array.isArray(value) && value[TVIEW] === true;
 
 function definitionOf(lView: LView): ComponentDefinition | null {
   const context = lView[CONTEXT] as { constructor?: { ɵcmp?: ComponentDefinition } } | null;
@@ -75,7 +66,7 @@ export function nameTemplates(appRef: ApplicationRef): void {
 }
 
 function nameTemplatesOf(appRef: ApplicationRef): void {
-  const viewRefs = (appRef as unknown as { _views: Array<{ _lView?: unknown }> })._views;
+  const roots = rootViews(appRef);
   const seen = new Set<LView>();
   // What one pass over the views did: how many templates it named, and whether
   // it met a view whose own template had no name yet.
@@ -89,9 +80,7 @@ function nameTemplatesOf(appRef: ApplicationRef): void {
     // A slot holds a node, or a node wrapped in the views and containers anchored on it.
     while (Array.isArray(value)) {
       if (isLContainer(value)) {
-        for (let index = ɵCONTAINER_HEADER_OFFSET; index < value.length; index++) {
-          visit(value[index]);
-        }
+        viewsIn(value).forEach(visit);
       } else if (isLView(value)) {
         visit(value);
       }
@@ -153,8 +142,6 @@ function nameTemplatesOf(appRef: ApplicationRef): void {
     seen.clear();
     named = 0;
     unnamedView = false;
-    for (const viewRef of viewRefs) {
-      visit(viewRef._lView);
-    }
+    roots.forEach(visit);
   } while (unnamedView && named > 0);
 }

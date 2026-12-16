@@ -16,13 +16,17 @@ import {
   ɵSERVER_CONTEXT,
   ɵrenderInternal,
 } from '@angular/platform-server';
+import { EVENT_DISPATCH_CONTRACT_ID } from '../angular/event-contract';
+import { nameTemplates } from '../angular/template-ids';
 import { FOLLOWED_PENDING_TASKS } from '../shared/followed-pending-tasks';
 import { SERVER_REQUEST_TRACKER } from '../shared/server-request-tracker';
-import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
 import { ChunkRenderer } from './chunk-renderer';
-import { RequestTracker } from './request-tracker';
+import { ComponentStyles } from './component-styles';
+import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
+import { warnIfEventReplayIsLost } from './event-replay';
 import { frameChunk, frameEventContract, frameRuntime } from './inline-runtime';
-import { nameTemplates } from '../angular/template-ids';
+import { splitOpenBodyDocument, takeEntryScripts } from './open-body-document';
+import { RequestTracker } from './request-tracker';
 
 /**
  * Bootstraps the application on the platform it is given: what an Angular CLI
@@ -82,11 +86,6 @@ interface StreamingAngularRenderBase {
 
 export type StreamingAngularRenderOptions = StreamingAngularRenderBase &
   (StreamingRootComponent | StreamingBootstrapFunction);
-
-export interface OpenBodyDocument {
-  shell: string;
-  tail: string;
-}
 
 /**
  * Renders the application as a streamed response the browser can start
@@ -320,124 +319,6 @@ export async function renderStreamingAngular(
     await destroyOnce();
     throw error;
   }
-}
-
-/**
- * The stylesheets Angular adds to `<head>` for components: a `<style>` for
- * inline styles, or a `<link>` for external ones in dev. A component that
- * first renders inside a streamed block does so after the shell has gone out,
- * so each flush has to carry the stylesheets the shell did not, or the block
- * arrives unstyled and stays that way until the browser renders the component
- * itself.
- *
- * What was sent is read from the serialized shell, not from `<head>`: the
- * stylesheet of a component a `@defer` block depends on can already be in
- * `<head>` while the component has not rendered, and serialization leaves it
- * out.
- */
-export class ComponentStyles {
-  private readonly sent: Set<Element>;
-
-  constructor(
-    private readonly doc: Document,
-    shell: string,
-  ) {
-    this.sent = new Set(this.current().filter((element) => shell.includes(element.outerHTML)));
-  }
-
-  /** Markup for every component stylesheet the client does not have yet. */
-  takeNew(): string {
-    let markup = '';
-    for (const element of this.current()) {
-      if (!this.sent.has(element)) {
-        this.sent.add(element);
-        markup += element.outerHTML;
-      }
-    }
-    return markup;
-  }
-
-  private current(): Element[] {
-    return Array.from(
-      this.doc.head.querySelectorAll('style[ng-app-id], link[rel="stylesheet"][ng-app-id]'),
-    );
-  }
-}
-
-/**
- * Splits the serialized document at the closing `</body>`, so the first flush
- * can leave the body open for chunks to be appended into.
- *
- * The tag is found in the document itself, case-insensitively, and not by an
- * index into `document.toLowerCase()`: lowercasing can change a string's
- * length (`İ`, U+0130, becomes two code units), and an index from the
- * lowercased copy would then cut the original in the wrong place.
- */
-export function splitOpenBodyDocument(document: string): OpenBodyDocument {
-  let terminalBodyIndex = -1;
-  for (const match of document.matchAll(/<\/body>/gi)) {
-    terminalBodyIndex = match.index;
-  }
-
-  if (terminalBodyIndex === -1) {
-    throw new Error('Rendered document is missing a terminal </body></html> tail');
-  }
-
-  const tail = document.slice(terminalBodyIndex);
-  if (!/^<\/body>\s*<\/html>\s*$/i.test(tail)) {
-    throw new Error('Rendered document has a malformed terminal </body></html> tail');
-  }
-
-  return { shell: document.slice(0, terminalBodyIndex), tail };
-}
-
-/**
- * Removes the application's module scripts from the document and returns them
- * as markup for the end of the shell, marked `async`.
- *
- * A module script is deferred by default: it does not run until the parser
- * has finished, and here the parser does not finish until the last chunk has
- * arrived. `async` makes it run as soon as it has loaded instead. Moving it
- * to the end of the shell is what guarantees `<app-root>` and transfer state
- * have been parsed by then — an async script in `<head>` could run first.
- */
-export function takeEntryScripts(document: Document): string {
-  let markup = '';
-  for (const script of Array.from(document.querySelectorAll('script[type="module"]'))) {
-    script.setAttribute('async', '');
-    markup += script.outerHTML;
-    script.remove();
-  }
-
-  return markup;
-}
-
-/** The id Angular looks its event dispatch contract script up by. */
-export const EVENT_DISPATCH_CONTRACT_ID = 'ng-event-dispatch-contract';
-
-let warnedAboutEventReplay = false;
-
-/**
- * `withEventReplay()` marks the page's listeners with `jsaction`, but only
- * queues early clicks if the template carried the event dispatch contract.
- * Angular says nothing when it didn't, so say it here, once. Asked again after
- * every flush: a block can bring the page's first listener.
- */
-function warnIfEventReplayIsLost(document: Document, templateHasContract: boolean): void {
-  if (
-    warnedAboutEventReplay ||
-    templateHasContract ||
-    document.querySelector('[jsaction]') === null
-  ) {
-    return;
-  }
-
-  warnedAboutEventReplay = true;
-  console.warn(
-    '[ssr] withEventReplay() is on, but the template has no event dispatch contract, so ' +
-      'clicks made before hydration are lost. Pass `eventDispatchContract` (the contents of ' +
-      "'@angular/core/event-dispatch-contract.min.js') to the handler.",
-  );
 }
 
 /**

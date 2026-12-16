@@ -105,7 +105,11 @@ together; the short version:
   code the apps share, and a lib never depends on a package. A lib moves to
   `packages/` when we decide to publish it. In a package with code for both
   sides, `src/client/` runs in the browser, `src/server/` on the server, and
-  `src/shared/` holds only what both import.
+  `src/shared/` holds only what both import. The core also has
+  `src/angular/`, for what it knows about Angular's internals (slots in its view
+  arrays, hydration data keys, tokens it does not export), whichever side uses
+  it: put a new assumption of that kind there, not next to the code that needs
+  it. `client/` and `server/` never import each other.
 - **Runtime examples**: each adapter has one `apps/examples/<runtime>` (private,
   not deployed) that renders the same page, `libs/stream-example`
   (`@angular-ssr-stream/stream-example`): a shell sent at once and one widget whose

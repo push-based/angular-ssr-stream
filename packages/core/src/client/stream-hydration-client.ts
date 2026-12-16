@@ -1,85 +1,35 @@
 import {
-  HttpInterceptorFn,
-  ɵREQUESTS_CONTRIBUTE_TO_STABILITY,
-  ɵwithHttpTransferCache,
-} from '@angular/common/http';
-import {
-  EnvironmentProviders,
   InjectionToken,
-  NgZone,
-  PendingTasks,
-  Provider,
+  type PendingTasks,
   TransferState,
   inject,
-  makeEnvironmentProviders,
   makeStateKey,
-  provideEnvironmentInitializer,
-  ɵDEFER_BLOCK_CONFIG,
-  ɵDEHYDRATED_BLOCK_REGISTRY,
-  ɵDeferBlockBehavior,
-  ɵIS_INCREMENTAL_HYDRATION_ENABLED,
   ɵJSACTION_EVENT_CONTRACT,
-  ɵwithIncrementalHydration,
 } from '@angular/core';
-import { Observable, defer, finalize, switchMap } from 'rxjs';
-import { FOLLOWED_PENDING_TASKS } from '../shared/followed-pending-tasks';
-import { SERVER_REQUEST_TRACKER } from '../shared/server-request-tracker';
+import { Observable, defer, finalize } from 'rxjs';
+import {
+  type BlockRegistry,
+  type DehydratedBlock,
+  asDehydratedViews,
+} from '../angular/block-registry';
+import type { EventContractDetails } from '../angular/event-contract';
 import {
   NGH,
-  SerializedDeferBlock,
-  SerializedView,
+  NGH_DATA_KEY,
+  NGH_DEFER_KEY,
+  type SerializedDeferBlock,
+  type SerializedView,
+  indexViews,
+  rootNodesOf,
+  usesViewportTrigger,
+} from '../angular/hydration-data';
+import { TRANSFER_CACHE_OPTIONS } from '../angular/transfer-cache';
+import type {
   StreamBlock,
   StreamLogEntry,
   StreamRuntime,
   StreamSink,
-  streamRequestKey,
 } from '../shared/stream-protocol';
-
-const NGH_DATA_KEY = makeStateKey<SerializedView[]>(NGH.dataKey);
-const NGH_DEFER_KEY = makeStateKey<Record<string, SerializedDeferBlock>>(NGH.deferKey);
-
-/** `DEHYDRATED_VIEWS` in Angular's `LContainer` layout. */
-const DEHYDRATED_VIEWS = 6;
-
-/** What Angular's registry keeps for a block that is still server markup. */
-interface DehydratedBlock {
-  lContainer: unknown[];
-}
-
-interface DehydratedContainerView {
-  data: SerializedView;
-  firstChild: Node | null;
-}
-
-/** The methods of Angular's `DehydratedBlockRegistry` this gates. */
-interface BlockRegistry {
-  add(blockId: string, info: DehydratedBlock): void;
-  get(blockId: string): DehydratedBlock | null;
-  cleanup(blockIds: string[]): void;
-  hydrating: Map<string, unknown>;
-}
-
-/** What Angular's HTTP transfer cache goes by; it sets `isCacheActive` to false once the app is stable. */
-interface TransferCacheOptions {
-  isCacheActive: boolean;
-}
-
-/**
- * The token Angular keeps its transfer cache's options under. It is not
- * exported, so it is read off the providers that install the cache; they are
- * not run.
- */
-const TRANSFER_CACHE_OPTIONS = (ɵwithHttpTransferCache({}) as Array<{ provide?: unknown }>)[0]
-  ?.provide as InjectionToken<TransferCacheOptions> | undefined;
-
-/**
- * Angular's event contract once it has taken the page's events over from the
- * early one: `instance` is set then, and gone again after `cleanUp()`, which
- * cannot be undone.
- */
-interface EventContractDetails {
-  instance?: { addEvent(type: string): void };
-}
 
 /**
  * The app's half of streamed hydration.
@@ -165,7 +115,7 @@ export class StreamHydrationClient implements StreamSink {
 
     this.nghData = this.transferState.get(NGH_DATA_KEY, null);
     for (const view of this.nghData ?? []) {
-      this.indexViews(view);
+      indexViews(view, this.views);
     }
     this.deferData = this.transferState.get(NGH_DEFER_KEY, null) ?? {};
     this.transferState.set(NGH_DEFER_KEY, this.deferData);
@@ -206,8 +156,7 @@ export class StreamHydrationClient implements StreamSink {
       return null;
     }
 
-    const count = view[NGH.rootNodes];
-    return typeof count === 'number' ? count : 0;
+    return rootNodesOf(view);
   }
 
   apply(entry: StreamLogEntry): void {
@@ -402,9 +351,9 @@ export class StreamHydrationClient implements StreamSink {
         delete view[key];
       }
       Object.assign(view, block.v);
-      this.indexViews(view);
+      indexViews(view, this.views);
       for (const entry of block.n) {
-        this.indexViews(entry);
+        indexViews(entry, this.views);
       }
       this.adopt(block.d);
 
@@ -489,40 +438,6 @@ export class StreamHydrationClient implements StreamSink {
         (blockId === block.id && this.triggered?.has(blockId) === true),
     );
   }
-
-  private indexViews(view: SerializedView): void {
-    const blockId = view[NGH.blockId];
-    if (typeof blockId === 'string') {
-      this.views.set(blockId, view);
-    }
-
-    const containers = view[NGH.containers];
-    if (containers === null || typeof containers !== 'object') {
-      return;
-    }
-    for (const views of Object.values(containers)) {
-      if (Array.isArray(views)) {
-        for (const child of views) {
-          this.indexViews(child);
-        }
-      }
-    }
-  }
-}
-
-function asDehydratedViews(block: DehydratedBlock): DehydratedContainerView[] {
-  const views = block.lContainer[DEHYDRATED_VIEWS];
-  return Array.isArray(views) ? views : [];
-}
-
-function usesViewportTrigger(info: SerializedDeferBlock): boolean {
-  const triggers = info[NGH.hydrateTriggers];
-  return (
-    Array.isArray(triggers) &&
-    triggers.some(
-      (trigger) => trigger === NGH.viewportTrigger || trigger?.trigger === NGH.viewportTrigger,
-    )
-  );
 }
 
 /** The application's one `StreamHydrationClient`. */
@@ -530,154 +445,3 @@ export const STREAM_HYDRATION_CLIENT = new InjectionToken<StreamHydrationClient>
   'STREAM_HYDRATION_CLIENT',
   { providedIn: 'root', factory: () => new StreamHydrationClient() },
 );
-
-/**
- * On the server, reports each request to the streaming renderer. In the
- * browser, parks a request the server is already making until its response
- * has arrived on the stream, then lets it through to the transfer cache.
- */
-export const streamHttpInterceptor: HttpInterceptorFn = (req, next) => {
-  const key = streamRequestKey(req.method, req.urlWithParams);
-  const tracker = inject(SERVER_REQUEST_TRACKER, { optional: true });
-  if (tracker !== null) {
-    return outsideAngular(inject(NgZone), () => next(req).pipe(finalize(tracker.track(key))));
-  }
-
-  const client = inject(STREAM_HYDRATION_CLIENT);
-  const pendingTasks = inject(PendingTasks);
-  const send = () => client.counted(pendingTasks, () => next(req));
-  const released = client.released(key);
-  return released === null ? send() : released.pipe(switchMap(send));
-};
-
-/**
- * Subscribes outside the Angular zone, and hands every event back inside it.
- *
- * With Zone.js, a request in flight is a pending zone task, and the zone isn't
- * stable until it ends, so `whenStable()` would wait for the data and the
- * shell with it. The tracker is what follows requests during a streamed
- * render; outside the zone they stop counting, and change detection still runs
- * when their data arrives. Without Zone.js, `NgZone` runs both straight away.
- */
-function outsideAngular<T>(zone: NgZone, request: () => Observable<T>): Observable<T> {
-  return new Observable<T>((subscriber) => {
-    const subscription = zone.runOutsideAngular(() =>
-      request().subscribe({
-        next: (value) => zone.run(() => subscriber.next(value)),
-        error: (error: unknown) => zone.run(() => subscriber.error(error)),
-        complete: () => zone.run(() => subscriber.complete()),
-      }),
-    );
-    return () => subscription.unsubscribe();
-  });
-}
-
-/**
- * Angular's own factory for the dehydrated block registry. The token is public
- * enough to override but the factory behind it is not exported, so it is read
- * back out of the providers that install it.
- */
-function findRegistryFactory(): (() => unknown) | null {
-  const queue: unknown[] = [ɵwithIncrementalHydration()];
-  while (queue.length > 0) {
-    const candidate = queue.pop();
-    if (Array.isArray(candidate)) {
-      queue.push(...candidate);
-    } else if (
-      (candidate as { provide?: unknown } | null)?.provide === ɵDEHYDRATED_BLOCK_REGISTRY
-    ) {
-      // A factory from Angular 22, a class before; both run in an injection context here.
-      const provider = candidate as { useFactory?: () => unknown; useClass?: new () => unknown };
-      if (provider.useFactory !== undefined) {
-        return provider.useFactory;
-      }
-      const RegistryClass = provider.useClass;
-      return RegistryClass === undefined ? null : () => new RegistryClass();
-    }
-  }
-
-  return null;
-}
-
-/**
- * What a streamed render needs from the application's own injector. The
- * streaming renderer provides `SERVER_REQUEST_TRACKER` on the platform, so
- * these only change anything there; everywhere else, including a buffered
- * render on the server, they give what would be there without them.
- */
-const STREAMED_RENDER_PROVIDERS: Provider[] = [
-  // HTTP leaves `whenStable()` to the tracker, so the shell doesn't wait for data.
-  // On a streamed page in the browser it leaves it to the interceptor, which
-  // only counts a request once it is let through: see `countRequests`.
-  {
-    provide: ɵREQUESTS_CONTRIBUTE_TO_STABILITY,
-    useFactory: () =>
-      inject(SERVER_REQUEST_TRACKER, { optional: true }) === null &&
-      (inject(ɵREQUESTS_CONTRIBUTE_TO_STABILITY, { skipSelf: true, optional: true }) ?? true) &&
-      !inject(STREAM_HYDRATION_CLIENT).countRequests(),
-  },
-  // So do pending tasks, which is what a `resource()` holds while it loads.
-  FOLLOWED_PENDING_TASKS,
-  // `@defer` blocks are rendered by the renderer, between change detection passes.
-  {
-    provide: ɵDEFER_BLOCK_CONFIG,
-    useFactory: () =>
-      inject(SERVER_REQUEST_TRACKER, { optional: true }) === null
-        ? inject(ɵDEFER_BLOCK_CONFIG, { skipSelf: true, optional: true })
-        : { behavior: ɵDeferBlockBehavior.Manual },
-  },
-];
-
-let warnedAboutIncrementalHydration = false;
-
-/**
- * Without incremental hydration, the server renders no `@defer` block with a
- * `hydrate` trigger, so nothing streams, and nothing says so. Angular 22 turns
- * it on by default; 19 to 21 need `withIncrementalHydration()`. Checked during
- * a streamed render only: the buffered fallback turns it off on purpose.
- */
-function warnIfIncrementalHydrationIsOff(): void {
-  if (
-    warnedAboutIncrementalHydration ||
-    inject(SERVER_REQUEST_TRACKER, { optional: true }) === null ||
-    inject(ɵIS_INCREMENTAL_HYDRATION_ENABLED, { optional: true }) === true
-  ) {
-    return;
-  }
-
-  warnedAboutIncrementalHydration = true;
-  console.warn(
-    '[ssr] Incremental hydration is off, so no @defer block is streamed. Add ' +
-      'withIncrementalHydration() to provideClientHydration(): Angular 19 to 21 need it, ' +
-      '22 turns it on by default.',
-  );
-}
-
-/**
- * Lets `@defer` blocks with a `hydrate` trigger receive server-rendered
- * content after the shell. Must come after `provideClientHydration()`, whose
- * registry provider this replaces.
- *
- * On the server, it also brings what the streaming renderer needs from the
- * application's injector, so an application bootstrapped by a function of its
- * own (an Angular CLI app's `main.server.ts`) streams as well.
- */
-export function provideStreamHydration(): EnvironmentProviders {
-  const providers: Array<Provider | EnvironmentProviders> = [
-    provideEnvironmentInitializer(() => {
-      warnIfIncrementalHydrationIsOff();
-      inject(STREAM_HYDRATION_CLIENT).attach();
-    }),
-    ...STREAMED_RENDER_PROVIDERS,
-  ];
-
-  const createRegistry = findRegistryFactory();
-  if (createRegistry !== null) {
-    providers.push({
-      provide: ɵDEHYDRATED_BLOCK_REGISTRY,
-      useFactory: () => inject(STREAM_HYDRATION_CLIENT).gate(createRegistry()),
-    });
-  }
-
-  return makeEnvironmentProviders(providers);
-}

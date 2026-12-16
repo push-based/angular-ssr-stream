@@ -6,8 +6,9 @@ import {
 } from '@angular/core';
 import { type BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication, ɵisHostAllowed } from '@angular/platform-server';
-import { EVENT_DISPATCH_CONTRACT_ID, renderStreamingAngular } from './streaming-angular-renderer';
 import { nameTemplates } from '../angular/template-ids';
+import { withEventDispatchContract } from './event-replay';
+import { renderStreamingAngular } from './streaming-angular-renderer';
 
 export interface StreamingAppOptions {
   /** The application's root component. */
@@ -56,32 +57,6 @@ export type StreamingHandler<Context = void> = (
   request: Request,
   context: Context,
 ) => Promise<Response>;
-
-/**
- * `document` with the event dispatch contract in a script right after
- * `<body>`, where the Angular CLI puts it, so it runs before anything a user
- * could click exists. Unchanged without a contract, without a `<body>` tag, or
- * when the template has the script already.
- */
-function withEventDispatchContract(document: string, contract: string | undefined): string {
-  if (!contract || document.includes(`id="${EVENT_DISPATCH_CONTRACT_ID}"`)) {
-    return document;
-  }
-
-  // Looked for after `</head>`, so `<body` in a head script's text isn't taken for the tag.
-  const from = Math.max(0, document.search(/<\/head\s*>/i));
-  const match = /<body\b[^>]*>/i.exec(document.slice(from));
-  if (match === null) {
-    return document;
-  }
-
-  const at = from + match.index + match[0].length;
-  return (
-    document.slice(0, at) +
-    `<script type="text/javascript" id="${EVENT_DISPATCH_CONTRACT_ID}">${contract}</script>` +
-    document.slice(at)
-  );
-}
 
 /**
  * Buffered render: one string, once the application is stable.

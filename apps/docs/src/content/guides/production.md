@@ -1,7 +1,8 @@
 A streamed page is sent before it is finished, and that changes a few things a
 server-rendered app usually takes for granted: the status code, what crawlers
-and caches get, the security policy, and how the page loads. This page goes
-through them, and ends in a checklist.
+and caches get, the security policy, and how the page loads. Fragments add one
+more, what happens to open tabs when you deploy. This page goes through them,
+and ends in a checklist.
 
 ## Status codes and redirects
 
@@ -87,6 +88,24 @@ streamed routes whatever the route's `headers` say.
   front of the API, or in the server, speeds up every chunk.
 - **A route that should be cached shouldn't stream.** With the Angular CLI,
   give it another render mode: `RenderMode.Prerender` writes it at build time.
+- **Fragments are `no-store` as well**: one is as personal as the page it is part
+  of. Don't let a CDN rule for JSON override that.
+
+Keeping the parts of a page that are the same for everyone, and rendering only
+the rest, is [in development](../caching/overview.md).
+
+## Deployments
+
+A deployment replaces the server while tabs are still open with the old build.
+
+- **A streamed page is not affected.** It is one response, from one server.
+- **A fragment is.** The old tab asks the new server for HTML, rendered from
+  components the tab does not have. With
+  [`fragmentsBuild()`](../fragments/setup.md#4-give-the-build-an-id) the server
+  sees that and sends none, and the tab renders its pages itself until it is
+  reloaded. The Angular CLI setup has no such check.
+- **Lazy routes need their old files** in either case, as in any Angular app.
+  Keep the previous build's files under `assets/` for a while.
 
 ## Web Vitals
 
@@ -126,6 +145,9 @@ paint on one timeline. Then compare with your field data.
   itself, passing `{ provide: REQUEST, useValue: request }` in
   `platformProviders`. The handler's host check and its buffered fallback are
   then yours to keep.
+- **For a fragment**, the same goes for `createFragmentHandler()`, on every setup:
+  render with [`renderFragment()`](../reference/fragments.md#renderfragment) and
+  pass `REQUEST` in `platformProviders`.
 
 ## Proxies and timeouts
 
@@ -145,8 +167,10 @@ Before a streamed page goes live:
 - `allowedHosts` lists every hostname, previews included.
 - Every placeholder holds the room its content takes.
 - Each request a block waits for has a `timeout()` and an error state; see
-  [When a request fails](making-something-stream.md#when-a-request-fails).
+  [When a request fails](../streaming/data.md#when-a-request-fails).
 - The data the page waits for is cached where it can be.
+- With fragment navigation: requests under `/_fragment` reach the server through
+  every proxy, and the build has an id.
 - The deployed page streams through every hop, checked with `curl`.
 - Event replay is on: `eventDispatchContract` is passed where the template
   lacks it.

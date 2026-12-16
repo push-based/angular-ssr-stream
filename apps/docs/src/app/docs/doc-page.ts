@@ -20,6 +20,7 @@ import { AnalogTimeline } from '../figures/analog-timeline';
 import { FIGURES, type FigureName } from '../figures/names';
 import { Race } from '../figures/race';
 import { ResponsePlayer } from '../figures/response-player';
+import { Navigation, RenderCache } from '../figures/storyboards';
 import { REPO } from '../links';
 import type { ResolvedDoc } from './doc.resolver';
 import { headlineOf, referenceOf, setupsOf } from './nav';
@@ -32,8 +33,10 @@ import { headlineOf, referenceOf, setupsOf } from './nav';
     AnalogReplay,
     AnalogSteps,
     AnalogTimeline,
+    Navigation,
     NgTemplateOutlet,
     Race,
+    RenderCache,
     ResponsePlayer,
     RouterLink,
   ],

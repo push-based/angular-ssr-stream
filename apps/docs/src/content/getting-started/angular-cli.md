@@ -143,8 +143,7 @@ is complete, and the page then arrives all at once. Streamed responses carry
 
 ## 10. Stream something
 
-Nothing streams until a template has a `@defer` block with a `hydrate`
-trigger: read [Making something stream](../guides/making-something-stream.md).
+<!-- include ../_shared/stream-something.md -->
 
 ## What `@angular/ssr` still does
 

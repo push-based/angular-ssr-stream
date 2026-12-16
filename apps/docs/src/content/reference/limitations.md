@@ -1,3 +1,7 @@
+What does not work, by the part of the project it belongs to. The packages have
+no release yet, and [fragment navigation](#fragment-navigation) is experimental
+on top of that.
+
 ## Streaming
 
 - **It leans on Angular internals**: the layout of serialized hydration data,
@@ -34,8 +38,29 @@
   Policy blocks the stream; see
   [Content Security Policy](../guides/production.md#content-security-policy).
 - **Not cacheable.** Streamed responses are sent with `Cache-Control: no-store`.
+- **Only the first load streams.** A page reached by a click inside the app is
+  rendered by the browser, or comes as a [fragment](../fragments/overview.md),
+  which is sent whole.
 - **If the response breaks off**, the browser keeps what it has and the client
   fetches the rest itself.
+
+## Fragment navigation
+
+[Fallbacks and limits](../fragments/limits.md#limits) has the whole list. The
+ones that decide whether to use it:
+
+- **A fragment is not streamed.** The old page stays up until the new one is
+  complete.
+- **`hydrate when` is the only `@defer` trigger that works in one.**
+- **A page can't use anything from above the root outlet** on the server.
+- **Named outlets and `withComponentInputBinding()`** are not supported.
+- **The Angular CLI setup has no build id**, so a tab from before a deployment
+  hydrates the new build's HTML.
+
+## Render caching
+
+Not available: there is a prototype and no package. See
+[Where it stands](../caching/overview.md#where-it-stands).
 
 ## Without `@angular/ssr`
 

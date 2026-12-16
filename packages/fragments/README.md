@@ -58,7 +58,7 @@ A link can say who renders its page, with `RenderOnLink` in the component's
 <a routerLink="/trail/3" renderOn="browser">Larch Saddle</a>
 ```
 
-- [The docs](https://push-based.github.io/angular-ssr-stream/docs/reference/fragments):
+- [The docs](https://push-based.github.io/angular-ssr-stream/docs/fragments/overview):
   the whole setup, what happens on a navigation, the API and the limits.
 - [The live demo](https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/),
   and [its source](https://github.com/push-based/angular-ssr-stream/tree/main/apps/demos/fragments).

@@ -13,9 +13,9 @@ export const routes: Routes = [
     resolve: { doc: docResolver },
     title: (route) => {
       const page = findPage(route.params['dir'], route.params['page']);
-      return `${page ? headlineOf(page) : 'Page not found'} · angular-ssr-stream`;
+      return `${page ? headlineOf(page) : 'Page not found'} · NgStream`;
     },
   },
   { path: 'docs', redirectTo: 'docs/getting-started/introduction', pathMatch: 'full' },
-  { path: '**', component: NotFound, title: 'Page not found · angular-ssr-stream' },
+  { path: '**', component: NotFound, title: 'Page not found · NgStream' },
 ];

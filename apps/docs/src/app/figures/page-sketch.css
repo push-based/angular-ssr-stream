@@ -1,0 +1,39 @@
+@import './mock.css';
+
+/* `mock.css` has the states of a page load; a stored part is this drawing's own. */
+:host {
+  --stored: var(--color-primary-700);
+  --stored-bg: var(--color-primary-50);
+  container-type: inline-size;
+  display: grid;
+}
+
+.mock-part {
+  justify-content: space-between;
+}
+
+/* Too narrow for a name and its state on one line: then no part has them on one. */
+@container (max-width: 11rem) {
+  .mock-label {
+    flex-basis: 100%;
+  }
+}
+
+.mock-part--loading {
+  border-style: dashed;
+  border-color: var(--placeholder);
+  background: var(--placeholder-bg);
+}
+
+.mock-part--loading .mock-state {
+  color: var(--placeholder);
+}
+
+.mock-part--stored {
+  border-color: var(--stored);
+  background: var(--stored-bg);
+}
+
+.mock-part--stored .mock-state {
+  color: var(--stored);
+}

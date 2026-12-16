@@ -1,6 +1,6 @@
 Find what you see below, check it the way it says, and change what it says.
 Most of it shows in two places: the server's log, where every message of the
-packages starts with `[ssr]` or `[angular-ssr-stream]`, and the browser's
+packages starts with `[ssr]`, `[fragments]` or `[angular-ssr-stream]`, and the browser's
 console, with the page loaded from a dev build.
 
 ## First checks
@@ -40,7 +40,7 @@ the way.
   `fetch()` or a timer holds the shell back until it is done, so the page goes
   out in one piece. Zoneless, it isn't followed at all, and the block never
   leaves its loading state on the server. See
-  [Data from outside `HttpClient`](making-something-stream.md#data-from-outside-httpclient).
+  [Data from outside `HttpClient`](../streaming/data.md#data-from-outside-httpclient).
 - **A resolver or a guard loads the data.** The shell waits for the route, so
   what a resolver loads is in front of the first byte.
 - **The API answers before the shell goes out.** A request that finishes while
@@ -116,6 +116,34 @@ and it is left to the browser. Wrap the block in an element:
   </div>
 }
 ```
+
+## A click doesn't load a fragment
+
+The page comes up right, but the browser rendered it: there is no
+`/_fragment/…` request, or your API was asked as well. Read
+`inject(FRAGMENT_CLIENT).last()`, which names the reason, and look it up in
+[When the browser renders instead](../fragments/limits.md#when-the-browser-renders-instead).
+The usual ones:
+
+- **`route reused`**: the link leads to the same route with other parameters, so
+  there is no new component. This is correct.
+- **`no fragment`, with an HTML answer**: the request reached the page handler.
+  The fragment handler has to come first.
+- **`no fragment`, with a `500`**: the page fails to render without the components
+  around the outlet, most often because it injects one. The server logs the error
+  after `[fragments]`.
+
+If a fragment came and the API was asked anyway, the request is made in one of
+the route's own resolvers, which run before the fragment's answers are in.
+
+## A part of a fragment doesn't react
+
+- **Its `@defer` block has no `hydrate when`.** The other triggers are not set up
+  for a fragment, so the block stays plain HTML. Give it a `hydrate when`.
+- **Its value is lost.** In a fragment an answer arrives in the same turn as its
+  request, and a store that merges updates into older state can drop it. The
+  `hydrate when` condition then never turns true. See
+  [Responses that arrive at once](../streaming/data.md#responses-that-arrive-at-once).
 
 ## Hydration mismatches
 

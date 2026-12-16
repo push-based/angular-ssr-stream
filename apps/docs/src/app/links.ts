@@ -5,6 +5,7 @@
 export const SITE = 'https://push-based.github.io/angular-ssr-stream/';
 export const REPO = 'https://github.com/push-based/angular-ssr-stream';
 export const DEMO = 'https://angular-ssr-stream-demo.chris-holder.workers.dev/';
+export const FRAGMENTS_DEMO = 'https://angular-ssr-stream-fragments-demo.chris-holder.workers.dev/';
 export const MOVIES = 'https://angular-ssr-stream-movies.chris-holder.workers.dev/';
 
 /**

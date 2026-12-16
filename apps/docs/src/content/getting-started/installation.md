@@ -1,6 +1,11 @@
-Two things decide the setup: how the app is built, the Angular CLI or Vite
-with ngp, and where it runs. Both come down to a runtime page; this one has
-what they all need.
+Three questions decide what to install:
+
+1. **How is the app built?** With the Angular CLI, or with Vite and ngp.
+2. **Where does it run?** That picks the adapter, if it needs one, and the
+   setup page to follow.
+3. **What do you want from it?** Streaming is in the core. Fragment navigation
+   is one package more, for later. [Render caching](../caching/overview.md) is
+   in development and has nothing to install.
 
 ## Requirements
 
@@ -60,8 +65,10 @@ With incremental hydration off, the server renders no `@defer` block with a
 warning.
 
 Two exceptions. The ngp setups: ngp builds exactly `22.3.0-rc.0`, and no other
-version. And [fragment navigation](../reference/fragments.md), which needs
-21.2.13 or later, or 22.
+version. And [fragment navigation](../fragments/overview.md), which needs
+21.2.13 or later, or 22: a server on an older version can't start an app without
+a root component. The matrix checks a fragment navigation on every row from
+21.2.13 on.
 
 The matrix is in `.github/workflows/compat.yml` and runs
 [`compat/run.mjs`](https://github.com/push-based/angular-ssr-stream/blob/main/compat/run.mjs)
@@ -106,10 +113,18 @@ few lines around it.
 | Nitro, and the hosts its presets deploy to      | `@push-based/angular-ssr-stream-nitro`       | [Nitro](nitro.md)                             |
 | A Service Worker, in the browser (experimental) | none                                         | [Service Worker](../guides/service-worker.md) |
 
-Not tied to a runtime, and optional:
-[`@push-based/angular-ssr-stream-fragments`](../reference/fragments.md)
-(experimental) has the server render the next page on a navigation inside the
-app, too.
+### Fragment navigation, if you want it
+
+Add it once pages stream. It is experimental, needs Angular 21.2.13 or later,
+or 22, and is not tied to a runtime:
+
+```bash
+npm install @push-based/angular-ssr-stream-fragments@next
+```
+
+[Setting it up](../fragments/setup.md) has the three changes it takes.
+
+### Versions
 
 Every package is released together, with one version: install the same
 version of each. [Releases and upgrading](../reference/releases.md) has how

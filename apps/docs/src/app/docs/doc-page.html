@@ -18,7 +18,12 @@
 <div class="doc">
   <article class="doc-article">
     <header class="doc-header">
-      <p class="text-subtitle eyebrow">{{ doc().page.section.title }}</p>
+      <p class="text-subtitle eyebrow">
+        {{ doc().page.section.title }}
+        @if (doc().page.section.status; as status) {
+          <span class="status">{{ status }}</span>
+        }
+      </p>
       <h1 class="text-section-title">{{ headline() }}</h1>
       <p class="text-lead lede">{{ doc().page.description }}</p>
       <!-- A setup page and its API page point at each other, and at the app that is the setup. -->
@@ -87,6 +92,12 @@
           }
           @case ('response') {
             <docs-response-player class="figure" />
+          }
+          @case ('navigation') {
+            <docs-navigation class="figure" />
+          }
+          @case ('render-cache') {
+            <docs-render-cache class="figure" />
           }
           @case ('analog-replay') {
             <docs-analog-replay class="figure" />

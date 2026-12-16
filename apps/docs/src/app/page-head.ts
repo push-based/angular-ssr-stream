@@ -9,14 +9,14 @@ import { SITE } from './links';
 
 /** The home page's description, and that of a page that has none of its own. */
 const DESCRIPTION =
-  'Streaming server-side rendering (SSR) for Angular: the page is sent at once, its slow parts are streamed into it, and Angular hydrates each one as it lands.';
+  'A performance toolkit for Angular server-side rendering (SSR): streaming for the first load, rendered fragments for the next click, and render caching on the way.';
 
 /**
  * The home page's title, in the browser tab and in a link preview. The name
  * alone says nothing to someone who has not heard it; index.html has it by
  * itself as `og:site_name`.
  */
-export const HOME_TITLE = 'angular-ssr-stream: streaming SSR for Angular';
+export const HOME_TITLE = 'NgStream: the performance toolkit for Angular SSR';
 
 /** Shown with a link to any page: the logo on its backdrop, 1200 by 630. */
 const PREVIEW_IMAGE = `${SITE}press-kit/social/social-preview.png`;

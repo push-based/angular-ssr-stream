@@ -1,5 +1,13 @@
 Short answers, each with the page that has the long one.
 
+## What is in this project?
+
+Three things around server rendering: [streaming](../streaming/overview.md) for
+the first load, [fragment navigation](../fragments/overview.md) for the clicks
+after it, and [render caching](../caching/overview.md) for the next visitor. The
+first works, the second is experimental, and the third is a prototype with
+nothing to install. See the [Introduction](../getting-started/introduction.md).
+
 ## Doesn't Angular stream on its own?
 
 No. Angular renders a page on the server and sends it whole, once every
@@ -40,6 +48,7 @@ Judge it on what has been checked:
 - **ngp is a prototype**, pinned to an Angular release candidate. The Angular
   CLI setup doesn't use it.
 - **It uses private Angular APIs**, and supports only the versions CI checks.
+- **Fragment navigation is experimental**, and its API may change.
 
 [Going to production](../guides/production.md) has what to settle first.
 
@@ -54,14 +63,36 @@ Titles and meta tags have to be set before the shell goes out. See
 
 Not as it stands: streamed responses are sent with `Cache-Control: no-store`.
 Cache the data the page waits for instead, and the browser build as usual. See
-[Caching](../guides/production.md#caching).
+[Caching](../guides/production.md#caching). Keeping rendered parts of a page on
+the server is in development; see
+[Render caching](../caching/overview.md).
+
+## Do pages stream when I click a link?
+
+No. Streaming is about the page load. On a click inside the app the browser
+renders the next page, as in any Angular app, or the server renders it as a
+fragment if you set up [fragment navigation](../fragments/overview.md). A
+fragment is sent whole for now.
+
+## Do I need fragments to stream, or the other way round?
+
+Streaming works without fragments. Fragments need pages that come from this
+project's renderer, so set up streaming first. See
+[What it needs](../fragments/overview.md#what-it-needs).
+
+## Are fragments like HTMX or Hotwire?
+
+The wire looks alike: the server answers a click with HTML for one part of the
+page. What happens next is different. The HTML is an Angular component, and
+Angular hydrates it, so from then on it is the same running app with its state,
+signals and router.
 
 ## What if my API is slow, or down?
 
 Slow is what this is for: the rest of the page is there at once, and the slow
 part follows. Down is an error state in the block, and the browser tries the
 request again itself. See
-[When a request fails](../guides/making-something-stream.md#when-a-request-fails).
+[When a request fails](../streaming/data.md#when-a-request-fails).
 
 ## Does the data have to come through `HttpClient`?
 
@@ -69,7 +100,7 @@ No. The renderer follows `HttpClient` requests, and with them an
 `httpResource()`. It also follows a `resource()` and anything else the
 application holds in Angular's `PendingTasks`, though the browser then loads
 that data again. A plain `fetch()` or an SDK needs a few lines to stream. See
-[Data from outside `HttpClient`](../guides/making-something-stream.md#data-from-outside-httpclient).
+[Data from outside `HttpClient`](../streaming/data.md#data-from-outside-httpclient).
 
 ## Why does my page arrive all at once?
 

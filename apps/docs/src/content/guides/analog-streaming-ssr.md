@@ -117,13 +117,13 @@ buffered page gets, plus a preview to look at while they wait. In the
 recording, every moment that matters came within 0.02 seconds of the
 buffered render's:
 
-| Moment                   | Analog, buffered | Analog, streamed | angular-ssr-stream |
-| ------------------------ | ---------------: | ---------------: | -----------------: |
-| Anything is on screen    |      3.04&nbsp;s |      0.02&nbsp;s |        0.03&nbsp;s |
-| The heading is on screen |      3.03&nbsp;s |      3.02&nbsp;s |        0.02&nbsp;s |
-| The page answers a click |      3.04&nbsp;s |      3.03&nbsp;s |        0.02&nbsp;s |
-| The reviews can be read  |      3.03&nbsp;s |      3.02&nbsp;s |        1.01&nbsp;s |
-| Bytes in the response    |      3.4&nbsp;kB |      9.6&nbsp;kB |        5.8&nbsp;kB |
+| Moment                   | Analog, buffered | Analog, streamed |    NgStream |
+| ------------------------ | ---------------: | ---------------: | ----------: |
+| Anything is on screen    |      3.04&nbsp;s |      0.02&nbsp;s | 0.03&nbsp;s |
+| The heading is on screen |      3.03&nbsp;s |      3.02&nbsp;s | 0.02&nbsp;s |
+| The page answers a click |      3.04&nbsp;s |      3.03&nbsp;s | 0.02&nbsp;s |
+| The reviews can be read  |      3.03&nbsp;s |      3.02&nbsp;s | 1.01&nbsp;s |
+| Bytes in the response    |      3.4&nbsp;kB |      9.6&nbsp;kB | 5.8&nbsp;kB |
 
 Largest contentful paint does not tell them apart on this page, nor this
 library: its largest element is the recommendations' text, which nobody has
@@ -185,23 +185,23 @@ the browser made of it:
 
 All the moments, in seconds since the request:
 
-| Moment                                       | Analog, buffered | Analog, streamed | angular-ssr-stream |
-| -------------------------------------------- | ---------------: | ---------------: | -----------------: |
-| First byte of the response                   |      3.01&nbsp;s |      0.00&nbsp;s |        0.00&nbsp;s |
-| Anything is on screen                        |      3.04&nbsp;s |      0.02&nbsp;s |        0.03&nbsp;s |
-| The heading is on screen                     |      3.03&nbsp;s |      3.02&nbsp;s |        0.02&nbsp;s |
-| The button under the heading answers a click |      3.04&nbsp;s |      3.03&nbsp;s |        0.02&nbsp;s |
-| The reviews can be read                      |      3.03&nbsp;s |      3.02&nbsp;s |        1.01&nbsp;s |
-| The reviews answer a click                   |      3.05&nbsp;s |      3.04&nbsp;s |        1.02&nbsp;s |
-| The recommendations can be read              |      3.03&nbsp;s |      3.02&nbsp;s |        3.02&nbsp;s |
-| The recommendations answer a click           |      3.05&nbsp;s |      3.04&nbsp;s |        3.02&nbsp;s |
-| The response ends                            |      3.01&nbsp;s |      3.01&nbsp;s |        3.01&nbsp;s |
+| Moment                                       | Analog, buffered | Analog, streamed |    NgStream |
+| -------------------------------------------- | ---------------: | ---------------: | ----------: |
+| First byte of the response                   |      3.01&nbsp;s |      0.00&nbsp;s | 0.00&nbsp;s |
+| Anything is on screen                        |      3.04&nbsp;s |      0.02&nbsp;s | 0.03&nbsp;s |
+| The heading is on screen                     |      3.03&nbsp;s |      3.02&nbsp;s | 0.02&nbsp;s |
+| The button under the heading answers a click |      3.04&nbsp;s |      3.03&nbsp;s | 0.02&nbsp;s |
+| The reviews can be read                      |      3.03&nbsp;s |      3.02&nbsp;s | 1.01&nbsp;s |
+| The reviews answer a click                   |      3.05&nbsp;s |      3.04&nbsp;s | 1.02&nbsp;s |
+| The recommendations can be read              |      3.03&nbsp;s |      3.02&nbsp;s | 3.02&nbsp;s |
+| The recommendations answer a click           |      3.05&nbsp;s |      3.04&nbsp;s | 3.02&nbsp;s |
+| The response ends                            |      3.01&nbsp;s |      3.01&nbsp;s | 3.01&nbsp;s |
 
 **How this was captured:** Analog 3.0.0 on Angular 22.3.0 with
 Zone.js, built with `experimental.streaming` on and served by its Nitro Node
 server; its buffered render is the same page on a route with a
 `streaming: false` rule, as in Analog's own [example app][example].
-angular-ssr-stream from `main` on Angular 22.3.0-rc.0, zoneless, with the Node
+NgStream from `main` on Angular 22.3.0-rc.0, zoneless, with the Node
 adapter. All were production builds on one machine, and both APIs are timers.
 
 - **The pieces and their sizes** are from reading each response with `fetch()`,
@@ -397,7 +397,7 @@ on the server.
 
 ## Side by side
 
-| Topic                               | Analog 3.0.0                                                            | angular-ssr-stream                                                                    |
+| Topic                               | Analog 3.0.0                                                            | NgStream                                                                              |
 | ----------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Switching it on                     | `experimental: { streaming: true }` in `analog()`, and `renderStream()` | Two providers in the browser config, and a server entry                               |
 | A part that streams                 | A `@defer` block with a `hydrate` trigger                               | The same, directly inside an element                                                  |

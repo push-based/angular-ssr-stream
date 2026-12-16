@@ -4,7 +4,7 @@ page streams one widget and times each step, `/walkthrough` has one labelled box
 per behaviour described here and a live event log, and `/inspect` shows each
 flush of its response as it arrives. For the same thing cut down to two slow
 parts, step through the figure in the
-[Introduction](../getting-started/introduction.md#one-page-load-step-by-step).
+[How streaming works](../streaming/overview.md#one-page-load-step-by-step).
 
 ## The request at a glance
 

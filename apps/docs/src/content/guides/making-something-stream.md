@@ -1,7 +1,10 @@
-A part of a page streams when it is a `@defer` block with a `hydrate` trigger,
-directly inside an element, and its data comes through `HttpClient` or a
-resource. Everything else on the page is the shell, which the server sends at
-once.
+A part of a page streams when three things are true:
+
+- it is a `@defer` block with a `hydrate` trigger;
+- the block sits directly inside an element;
+- its data comes through `HttpClient` or a resource.
+
+Everything else on the page is the shell, which the server sends at once.
 
 ## The least code
 
@@ -99,10 +102,6 @@ arrives and as it hydrates.
 
 ## Rules
 
-- **Prefer `hydrate when <its data is there>`.** It hydrates the block as soon
-  as its own data has arrived, while other blocks are still streaming.
-  `hydrate on idle | immediate | timer | viewport` say nothing about data, so on
-  a streamed page they wait for the end of the stream.
 - **A block sits directly inside an element.** Angular finds nodes by counting,
   and a block at the root of an `@if`, in an `<ng-container>` or in projected
   content is part of its parent's count. The server logs a warning for such a
@@ -127,148 +126,29 @@ arrives and as it hydrates.
 - **Everything in transfer state ships.** A chunk carries the full response of
   each request that finished, whether the page uses all of it or not.
 
-## When a request fails
+## Choosing the trigger
 
-Catch the error where the request is made, and give the block an error state of
-its own. A `toSignal()` whose observable errors throws when it's read, which
-breaks the template; a value for each outcome doesn't:
+The trigger decides when a block becomes interactive, and on a streamed page it
+also decides whether the block has to wait for the others:
 
-```ts title="page.ts"
-type Result = { ok: true; widget: WidgetData } | { ok: false };
+| Trigger                                 | On a streamed page                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| `hydrate when <its data is there>`      | Hydrates as soon as its own chunk has landed. **The one to use**                        |
+| `hydrate on idle`, `immediate`, `timer` | Say nothing about the data, so they are held until the stream ends                      |
+| `hydrate on viewport`                   | The same, and it only takes markup that arrives before Angular starts or after it fires |
+| `hydrate on hover`, `interaction`       | Need Angular's event dispatch contract in the template, which the handler adds          |
 
-export class Page {
-  readonly result = toSignal(
-    inject(HttpClient)
-      .get<WidgetData>('/api/widget')
-      .pipe(
-        timeout(10_000),
-        map((widget): Result => ({ ok: true, widget })),
-        catchError(() => of<Result>({ ok: false })),
-      ),
-  );
-}
-```
+The `on immediate` in the examples is the block's other trigger, for when there
+is no server markup: on a navigation the browser renders itself, it is what
+shows the block.
 
-```angular-html title="page.html"
-<section>
-  @defer (on immediate; hydrate when result()) {
-    <div>
-      @if (result(); as result) {
-        @if (result.ok) {
-          <app-widget [data]="result.widget" />
-        } @else {
-          <p>The widget couldn't be loaded.</p>
-        }
-      } @else {
-        <p>Loading…</p>
-      }
-    </div>
-  }
-</section>
-```
+## Where to go next
 
-- **On the server**, a failed request ends like any other: the block is
-  rendered with the error state and streamed.
-- **In the browser**, the same request isn't answered from the stream. Angular's
-  transfer cache only keeps successful responses, so once the server's attempt
-  is over, the browser makes the request itself, and the block shows what that
-  returns: the widget if it succeeds this time, the error state if not. There
-  is no hydration error either way.
-- **A request that never answers** keeps the response open until the runtime or
-  a proxy gives up, and the page never finishes loading. `timeout()` ends it, so
-  the block streams its error state and the stream can close. The same goes for
-  a resource that never settles, or a pending task that is never removed.
-
-## Data from outside `HttpClient`
-
-The renderer follows two things: the requests `streamHttpInterceptor` sees,
-which are the ones `HttpClient` makes, and the tasks the application holds in
-Angular's [`PendingTasks`](https://angular.dev/api/core/PendingTasks), which
-is how Angular is told that the server should wait for something. Neither
-holds the shell back, and each one that finishes sends the blocks it changed.
-So other data depends on how Angular sees it:
-
-- **A `resource()` or an `rxResource()` with a loader of its own** holds a
-  pending task while it loads, so its block streams when the loader has
-  settled. The browser has nothing to match that loader by, so it runs it
-  again. Use `httpResource()`, or the helper below, to hand the browser the
-  server's value.
-- **`PendingTasks.run()`, `PendingTasks.add()` and `pendingUntilEvent()`** are
-  followed the same way. In Angular's own render they hold the whole page
-  back. Here the shell goes out, and the blocks that changed follow when the
-  task ends.
-- **With Zone.js, a `fetch()` or a timer** keeps the app from being stable, and
-  holds the shell back, inside a resource's loader too. The page goes out in
-  one piece once it is done: complete, but not streamed.
-- **Zoneless, a `fetch()` or a client library's promise** that nothing above
-  knows about isn't waited for at all. The block goes out with its loading
-  state, and the browser loads the data itself.
-
-What the shell does wait for is the route: its guards and resolvers, and its
-lazy components. Data a page must not go out without belongs in a resolver.
-
-To stream data and hand the result to the browser, tell the renderer about it
-with [`SERVER_REQUEST_TRACKER`](../reference/core.md#server_request_tracker),
-and pass the result through `TransferState`, which every chunk carries:
-
-```ts title="streamed.ts"
-import { NgZone, type Signal, TransferState, inject, makeStateKey, signal } from '@angular/core';
-import {
-  SERVER_REQUEST_TRACKER,
-  STREAM_HYDRATION_CLIENT,
-} from '@push-based/angular-ssr-stream-core';
-import { firstValueFrom } from 'rxjs';
-
-/**
- * Loads data the way streamHttpInterceptor loads a request: followed on the
- * server, and taken from the stream in the browser. Call it in an injection
- * context, with a key unique to the data.
- */
-export function streamed<T>(key: string, load: () => Promise<T>): Signal<T | undefined> {
-  const state = inject(TransferState);
-  const stateKey = makeStateKey<T>(key);
-  const tracker = inject(SERVER_REQUEST_TRACKER, { optional: true });
-  const value = signal<T | undefined>(undefined);
-
-  if (tracker !== null) {
-    // The server: the renderer waits for it, then streams the block and the state.
-    const done = tracker.track(key);
-    inject(NgZone)
-      .runOutsideAngular(load)
-      .then((data) => {
-        state.set(stateKey, data);
-        value.set(data);
-      })
-      .finally(done);
-  } else {
-    // The browser: wait while the server is still loading it, then read the state.
-    const released = inject(STREAM_HYDRATION_CLIENT).released(key);
-    const read = (): Promise<T> =>
-      state.hasKey(stateKey) ? Promise.resolve(state.get(stateKey, null as T)) : load();
-    (released ? firstValueFrom(released).then(read) : read()).then((data) => value.set(data));
-  }
-  return value.asReadonly();
-}
-```
-
-```ts title="page.ts"
-export class Page {
-  readonly widget = streamed('widget', () => sdk.widgets.get('front-page'));
-}
-```
-
-The block is written as in step 1. The renderer sends it when `load()` has
-settled, with the result in the chunk's transfer state, and the browser reads it
-from there instead of calling `load()` again. Without a server, on a client-side
-navigation, `load()` runs in the browser as usual. A failure is yours to catch
-inside `load()`, as above. Running `load()` outside the Angular zone keeps it
-from holding the shell back with Zone.js. This was checked zoneless, in a dev
-build, loading the page twice: the block streamed, hydrated, and the browser
-didn't call `load()`.
-
-If you know streaming from React or Next.js,
-[React Suspense streaming, in Angular](coming-from-react-suspense.md) maps a
-`<Suspense>` boundary onto all of this.
-If you know Analog's `renderStream()`,
-[Analog's streaming SSR, compared](analog-streaming-ssr.md) sends one page
-through both, and lists what each does that the other does not.
+- [Data and failures](../streaming/data.md): timeouts, error states, and data
+  that does not come through `HttpClient`.
+- [Troubleshooting](debugging.md), for a page that arrives all at once or a
+  block that stays inert.
+- [React Suspense streaming, in Angular](coming-from-react-suspense.md), if you
+  know `<Suspense>` from React or Next.js.
+- [Analog's streaming SSR, compared](analog-streaming-ssr.md), if you know
+  Analog's `renderStream()`.

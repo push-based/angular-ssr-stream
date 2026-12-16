@@ -8,13 +8,13 @@
     "start": "deno run --allow-net --allow-read=dist dist/server/server.js"
   },
   "dependencies": {
-    "@angular-ssr-stream/stream-example": "workspace:*",
+    "@ngstream/stream-example": "workspace:*",
     "@angular/common": "22.3.0-rc.0",
     "@angular/compiler": "22.3.0-rc.0",
     "@angular/core": "22.3.0-rc.0",
     "@angular/platform-browser": "22.3.0-rc.0",
     "@angular/platform-server": "22.3.0-rc.0",
-    "@push-based/angular-ssr-stream-core": "workspace:*",
+    "@push-based/ngstream-core": "workspace:*",
     "@std/http": "jsr:^1.1.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

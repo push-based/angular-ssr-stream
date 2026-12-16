@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FragmentOutlet } from '@push-based/angular-ssr-stream-fragments';
+import { FragmentOutlet } from '@push-based/ngstream-fragments';
 import { AppShellComponent } from './app-shell/app-shell.component';
 
 @Component({

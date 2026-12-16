@@ -81,7 +81,7 @@ with the streaming renderer.
 The server entry is where runtimes differ. On Cloudflare Workers it is this:
 
 ```ts title="src/worker.ts"
-import { createStreamingWorker } from '@push-based/angular-ssr-stream-cloudflare';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 

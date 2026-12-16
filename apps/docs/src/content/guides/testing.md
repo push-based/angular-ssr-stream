@@ -135,7 +135,7 @@ way. This one keeps them, and decides itself when the data arrives:
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DeferBlockState, TestBed } from '@angular/core/testing';
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 import { expect, test } from 'vitest';
 import { App } from './app';
 
@@ -188,7 +188,7 @@ for each block. Reading the body a piece at a time shows what went out when:
 ```ts title="src/app/app.server.spec.ts"
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ApplicationRef, mergeApplicationConfig } from '@angular/core';
-import { renderStreamingAngular } from '@push-based/angular-ssr-stream-core/server';
+import { renderStreamingAngular } from '@push-based/ngstream-core/server';
 import { expect, test } from 'vitest';
 import { App } from './app';
 import { config } from './app.config.server';
@@ -259,7 +259,7 @@ guard, the template, the fallback. It is a function from a `Request` to a
 `Response`, so a test calls it directly:
 
 ```ts title="src/handler.server.spec.ts"
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { expect, test } from 'vitest';
 import { App } from './app/app';
 import { config } from './app/app.config.server';

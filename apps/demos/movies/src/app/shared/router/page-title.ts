@@ -4,13 +4,13 @@ import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
 /**
  * The site name, shown after the page name in every tab title: this app is
- * angular-ssr-stream's movie browser, as the README and the demo's
- * " · angular-ssr-stream demo" titles name it.
+ * NgStream's movie browser, as the README and the demo's
+ * " · NgStream demo" titles name it.
  */
-export const SITE_NAME = 'angular-ssr-stream movie browser';
+export const SITE_NAME = 'NgStream movie browser';
 
 /**
- * "Fight Club · angular-ssr-stream movie browser", or just the site name when
+ * "Fight Club · NgStream movie browser", or just the site name when
  * there is no page name.
  */
 export function formatPageTitle(pageName: string | null | undefined): string {

@@ -20,7 +20,7 @@ the response itself, in a few lines, and hands the rest to
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @azure/functions
+npm install @push-based/ngstream-core@next @azure/functions
 npm install -D @types/node
 ```
 
@@ -42,7 +42,7 @@ installed on their own.
 import { readFile } from 'node:fs/promises';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
 import { HttpResponse, app } from '@azure/functions';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { App } from '../app/app';
 import { config } from '../app/app.config.server';
 

@@ -6,7 +6,7 @@ import {
   type StaticHandler,
   createNodeHandler,
   createStaticHandler,
-} from '@push-based/angular-ssr-stream-node';
+} from '@push-based/ngstream-node';
 import { toNestError } from './errors';
 import type { AngularStreamModuleOptions } from './options';
 import { isUnderPrefix } from './prefix';

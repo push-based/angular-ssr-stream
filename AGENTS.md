@@ -60,26 +60,26 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## This project
 
 Streamed SSR for Angular 22, as an Nx workspace over pnpm, published as
-`@push-based/angular-ssr-stream-*` packages. Read `README.md` for how the pieces fit
+`@push-based/ngstream-*` packages. Read `README.md` for how the pieces fit
 together; the short version:
 
 - **Layout**: `apps/demos/movies` (the TMDB movie browser) and
   `apps/demos/streaming` (streamed hydration shown step by step, with an
   in-process fake API) are private apps, each deployed as a Cloudflare Worker.
-  `packages/core` (`@push-based/angular-ssr-stream-core`: the renderer, inline
+  `packages/core` (`@push-based/ngstream-core`: the renderer, inline
   runtime and client, runtime-agnostic) and the runtime adapters are published to npm:
   `packages/adapters/cloudflare` (`createStreamingWorker()`), `packages/adapters/node`
   (`node:http`, Connect, Express, and a Vite dev plugin), `packages/adapters/fastify`,
   `packages/adapters/nestjs` (on Express or Fastify), `packages/adapters/aws-lambda`,
   `packages/adapters/nitro` and `packages/adapters/angular-cli` (`withStreaming()` for
   `@angular/ssr`'s engine, for Angular CLI apps), each
-  `@push-based/angular-ssr-stream-<name>`. Runtimes that
+  `@push-based/ngstream-<name>`. Runtimes that
   speak `Request`/`Response` natively (Hono, Deno, Bun, Fastly, Vercel,
   Netlify, Azure Functions, a Service Worker) have a docs recipe and an
   example, but no package. `apps/docs` is the documentation site (prerendered,
-  GitHub Pages), `libs/design-system` (`@angular-ssr-stream/design-system`,
+  GitHub Pages), `libs/design-system` (`@ngstream/design-system`,
   private) the design system the demo and the docs share, and `press-kit`
-  (`@angular-ssr-stream/press-kit`, private) the logo.
+  (`@ngstream/press-kit`, private) the logo.
 - **Where an app goes**: `apps/demos/<name>` when it is deployed for people to
   visit, `apps/examples/<runtime>` when it shows how to set up one runtime;
   the docs site is `apps/docs`. The folder says the kind, so the name in it does
@@ -88,7 +88,7 @@ together; the short version:
   (`pnpm nx build example-node`). A Worker's `name` in `wrangler.jsonc` is its
   public URL; do not change it to match.
 - **Fragment navigation (experimental)**: `packages/fragments`
-  (`@push-based/angular-ssr-stream-fragments`) renders the routed component alone on a
+  (`@push-based/ngstream-fragments`) renders the routed component alone on a
   client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
   and `createFragmentHandler()`. `renderOn` on a `routerLink` chooses, per
   link, between that and a render in the browser. `apps/demos/movies` uses it, and
@@ -121,7 +121,7 @@ together; the short version:
   it. `client/` and `server/` never import each other.
 - **Runtime examples**: each adapter has one `apps/examples/<runtime>` (private,
   not deployed) that renders the same page, `libs/stream-example`
-  (`@angular-ssr-stream/stream-example`): a shell sent at once and one widget whose
+  (`@ngstream/stream-example`): a shell sent at once and one widget whose
   in-process fake API answers 2 s later. An example holds only `index.html`,
   `src/main.ts`, `src/app/app.config*.ts` and its server entry;
   `apps/examples/cloudflare` is the reference to copy. It streams when the
@@ -151,7 +151,7 @@ together; the short version:
   the one exception, for `<fragment-outlet />` and `renderOn`: its build runs `ngc` in partial
   mode into `out-tsc/`, and `vp pack` bundles that.
 - **New runtime adapter**: a new `packages/adapters/<runtime>` named
-  `@push-based/angular-ssr-stream-<runtime>`, tagged `type:package` and
+  `@push-based/ngstream-<runtime>`, tagged `type:package` and
   `runtime:<runtime>`, depending on the core with `workspace:*`, wrapping
   `createStreamingHandler()`. Add its tag to the boundary rules in
   `vite.config.ts`. Everything under `packages/` is released together. Make a
@@ -250,7 +250,7 @@ together; the short version:
   (`--server`, `--placeholder`, `--chunk`, `--hydrated`) onto its state scales.
 - **Logo**: `press-kit/` is the one copy of the logo, and its `README.md` says
   which file is for what. The demo and the docs import the symbol from it
-  (`@angular-ssr-stream/press-kit/...`), and the docs publish the folder under
+  (`@ngstream/press-kit/...`), and the docs publish the folder under
   `press-kit/` and show it on the "Press kit" page. Each app's `public/`
   holds copies of `press-kit/favicon/`'s `favicon.ico`, `favicon.svg` and
   `apple-touch-icon.png`. Do not redraw, recolour or inline the logo; add a

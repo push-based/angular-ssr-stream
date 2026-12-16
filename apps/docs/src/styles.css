@@ -3,8 +3,8 @@
  * its .pb-* components and .text-* type styles, Geist (loaded in index.html).
  * Use those tokens here; don't hard-code colours, spacing or radii.
  */
-@import '@angular-ssr-stream/design-system/tokens.css';
-@import '@angular-ssr-stream/design-system/components.css';
+@import '@ngstream/design-system/tokens.css';
+@import '@ngstream/design-system/components.css';
 
 :root {
   /* The design system has one light theme. */

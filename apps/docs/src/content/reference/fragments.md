@@ -1,11 +1,11 @@
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-fragments@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-fragments@next
 ```
 
-Three entry points: `@push-based/angular-ssr-stream-fragments` for the browser,
-`@push-based/angular-ssr-stream-fragments/server` for the server entry, and
-`@push-based/angular-ssr-stream-fragments/vite` for the Vite config. It depends
-on [`@push-based/angular-ssr-stream-core`](core.md), and needs Angular 21.2.13 or
+Three entry points: `@push-based/ngstream-fragments` for the browser,
+`@push-based/ngstream-fragments/server` for the server entry, and
+`@push-based/ngstream-fragments/vite` for the Vite config. It depends
+on [`@push-based/ngstream-core`](core.md), and needs Angular 21.2.13 or
 later, or 22.
 
 > [!WARNING]

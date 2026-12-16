@@ -97,9 +97,9 @@
           "options": {
             "prebundle": {
               "exclude": [
-                "@angular-ssr-stream/stream-example",
-                "@push-based/angular-ssr-stream-angular-cli",
-                "@push-based/angular-ssr-stream-core"
+                "@ngstream/stream-example",
+                "@push-based/ngstream-angular-cli",
+                "@push-based/ngstream-core"
               ]
             }
           }

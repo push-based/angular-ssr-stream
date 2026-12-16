@@ -1,6 +1,6 @@
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createFragmentHandler } from '@push-based/angular-ssr-stream-fragments/server';
-import { createStreamingWorker } from '@push-based/angular-ssr-stream-cloudflare';
+import { createFragmentHandler } from '@push-based/ngstream-fragments/server';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 import { crawlerRefused, isCrawler } from './crawlers';

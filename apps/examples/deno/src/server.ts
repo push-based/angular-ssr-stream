@@ -1,5 +1,5 @@
-import { ExamplePage } from '@angular-ssr-stream/stream-example';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { ExamplePage } from '@ngstream/stream-example';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { serveDir } from '@std/http/file-server';
 import { config } from './app/app.config.server';
 

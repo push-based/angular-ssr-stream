@@ -1,31 +1,31 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-nestjs
+# @push-based/ngstream-nestjs
 
 Streamed server-side rendering for Angular in a NestJS app. The browser starts
 hydrating the page while the response is still arriving. `AngularStreamModule`
 renders every `GET` and `HEAD` that nothing else in the app answers, on
 `@nestjs/platform-express` through the Node adapter,
-[`@push-based/angular-ssr-stream-node`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-node),
+[`@push-based/ngstream-node`](https://www.npmjs.com/package/@push-based/ngstream-node),
 and on `@nestjs/platform-fastify` through the Fastify adapter,
-[`@push-based/angular-ssr-stream-fastify`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-fastify).
+[`@push-based/ngstream-fastify`](https://www.npmjs.com/package/@push-based/ngstream-fastify).
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-nestjs@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-nestjs@next
 # On @nestjs/platform-fastify only:
-npm install @push-based/angular-ssr-stream-fastify@next
+npm install @push-based/ngstream-fastify@next
 ```
 
 ```ts
 // src/app.module.ts
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { AngularStreamModule } from '@push-based/angular-ssr-stream-nestjs';
+import { AngularStreamModule } from '@push-based/ngstream-nestjs';
 
 @Module({
   imports: [
@@ -46,7 +46,7 @@ export class AppModule {}
 ```ts
 // src/server.ts
 import 'reflect-metadata';
-import { createRequestListener } from '@push-based/angular-ssr-stream-nestjs';
+import { createRequestListener } from '@push-based/ngstream-nestjs';
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule);
 // or, on Fastify: NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter())
@@ -61,7 +61,7 @@ if (import.meta.env.PROD) {
 
 ```ts
 // vite.config.ts
-import { angularStreamNest } from '@push-based/angular-ssr-stream-nestjs/vite';
+import { angularStreamNest } from '@push-based/ngstream-nestjs/vite';
 
 plugins: [angularStreamNest({ entry: 'src/server.ts' }), ngp({ ssr: { entry: 'src/server.ts' } })];
 ```

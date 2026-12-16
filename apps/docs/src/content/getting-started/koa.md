@@ -15,7 +15,7 @@ repository is this setup, as written here.
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-node@next koa koa-static koa-compress
+npm install @push-based/ngstream-core@next @push-based/ngstream-node@next koa koa-static koa-compress
 npm install -D @types/node @types/koa @types/koa-static
 ```
 
@@ -39,12 +39,8 @@ import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
-import {
-  BadRequestError,
-  createTemplateLoader,
-  toWebRequest,
-} from '@push-based/angular-ssr-stream-node';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
+import { BadRequestError, createTemplateLoader, toWebRequest } from '@push-based/ngstream-node';
 import Koa, { type Context } from 'koa';
 import compress from 'koa-compress';
 import serve from 'koa-static';
@@ -230,7 +226,7 @@ any other path that isn't a file falls through to `page` and is rendered.
 ## 5. Vite
 
 ```ts title="vite.config.ts"
-import { angularStreamNode } from '@push-based/angular-ssr-stream-node/vite';
+import { angularStreamNode } from '@push-based/ngstream-node/vite';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { defineConfig } from 'vite';
 

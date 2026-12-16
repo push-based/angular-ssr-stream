@@ -1,4 +1,4 @@
-# @angular-ssr-stream/stream-example
+# @ngstream/stream-example
 
 The smallest page that streams, `ExamplePage` (the root component, `app-root`), shared by every runtime example
 (`apps/examples/*`): a heading and some text sent at once, and one widget whose
@@ -10,13 +10,13 @@ examples need no network and the delay is fixed.
 
 An example app supplies only what differs between runtimes: `index.html`,
 `src/main.ts`, its `app.config.ts` (the stream's providers come from
-`@push-based/angular-ssr-stream-core`, which this lib does not depend on)
+`@push-based/ngstream-core`, which this lib does not depend on)
 and its server entry.
 
 ```ts
 // app.config.ts
 import { HttpBackend, provideHttpClient, withInterceptors } from '@angular/common/http';
-import { EXAMPLE_RUNTIME, ExampleBackend } from '@angular-ssr-stream/stream-example';
+import { EXAMPLE_RUNTIME, ExampleBackend } from '@ngstream/stream-example';
 
 export const appConfig: ApplicationConfig = {
   providers: [

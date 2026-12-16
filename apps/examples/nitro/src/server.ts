@@ -1,6 +1,6 @@
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { ExamplePage } from '@angular-ssr-stream/stream-example';
-import { defineStreamingHandler } from '@push-based/angular-ssr-stream-nitro';
+import { ExamplePage } from '@ngstream/stream-example';
+import { defineStreamingHandler } from '@push-based/ngstream-nitro';
 import { config } from './app/app.config.server';
 
 export default defineStreamingHandler({

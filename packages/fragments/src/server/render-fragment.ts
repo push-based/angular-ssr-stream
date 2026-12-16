@@ -15,7 +15,7 @@ import {
   MANUAL_DEFER_BLOCKS,
   ServerDeferBlocks,
   nameTemplates,
-} from '@push-based/angular-ssr-stream-core/server';
+} from '@push-based/ngstream-core/server';
 import { FRAGMENT_BUILD, type FragmentPayload } from '../shared/protocol';
 
 /**

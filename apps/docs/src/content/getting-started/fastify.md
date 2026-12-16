@@ -12,7 +12,7 @@ its Vite plugin.
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-node@next @push-based/angular-ssr-stream-fastify@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-node@next @push-based/ngstream-fastify@next
 npm install fastify @fastify/static @fastify/compress
 npm install -D @types/node
 ```
@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
 import fastifyCompress from '@fastify/compress';
 import fastifyStatic from '@fastify/static';
-import { angularStream } from '@push-based/angular-ssr-stream-fastify';
+import { angularStream } from '@push-based/ngstream-fastify';
 import Fastify from 'fastify';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
@@ -133,7 +133,7 @@ Behind a proxy that rewrites the host, see
 ## 5. Vite
 
 ```ts title="vite.config.ts"
-import { angularStreamNode } from '@push-based/angular-ssr-stream-node/vite';
+import { angularStreamNode } from '@push-based/ngstream-node/vite';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { defineConfig } from 'vite';
 

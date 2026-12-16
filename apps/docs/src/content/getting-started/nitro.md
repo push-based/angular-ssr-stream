@@ -16,7 +16,7 @@ single host that has its own adapter, such as
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-nitro@next unstorage
+npm install @push-based/ngstream-core@next @push-based/ngstream-nitro@next unstorage
 npm install -D nitro@3.0.261103-rc
 ```
 
@@ -35,7 +35,7 @@ template that way.
 
 ```ts title="src/server.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { defineStreamingHandler } from '@push-based/angular-ssr-stream-nitro';
+import { defineStreamingHandler } from '@push-based/ngstream-nitro';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 
@@ -66,7 +66,7 @@ file, `/nope.png` included, is rendered as a page.
 ## 5. Vite
 
 ```ts title="vite.config.ts"
-import { streamingTemplate } from '@push-based/angular-ssr-stream-nitro/vite';
+import { streamingTemplate } from '@push-based/ngstream-nitro/vite';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';

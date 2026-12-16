@@ -1,7 +1,7 @@
 import type { Config, Context } from '@netlify/edge-functions';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { ExamplePage } from '@angular-ssr-stream/stream-example';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { ExamplePage } from '@ngstream/stream-example';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import publicPaths from 'virtual:public-paths';
 import template from 'virtual:template';
 import { config as appConfig } from './app/app.config.server';

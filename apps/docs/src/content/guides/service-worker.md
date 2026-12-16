@@ -53,7 +53,7 @@ registers it in production builds only.
 <!-- include ../_shared/before-you-start.md -->
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 ```
 
 ### The browser config

@@ -63,7 +63,7 @@ interface TransferCacheOptions {
 /**
  * The token Angular keeps its transfer cache's options under. It is not
  * exported, so it is read off the providers that install the cache; they are
- * not run. `@push-based/angular-ssr-stream-core` does the same.
+ * not run. `@push-based/ngstream-core` does the same.
  */
 const TRANSFER_CACHE_OPTIONS = (ɵwithHttpTransferCache({}) as Array<{ provide?: unknown }>)[0]
   ?.provide as InjectionToken<TransferCacheOptions> | undefined;

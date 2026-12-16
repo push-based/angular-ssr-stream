@@ -13,4 +13,4 @@ export const MOVIES = 'https://angular-ssr-stream-movies.chris-holder.workers.de
  * apart from the rest of its referrals.
  */
 export const PUSH_BASED =
-  'https://push-based.io/?utm_source=angular-ssr-stream-docs&utm_medium=referral&utm_campaign=angular-ssr-stream';
+  'https://push-based.io/?utm_source=ngstream-docs&utm_medium=referral&utm_campaign=ngstream';

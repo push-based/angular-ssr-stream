@@ -4,7 +4,7 @@ This page says how releases will work, and how to upgrade.
 
 ## One version for every package
 
-Every package under `@push-based/angular-ssr-stream-*` is released together,
+Every package under `@push-based/ngstream-*` is released together,
 with the same version, even one that didn't change. Install the same version of
 each: an adapter is built against the core of its own release.
 
@@ -21,7 +21,7 @@ Angular there, every release goes to npm's `next` dist-tag, not `latest`, which
 is why every install command in these docs ends in `@next`:
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 ```
 
 ## Release notes
@@ -65,7 +65,7 @@ package together, to the versions ngp asks for.
    instance on Node:
 
    ```bash
-   npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-node@next
+   npm install @push-based/ngstream-core@next @push-based/ngstream-node@next
    ```
 
 3. Check that a page streams, as your runtime's page shows, and that it

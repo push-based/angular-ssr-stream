@@ -18,7 +18,7 @@ writes the deployment itself, in the layout of Vercel's
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 npm install -D @types/node vercel
 ```
 
@@ -34,7 +34,7 @@ npm install -D @types/node vercel
 
 ```ts title="src/function.ts"
 import { readFile } from 'node:fs/promises';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 

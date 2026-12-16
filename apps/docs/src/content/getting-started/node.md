@@ -11,7 +11,7 @@ middleware, so the same steps hold for a server built on those.
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-node@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-node@next
 npm install -D @types/node
 ```
 
@@ -28,7 +28,7 @@ npm install -D @types/node
 ```ts title="src/server.ts"
 import { createServer } from 'node:http';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createNodeHandler } from '@push-based/angular-ssr-stream-node';
+import { createNodeHandler } from '@push-based/ngstream-node';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
 
@@ -81,7 +81,7 @@ The whole Express setup, with `express.static()`, API routes and
 ## 5. Vite
 
 ```ts title="vite.config.ts"
-import { angularStreamNode } from '@push-based/angular-ssr-stream-node/vite';
+import { angularStreamNode } from '@push-based/ngstream-node/vite';
 import { ngp } from '@push-based/vite-plugin-ngp';
 import { defineConfig } from 'vite';
 

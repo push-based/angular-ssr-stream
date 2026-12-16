@@ -1,5 +1,5 @@
 {
-  "name": "@push-based/angular-ssr-stream-core",
+  "name": "@push-based/ngstream-core",
   "version": "0.0.0",
   "description": "Streamed SSR for Angular: the browser hydrates the shell while the response is still open. Runtime-agnostic core.",
   "keywords": [

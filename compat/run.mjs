@@ -70,7 +70,7 @@ function sameMinor(pkg, version) {
 
 const angular = resolveAngular(args.angular);
 const major = Number(angular.split('.')[0]);
-/** `@push-based/angular-ssr-stream-fragments` supports Angular from 21.2.13 on. */
+/** `@push-based/ngstream-fragments` supports Angular from 21.2.13 on. */
 const withFragments = major >= 21;
 const label = `angular-${angular}-${args.mode}`;
 const work = join(here, '.work', label);
@@ -131,7 +131,7 @@ const pkg = {
   },
 };
 for (const tarball of tarballs) {
-  const [name] = /angular-ssr-stream-[a-z-]+(?=-\d)/.exec(tarball.slice(packs.length));
+  const [name] = /ngstream-[a-z-]+(?=-\d)/.exec(tarball.slice(packs.length));
   pkg.dependencies[`@push-based/${name}`] = `file:${tarball}`;
 }
 writeFileSync(join(work, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');

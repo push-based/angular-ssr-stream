@@ -11,7 +11,7 @@ on one laptop. Where a statement is my reading and not something I ran, it says
 so.
 
 > **Since then.** The library was written as a private lib and became a package,
-> `@push-based/angular-ssr-stream-fragments` (`packages/fragments`), on
+> `@push-based/ngstream-fragments` (`packages/fragments`), on
 > 2026-12-16. Its code did not change; the paths below are the new ones. Packed
 > and installed in an Angular CLI app it works on 21.2.13, 21.2.27, 22.0.8 and
 > 22.3.3. It does not on 19.2.22 (no `Router.currentNavigation`) and 20.3.21
@@ -270,7 +270,7 @@ sequence, twice: the list is 246 / 246, the movie page (`/detail/movie/1003596`)
 415 / 415 with 29 components and 818 nodes hydrated by the fragment, the genre
 list 246 / 246; one `/_fragment/…` request per step, none to TMDB, console
 empty. The tab title follows each fragment navigation ("Science Fiction ·
-angular-ssr-stream movie browser"), set by the page's own code as it hydrates.
+NgStream movie browser"), set by the page's own code as it hydrates.
 The view transition was on for all of it; what it looks like while it runs was
 not looked at, only the page after it. (The movie browser's view transitions
 were removed on 2026-12-15, so that a navigation shows as it happens.) The Worker's
@@ -605,7 +605,7 @@ still runs the old components; a fragment from the new server has the new
 ones' markup and hydration data. Production does not validate what it
 hydrates, so that would not fail loudly.
 
-`fragmentsBuild()` (`@push-based/angular-ssr-stream-fragments/vite`) defines one id for
+`fragmentsBuild()` (`@push-based/ngstream-fragments/vite`) defines one id for
 the build, `FRAGMENT_BUILD`, in the browser bundle and the server bundle. The
 browser sends it with each fragment request (`x-fragment-build`), and a server
 of another build answers `204` without rendering. The payload carries the

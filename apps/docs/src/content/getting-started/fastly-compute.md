@@ -19,7 +19,7 @@ every path without a file is rendered and streamed. This is the setup of
 ## 1. Install
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @fastly/compute-js-static-publish
+npm install @push-based/ngstream-core@next @fastly/compute-js-static-publish
 npm install -D @fastly/js-compute
 ```
 
@@ -47,7 +47,7 @@ There is no adapter package for Compute: the entry calls the core's
 /// <reference types="@fastly/js-compute" />
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
 import { PublisherServer } from '@fastly/compute-js-static-publish';
-import { createStreamingHandler } from '@push-based/angular-ssr-stream-core/server';
+import { createStreamingHandler } from '@push-based/ngstream-core/server';
 import rc from '../static-publish.rc.js';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
@@ -311,7 +311,7 @@ the served files; the routing in step 4 does the same job with 8.0.
 ```toml title="fastly.toml"
 language = "javascript"
 manifest_version = 3
-name = "angular-ssr-stream-example"
+name = "ngstream-example"
 
 [scripts]
 build = "npm run build && npm run compile"

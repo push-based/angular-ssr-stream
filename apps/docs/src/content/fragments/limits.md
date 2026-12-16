@@ -9,7 +9,7 @@ cannot do yet.
 can see it while you develop:
 
 ```ts
-import { FRAGMENT_CLIENT } from '@push-based/angular-ssr-stream-fragments';
+import { FRAGMENT_CLIENT } from '@push-based/ngstream-fragments';
 
 readonly navigation = inject(FRAGMENT_CLIENT).last;
 // { url: '/movie/7', source: 'fragment', loadMs: 31, markupLength: 40120 }

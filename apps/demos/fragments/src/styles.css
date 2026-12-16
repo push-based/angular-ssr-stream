@@ -3,8 +3,8 @@
  * tokens, its .pb-* components, Geist (loaded in index.html). Use those tokens
  * here and in component styles; don't hard-code colours, spacing or radii.
  */
-@import '@angular-ssr-stream/design-system/tokens.css';
-@import '@angular-ssr-stream/design-system/components.css';
+@import '@ngstream/design-system/tokens.css';
+@import '@ngstream/design-system/components.css';
 
 /*
  * The demo's own colours say where something came from. They map onto the

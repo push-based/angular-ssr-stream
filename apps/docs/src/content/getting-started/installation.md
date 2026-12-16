@@ -85,7 +85,7 @@ pins Angular to a release candidate, which is why every command on these pages
 installs `@next`:
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next
+npm install @push-based/ngstream-core@next
 ```
 
 Then the adapter for where it runs, if it has one. A runtime that hands the
@@ -93,25 +93,25 @@ server a web `Request` and takes a `Response` back needs no adapter: the
 core's `createStreamingHandler()` is the whole server, and its page shows the
 few lines around it.
 
-| Where it runs                                   | Package                                      | Setup                                         |
-| ----------------------------------------------- | -------------------------------------------- | --------------------------------------------- |
-| Angular CLI, with `@angular/ssr`                | `@push-based/angular-ssr-stream-angular-cli` | [Angular CLI](angular-cli.md)                 |
-| Node (`node:http`, Connect)                     | `@push-based/angular-ssr-stream-node`        | [Node](node.md)                               |
-| Express                                         | `@push-based/angular-ssr-stream-node`        | [Express](express.md)                         |
-| Fastify                                         | `@push-based/angular-ssr-stream-fastify`     | [Fastify](fastify.md)                         |
-| NestJS (on Express or Fastify)                  | `@push-based/angular-ssr-stream-nestjs`      | [NestJS](nestjs.md)                           |
-| Koa                                             | `@push-based/angular-ssr-stream-node`        | [Koa](koa.md)                                 |
-| Cloudflare Workers                              | `@push-based/angular-ssr-stream-cloudflare`  | [Cloudflare Workers](cloudflare-workers.md)   |
-| Hono (Node, Bun, Deno, Workers)                 | none                                         | [Hono](hono.md)                               |
-| Deno, Deno Deploy                               | none                                         | [Deno](deno.md)                               |
-| Bun                                             | none                                         | [Bun](bun.md)                                 |
-| Fastly Compute                                  | none                                         | [Fastly Compute](fastly-compute.md)           |
-| Vercel                                          | none                                         | [Vercel](vercel.md)                           |
-| Netlify                                         | none                                         | [Netlify](netlify.md)                         |
-| AWS Lambda                                      | `@push-based/angular-ssr-stream-aws-lambda`  | [AWS Lambda](aws-lambda.md)                   |
-| Azure Functions                                 | none                                         | [Azure Functions](azure-functions.md)         |
-| Nitro, and the hosts its presets deploy to      | `@push-based/angular-ssr-stream-nitro`       | [Nitro](nitro.md)                             |
-| A Service Worker, in the browser (experimental) | none                                         | [Service Worker](../guides/service-worker.md) |
+| Where it runs                                   | Package                            | Setup                                         |
+| ----------------------------------------------- | ---------------------------------- | --------------------------------------------- |
+| Angular CLI, with `@angular/ssr`                | `@push-based/ngstream-angular-cli` | [Angular CLI](angular-cli.md)                 |
+| Node (`node:http`, Connect)                     | `@push-based/ngstream-node`        | [Node](node.md)                               |
+| Express                                         | `@push-based/ngstream-node`        | [Express](express.md)                         |
+| Fastify                                         | `@push-based/ngstream-fastify`     | [Fastify](fastify.md)                         |
+| NestJS (on Express or Fastify)                  | `@push-based/ngstream-nestjs`      | [NestJS](nestjs.md)                           |
+| Koa                                             | `@push-based/ngstream-node`        | [Koa](koa.md)                                 |
+| Cloudflare Workers                              | `@push-based/ngstream-cloudflare`  | [Cloudflare Workers](cloudflare-workers.md)   |
+| Hono (Node, Bun, Deno, Workers)                 | none                               | [Hono](hono.md)                               |
+| Deno, Deno Deploy                               | none                               | [Deno](deno.md)                               |
+| Bun                                             | none                               | [Bun](bun.md)                                 |
+| Fastly Compute                                  | none                               | [Fastly Compute](fastly-compute.md)           |
+| Vercel                                          | none                               | [Vercel](vercel.md)                           |
+| Netlify                                         | none                               | [Netlify](netlify.md)                         |
+| AWS Lambda                                      | `@push-based/ngstream-aws-lambda`  | [AWS Lambda](aws-lambda.md)                   |
+| Azure Functions                                 | none                               | [Azure Functions](azure-functions.md)         |
+| Nitro, and the hosts its presets deploy to      | `@push-based/ngstream-nitro`       | [Nitro](nitro.md)                             |
+| A Service Worker, in the browser (experimental) | none                               | [Service Worker](../guides/service-worker.md) |
 
 ### Fragment navigation, if you want it
 
@@ -119,7 +119,7 @@ Add it once pages stream. It is experimental, needs Angular 21.2.13 or later,
 or 22, and is not tied to a runtime:
 
 ```bash
-npm install @push-based/angular-ssr-stream-fragments@next
+npm install @push-based/ngstream-fragments@next
 ```
 
 [Setting it up](../fragments/setup.md) has the three changes it takes.

@@ -1,5 +1,5 @@
 import { RenderMode } from '@angular/ssr';
-import type { StreamingBootstrap } from '@push-based/angular-ssr-stream-core/server';
+import type { StreamingBootstrap } from '@push-based/ngstream-core/server';
 import type { streamingRenderer } from './renderer';
 
 export type { StreamingRouteRender } from './renderer';
@@ -62,7 +62,7 @@ let warnedAboutRenderer = false;
  * const angularApp = withStreaming(new AngularNodeAppEngine());
  *
  * // src/main.server.ts
- * export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
+ * export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';
  * ```
  *
  * A route with `RenderMode.Server` is rendered by the streaming renderer: the
@@ -116,7 +116,7 @@ function findAppEngine(engine: AngularEngine): AppEngine {
     typeof candidate.getEntryPointExportsForUrl !== 'function'
   ) {
     throw new Error(
-      '[angular-ssr-stream] withStreaming() expects an AngularAppEngine or AngularNodeAppEngine ' +
+      '[ngstream] withStreaming() expects an AngularAppEngine or AngularNodeAppEngine ' +
         'from a version of @angular/ssr it supports.',
     );
   }
@@ -186,7 +186,7 @@ function warnAboutRenderer(): void {
   warnedAboutRenderer = true;
   console.warn(
     "[ssr] withStreaming(): src/main.server.ts doesn't export streamingRenderer, so pages are " +
-      "rendered without streaming. Add: export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';",
+      "rendered without streaming. Add: export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';",
   );
 }
 

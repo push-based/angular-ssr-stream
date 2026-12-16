@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { RenderOnLink } from '@push-based/angular-ssr-stream-fragments';
+import { RenderOnLink } from '@push-based/ngstream-fragments';
 import type { TrailsResponse } from '../demo-backend';
 
 /** The first page: the catalogue, each trail a link into the app. */

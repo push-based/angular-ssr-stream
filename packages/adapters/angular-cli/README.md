@@ -1,37 +1,37 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/angular-ssr-stream-logo.png"
-    alt="angular-ssr-stream"
+    src="https://raw.githubusercontent.com/push-based/angular-ssr-stream/main/press-kit/logo/png/ngstream-logo.png"
+    alt="NgStream"
     width="500"
   />
 </p>
 
-# @push-based/angular-ssr-stream-angular-cli
+# @push-based/ngstream-angular-cli
 
 Streamed server-side rendering for apps built by the Angular CLI and served by
 `@angular/ssr`. The browser starts hydrating the page while the response is
 still arriving. `@angular/ssr` stays in charge: its host check, server routes,
 render modes, redirects and prerendered pages all work as before, and the
 routes it renders on the server stream. This is the `@angular/ssr` adapter of
-[`@push-based/angular-ssr-stream-core`](https://www.npmjs.com/package/@push-based/angular-ssr-stream-core).
+[`@push-based/ngstream-core`](https://www.npmjs.com/package/@push-based/ngstream-core).
 
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-angular-cli@next
+npm install @push-based/ngstream-core@next @push-based/ngstream-angular-cli@next
 ```
 
 From an app made by `ng new --ssr`:
 
 ```ts
 // src/server.ts
-import { withStreaming } from '@push-based/angular-ssr-stream-angular-cli';
+import { withStreaming } from '@push-based/ngstream-angular-cli';
 
 const angularApp = withStreaming(new AngularNodeAppEngine());
 
 // src/main.server.ts
-export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
+export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';
 
 // src/app/app.config.ts
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 
 providers: [
   provideHttpClient(withFetch(), withInterceptors([streamHttpInterceptor])),

@@ -1,9 +1,9 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { FragmentOutlet } from '@push-based/angular-ssr-stream-fragments';
+import { FragmentOutlet } from '@push-based/ngstream-fragments';
 // `?no-inline`: Vite would inline an asset this small as a data: URI, which NgOptimizedImage rejects.
-import logo from '@angular-ssr-stream/press-kit/symbol/angular-ssr-stream-symbol.svg?no-inline';
+import logo from '@ngstream/press-kit/symbol/ngstream-symbol.svg?no-inline';
 import { NavigationLogPanel } from './navigation-log';
 
 const REPO = 'https://github.com/push-based/angular-ssr-stream';
@@ -22,7 +22,7 @@ const REPO = 'https://github.com/push-based/angular-ssr-stream';
         <a class="brand text-card-title" routerLink="/">
           <!-- Decorative: the name is the text next to it. -->
           <img [ngSrc]="logo" alt="" width="32" height="32" priority />
-          angular-ssr-stream <span>fragments</span>
+          NgStream <span>fragments</span>
         </a>
         <nav class="top-nav text-link-mono" aria-label="Pages">
           <a

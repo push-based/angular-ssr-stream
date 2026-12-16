@@ -5,7 +5,7 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
-import { withStreaming } from '@push-based/angular-ssr-stream-angular-cli';
+import { withStreaming } from '@push-based/ngstream-angular-cli';
 import express from 'express';
 import { join } from 'node:path';
 import { fragments } from './fragments';

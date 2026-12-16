@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@angular-ssr-stream/design-system": "workspace:*",
-    "@angular-ssr-stream/fragments": "workspace:*",
     "@angular-ssr-stream/press-kit": "workspace:*",
     "@angular/common": "22.3.0-rc.0",
     "@angular/compiler": "22.3.0-rc.0",
@@ -22,6 +21,7 @@
     "@angular/router": "22.3.0-rc.0",
     "@push-based/angular-ssr-stream-cloudflare": "workspace:*",
     "@push-based/angular-ssr-stream-core": "workspace:*",
+    "@push-based/angular-ssr-stream-fragments": "workspace:*",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

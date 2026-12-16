@@ -21,7 +21,7 @@ import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { checkInBrowser } from './browser.mjs';
+import { checkInBrowser, checkNavigation } from './browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -70,6 +70,8 @@ function sameMinor(pkg, version) {
 
 const angular = resolveAngular(args.angular);
 const major = Number(angular.split('.')[0]);
+/** `@push-based/angular-ssr-stream-fragments` supports Angular from 21.2.13 on. */
+const withFragments = major >= 21;
 const label = `angular-${angular}-${args.mode}`;
 const work = join(here, '.work', label);
 /**
@@ -99,6 +101,7 @@ const typescript = buildPeers['typescript'] ?? 'latest';
 const packs = args.packs ? resolve(args.packs) : packPackages(join(here, '.work', 'packs'));
 const tarballs = readdirSync(packs)
   .filter((file) => file.endsWith('.tgz'))
+  .filter((file) => withFragments || !file.includes('-fragments-'))
   .map((file) => join(packs, file));
 
 const pkg = {
@@ -128,15 +131,20 @@ const pkg = {
   },
 };
 for (const tarball of tarballs) {
-  const name = tarball.includes('angular-ssr-stream-angular-ssr')
-    ? '@push-based/angular-ssr-stream-angular-ssr'
-    : '@push-based/angular-ssr-stream-core';
-  pkg.dependencies[name] = `file:${tarball}`;
+  const [name] = /angular-ssr-stream-[a-z-]+(?=-\d)/.exec(tarball.slice(packs.length));
+  pkg.dependencies[`@push-based/${name}`] = `file:${tarball}`;
 }
 writeFileSync(join(work, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
 
 writeFileSync(join(work, 'src/app/change-detection.ts'), changeDetection(major, args.mode));
 writeFileSync(join(work, 'src/app/app.config.server.ts'), serverConfig(major));
+if (!withFragments) {
+  writeFileSync(join(work, 'src/app/navigation.ts'), plainNavigation());
+  writeFileSync(
+    join(work, 'src/fragments.ts'),
+    'export const fragments = (_request: Request): Promise<Response> | null => null;\n',
+  );
+}
 if (args.mode === 'zone') {
   const angularJson = join(work, 'angular.json');
   const config = JSON.parse(readFileSync(angularJson, 'utf8'));
@@ -159,6 +167,7 @@ try {
         await browserCheck(`production, ${path} load ${attempt}`, origin + path, false);
       }
     }
+    await navigationCheck('production, navigation', origin, false);
   });
 
   // 4. A development build, where Angular checks every node it hydrates.
@@ -169,6 +178,7 @@ try {
         await browserCheck(`development, ${path} load ${attempt}`, origin + path, true);
       }
     }
+    await navigationCheck('development, navigation', origin, true);
   });
 } catch (error) {
   check('run', false, error instanceof Error ? error.message : String(error));
@@ -226,10 +236,24 @@ function serverConfig(major) {
   ].join('\n');
 }
 
+/** `fixture/src/app/navigation.ts` without fragments. */
+function plainNavigation() {
+  return [
+    "import type { Routes } from '@angular/router';",
+    '',
+    "export { RouterOutlet as Outlet } from '@angular/router';",
+    '',
+    "export const outlet = '<router-outlet />';",
+    'export const navigationRoutes = (routes: Routes): Routes => routes;',
+    'export const injectLastNavigation = () => () => null;',
+    '',
+  ].join('\n');
+}
+
 function packPackages(out) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const name of ['core', 'angular-ssr']) {
+  for (const name of ['core', 'angular-ssr', 'fragments']) {
     const dir = join(root, 'packages', name);
     run('pnpm', ['run', 'build'], dir);
     run('pnpm', ['pack', '--pack-destination', out], dir);
@@ -373,6 +397,28 @@ async function checkResponses(origin) {
     client.response.status === 200 && !client.text.includes('data-shell'),
     String(client.response.status),
   );
+}
+
+/**
+ * A navigation inside the running app. With fragments, the browser hydrates
+ * the page the server rendered for it; without, it renders the page itself.
+ */
+async function navigationCheck(name, origin, devMode) {
+  const report = await checkNavigation(`${origin}/`, '/next', { waitMs: 5000 });
+  const problems = [];
+  if (withFragments) {
+    if (report.source !== 'fragment')
+      problems.push(`rendered by the ${report.source}: ${report.reason}`);
+    if (!(report.text ?? '').includes('Answered by the server'))
+      problems.push(`page: ${report.text}`);
+    if (devMode && report.debugStatus !== 'hydrated')
+      problems.push(`Angular's hydration status: ${report.debugStatus}`);
+  }
+  if (report.pages !== 1) problems.push(`${report.pages} copies of the page`);
+  if (report.click !== '0 -> 1') problems.push(`click: ${report.click}`);
+  if (report.back !== true) problems.push('the first page did not come back');
+  if (report.errors.length > 0) problems.push(...report.errors);
+  check(`browser, ${name}`, problems.length === 0, problems.join('; '));
 }
 
 async function browserCheck(name, url, devMode) {

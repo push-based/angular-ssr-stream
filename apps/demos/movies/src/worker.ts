@@ -1,5 +1,5 @@
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createFragmentHandler } from '@angular-ssr-stream/fragments/server';
+import { createFragmentHandler } from '@push-based/angular-ssr-stream-fragments/server';
 import { createStreamingWorker } from '@push-based/angular-ssr-stream-cloudflare';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
@@ -20,7 +20,7 @@ const page = createStreamingWorker({
 /**
  * Renders the routed component alone, for a navigation inside the running
  * application: `/_fragment/detail/movie/7` is the page of `/detail/movie/7`
- * without the shell around it. See `libs/fragments`.
+ * without the shell around it. See `packages/fragments`.
  */
 const fragments = createFragmentHandler({ config, allowedHosts });
 

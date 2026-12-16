@@ -69,13 +69,11 @@ async function launchChrome() {
 }
 
 /**
- * @returns {Promise<{
- *   streamed: boolean, done: boolean, widgetText: string | null,
- *   hydratedAttr: string | null, debugStatus: string | null,
- *   zone: boolean, click: string, errors: string[]
- * }>}
+ * Opens `url`, waits, and runs `body` with a function that evaluates an
+ * expression on the page. Resolves with what `body` returned and the errors
+ * the page logged or threw meanwhile.
  */
-export async function checkInBrowser(url, { waitMs = 5000 } = {}) {
+async function onPage(url, waitMs, body) {
   // A cold start on a CI runner can be slow, and a first launch can die;
   // one more try is cheaper than a red cell.
   let launched;
@@ -134,6 +132,32 @@ export async function checkInBrowser(url, { waitMs = 5000 } = {}) {
     await send('Page.navigate', { url });
     await new Promise((resolve) => setTimeout(resolve, waitMs));
 
+    const result = await body(evaluate);
+    ws.close();
+    return { ...result, errors };
+  } finally {
+    // Chrome goes on writing to its profile for a moment after it is told to
+    // stop, so wait for it to exit before cleaning up after it.
+    const exited = new Promise((resolve) => chrome.once('exit', resolve));
+    chrome.kill();
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch {
+      // A temporary folder; the OS clears it eventually.
+    }
+  }
+}
+
+/**
+ * @returns {Promise<{
+ *   streamed: boolean, done: boolean, widgetText: string | null,
+ *   hydratedAttr: string | null, debugStatus: string | null,
+ *   zone: boolean, click: string, errors: string[]
+ * }>}
+ */
+export function checkInBrowser(url, { waitMs = 5000 } = {}) {
+  return onPage(url, waitMs, async (evaluate) => {
     const report = await evaluate(`(() => {
       const widget = document.querySelector('[data-widget]');
       return {
@@ -154,19 +178,45 @@ export async function checkInBrowser(url, { waitMs = 5000 } = {}) {
       await new Promise((resolve) => setTimeout(resolve, 300));
       return before + ' -> ' + count();
     })()`);
+    return { ...report, click };
+  });
+}
 
-    ws.close();
-    return { ...report, click, errors };
-  } finally {
-    // Chrome goes on writing to its profile for a moment after it is told to
-    // stop, so wait for it to exit before cleaning up after it.
-    const exited = new Promise((resolve) => chrome.once('exit', resolve));
-    chrome.kill();
-    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
-    try {
-      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-    } catch {
-      // A temporary folder; the OS clears it eventually.
-    }
-  }
+/**
+ * Opens `url`, then navigates to `to` inside the running app and back again,
+ * with the fixture's `navigate()`.
+ *
+ * @returns {Promise<{
+ *   source: string, reason?: string, text: string | null, pages: number,
+ *   debugStatus: string | null, click: string, back: boolean, errors: string[]
+ * }>}
+ */
+export function checkNavigation(url, to, { waitMs = 5000 } = {}) {
+  return onPage(url, waitMs, (evaluate) =>
+    evaluate(`(async () => {
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+      const { source, reason } = (await navigate(${JSON.stringify(to)})) ?? {};
+      await settle();
+      const page = document.querySelector('[data-next]');
+      const button = page?.querySelector('button');
+      const count = () => button?.textContent.match(/Count: (\\d+)/)?.[1];
+      const result = {
+        source,
+        reason,
+        text: page && page.textContent.trim().replace(/\\s+/g, ' '),
+        pages: document.querySelectorAll('[data-next]').length,
+        debugStatus: page?.parentElement.__ngDebugHydrationInfo__?.status ?? null,
+      };
+      const before = count();
+      button?.click();
+      await settle();
+      const click = before + ' -> ' + count();
+      await navigate('/');
+      await settle();
+      const back =
+        document.querySelector('[data-next]') === null &&
+        document.querySelectorAll('[data-shell]').length === 1;
+      return { ...result, click, back };
+    })()`),
+  );
 }

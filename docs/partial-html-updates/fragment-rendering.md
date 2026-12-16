@@ -2,7 +2,7 @@
 
 > **Research, 2026-12-13.** Nothing in `packages/` does this. The question: can Angular render **one piece of a page** on the server (a widget, or the page of a route) without rendering the whole document and cutting the piece out, and can the browser hydrate that piece inside an application that is already running? This record covers the server half and the hydration of the result. The platform side of swapping HTML in is in this folder's [README](./README.md); how other frameworks ship and activate fragments is in [prior-art.md](./prior-art.md); what a region of a server render consists of is in [docs/component-ssr-cache](../component-ssr-cache/README.md). Statements about Angular come from the installed 22.3.0-rc.0 bundles (`fesm2022`, cited as `file:line`) and from a spike in [`spike/`](./spike), whose output is quoted here. Statements about Angular's history and about other frameworks link to the source that owns them, pinned to the commit read on the date above. Sections 9 and 10 are my analysis and are marked as such.
 
-> **Built since.** `libs/fragments` implements what this record found possible, in `apps/demos/movies` and in a demo of its own: see [fragment-navigation.md](./fragment-navigation.md). `nameTemplates()` (§4.3) is now in `packages/core`.
+> **Built since.** `packages/fragments` implements what this record found possible, in `apps/demos/movies` and in a demo of its own: see [fragment-navigation.md](./fragment-navigation.md). `nameTemplates()` (§4.3) is now in `packages/core`.
 
 ## Summary
 

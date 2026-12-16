@@ -2,7 +2,7 @@ import { HttpBackend, provideHttpClient, withInterceptors } from '@angular/commo
 import type { ApplicationConfig } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { FRAGMENT_LOADER, fragmentRoutes } from '@angular-ssr-stream/fragments';
+import { FRAGMENT_LOADER, fragmentRoutes } from '@push-based/angular-ssr-stream-fragments';
 import { provideStreamHydration, streamHttpInterceptor } from '@push-based/angular-ssr-stream-core';
 import { DemoBackend } from './demo-backend';
 import { switchedFragmentLoader } from './fragment-switch';

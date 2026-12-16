@@ -87,19 +87,25 @@ together; the short version:
   Nx and pnpm need it unique: `demo-<name>`, `example-<runtime>`
   (`pnpm nx build example-node`). A Worker's `name` in `wrangler.jsonc` is its
   public URL; do not change it to match.
-- **Fragment navigation (a spike, not published)**: `libs/fragments`
-  (`@angular-ssr-stream/fragments`) renders the routed component alone on a
+- **Fragment navigation (experimental)**: `packages/fragments`
+  (`@push-based/angular-ssr-stream-fragments`) renders the routed component alone on a
   client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
   and `createFragmentHandler()`. `apps/demos/movies` uses it, and
   `apps/demos/fragments` (`pnpm dev:fragments`, deployed by CI like the other
   demos) shows it with an in-process fake API.
   Both build with `fragmentsBuild()` in their `vite.config.ts`, which gives the
   browser bundle and the Worker one build id; a server of another build
-  answers a fragment request with `204`. It is a lib because its outlet is a
-  decorated directive; it builds on `packages/core`, which is why a `type:lib`
-  project may depend on a `type:package` one. What was measured and what does not work yet is in
-  `docs/partial-html-updates/fragment-navigation.md`; keep that record and
-  `libs/fragments/README.md` true when the lib changes.
+  answers a fragment request with `204`. It supports Angular from 21.2.13 on:
+  before that, `createApplication()` cannot be given a server platform. The
+  compat matrix checks a navigation with it, and one with `<router-outlet />`
+  on 19 and 20. What was measured and what does not work yet is in
+  `docs/partial-html-updates/fragment-navigation.md`; keep that record and its
+  docs page (`reference/fragments.md`) true when the package changes.
+- **`packages/` or `libs/`**: `packages/` is what we publish, `libs/` is private
+  code the apps share, and a lib never depends on a package. A lib moves to
+  `packages/` when we decide to publish it. In a package with code for both
+  sides, `src/client/` runs in the browser, `src/server/` on the server, and
+  `src/shared/` holds only what both import.
 - **Runtime examples**: each adapter has one `apps/examples/<runtime>` (private,
   not deployed) that renders the same page, `libs/stream-example`
   (`@angular-ssr-stream/stream-example`): a shell sent at once and one widget whose
@@ -128,7 +134,9 @@ together; the short version:
   `createStreamingHandler()` takes the root component, config and
   `loadTemplate`. Packages carry no Angular decorators (they are not compiled
   by Angular when published): provide services through an `InjectionToken`
-  with a factory, as `STREAM_HYDRATION_CLIENT` does.
+  with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/fragments` is
+  the one exception, for `<fragment-outlet />`: its build runs `ngc` in partial
+  mode into `out-tsc/`, and `vp pack` bundles that.
 - **New runtime adapter**: a new `packages/<runtime>` named
   `@push-based/angular-ssr-stream-<runtime>`, tagged `type:package` and
   `runtime:<runtime>`, depending on the core with `workspace:*`, wrapping

@@ -20,7 +20,7 @@ import {
   type RouterOutletContract,
 } from '@angular/router';
 import { type AdoptedFragment, FRAGMENT_CLIENT } from './fragment-client';
-import type { FragmentPayload } from './protocol';
+import type { FragmentPayload } from '../shared/protocol';
 
 /**
  * The application's root outlet, in place of `<router-outlet />`.

@@ -7,4 +7,4 @@ const bootstrap = (context: BootstrapContext) => bootstrapApplication(App, confi
 export default bootstrap;
 
 // Lets withStreaming() in server.ts render with this bundle's copy of Angular.
-export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';
+export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';

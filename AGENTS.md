@@ -71,7 +71,7 @@ together; the short version:
   `packages/cloudflare` (`createStreamingWorker()`), `packages/node`
   (`node:http`, Connect, Express, and a Vite dev plugin), `packages/fastify`,
   `packages/nestjs` (on Express or Fastify), `packages/aws-lambda`,
-  `packages/nitro` and `packages/angular-ssr` (`withStreaming()` for
+  `packages/nitro` and `packages/angular-cli` (`withStreaming()` for
   `@angular/ssr`'s engine, for Angular CLI apps), each
   `@push-based/angular-ssr-stream-<name>`. Runtimes that
   speak `Request`/`Response` natively (Hono, Deno, Bun, Fastly, Vercel,
@@ -155,7 +155,7 @@ together; the short version:
   Outside `apps/examples/angular-cli`, `@angular/ssr` is **not** used, so
   `AngularAppEngine`, `serverRoutes`, per-route render modes and SSR status
   codes are unavailable there. With the Angular CLI, `withStreaming()`
-  (`packages/angular-ssr`) leaves `@angular/ssr` in charge and only streams its
+  (`packages/angular-cli`) leaves `@angular/ssr` in charge and only streams its
   `RenderMode.Server` routes; the renderer it calls has to be exported from
   the app's `main.server.ts`, whose bundle has its own copy of Angular.
 - **Streaming**: content that depends on HTTP data belongs in a `@defer` block
@@ -240,7 +240,7 @@ together; the short version:
   builds and checks (curl-style timing plus headless Chrome) against one
   version, and `.github/workflows/compat.yml` runs it as a matrix. Change the
   peer ranges only together with that matrix, and run the affected rows
-  locally after changing anything in `packages/core` or `packages/angular-ssr`
+  locally after changing anything in `packages/core` or `packages/angular-cli`
   that touches Angular's internals.
 - **Styles**: component `styleUrl` files go through Vite's Sass pipeline. Inline
   `styles` are plain CSS only, no Sass there.

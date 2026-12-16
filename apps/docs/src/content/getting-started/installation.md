@@ -88,7 +88,7 @@ few lines around it.
 
 | Where it runs                                   | Package                                      | Setup                                         |
 | ----------------------------------------------- | -------------------------------------------- | --------------------------------------------- |
-| Angular CLI, with `@angular/ssr`                | `@push-based/angular-ssr-stream-angular-ssr` | [Angular CLI](angular-cli.md)                 |
+| Angular CLI, with `@angular/ssr`                | `@push-based/angular-ssr-stream-angular-cli` | [Angular CLI](angular-cli.md)                 |
 | Node (`node:http`, Connect)                     | `@push-based/angular-ssr-stream-node`        | [Node](node.md)                               |
 | Express                                         | `@push-based/angular-ssr-stream-node`        | [Express](express.md)                         |
 | Fastify                                         | `@push-based/angular-ssr-stream-fastify`     | [Fastify](fastify.md)                         |

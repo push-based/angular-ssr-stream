@@ -36,7 +36,7 @@ export interface StreamingRouteRender {
  * from `src/main.server.ts`.
  *
  * ```ts
- * export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';
+ * export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
  * ```
  *
  * The Angular CLI bundles `server.ts` and `main.server.ts` separately, each

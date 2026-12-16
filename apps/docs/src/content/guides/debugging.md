@@ -69,7 +69,7 @@ The server sent a page it rendered whole. The log says why:
   streaming too.
 - **`[ssr] withStreaming(): src/main.server.ts doesn't export streamingRenderer`**
   (Angular CLI). Add
-  `export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';`
+  `export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';`
   to `src/main.server.ts`.
 - **No message, Angular CLI.** The route isn't rendered on the server: a
   prerendered route is a file written at build time, and a client route is

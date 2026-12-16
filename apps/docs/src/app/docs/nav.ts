@@ -111,7 +111,7 @@ export const DOCS: DocSection[] = [
             title: 'Angular CLI',
             description:
               'Stream the server-rendered routes of an app made by ng new --ssr, built by ng build and served by @angular/ssr.',
-            runtime: { adapter: 'angular-ssr', examples: ['angular-cli'] },
+            runtime: { adapter: 'angular-cli', examples: ['angular-cli'] },
             load: () => import('../../content/getting-started/angular-cli.md'),
           },
         ],
@@ -441,11 +441,11 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'reference',
-            slug: 'angular-ssr',
-            title: 'angular-ssr-stream-angular-ssr',
+            slug: 'angular-cli',
+            title: 'angular-ssr-stream-angular-cli',
             description:
-              'The API of @push-based/angular-ssr-stream-angular-ssr: streaming for @angular/ssr, and the renderer main.server.ts exports.',
-            load: () => import('../../content/reference/angular-ssr.md'),
+              'The API of @push-based/angular-ssr-stream-angular-cli: streaming for @angular/ssr, and the renderer main.server.ts exports.',
+            load: () => import('../../content/reference/angular-cli.md'),
           },
           {
             dir: 'reference',

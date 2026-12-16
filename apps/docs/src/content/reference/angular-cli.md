@@ -1,5 +1,5 @@
 ```bash
-npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-angular-ssr@next
+npm install @push-based/angular-ssr-stream-core@next @push-based/angular-ssr-stream-angular-cli@next
 ```
 
 The adapter for apps built by the Angular CLI and served by `@angular/ssr`. It
@@ -9,8 +9,8 @@ providers the app still needs. Besides Angular's own packages, it needs
 whole setup, see [Angular CLI](../getting-started/angular-cli.md).
 
 Two entry points, because they end up in two different server bundles:
-`@push-based/angular-ssr-stream-angular-ssr` in `server.ts`'s, and
-`@push-based/angular-ssr-stream-angular-ssr/renderer` in `main.server.ts`'s.
+`@push-based/angular-ssr-stream-angular-cli` in `server.ts`'s, and
+`@push-based/angular-ssr-stream-angular-cli/renderer` in `main.server.ts`'s.
 
 ## `withStreaming()`
 
@@ -87,7 +87,7 @@ Renders one server-rendered route as a stream. `withStreaming()` calls it; an
 app only exports it from `src/main.server.ts`:
 
 ```ts title="src/main.server.ts"
-export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-ssr/renderer';
+export { streamingRenderer } from '@push-based/angular-ssr-stream-angular-cli/renderer';
 ```
 
 The Angular CLI bundles `server.ts` and `main.server.ts` separately, each with

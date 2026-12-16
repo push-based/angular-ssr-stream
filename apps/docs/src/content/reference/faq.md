@@ -88,7 +88,7 @@ worker of this project's own renders the pages in the browser instead; see
 
 With the Angular CLI, a localized build streams: `withStreaming()` provides
 `LOCALE_ID` and sets `Content-Language` for each locale, as `@angular/ssr`
-does. See the [API reference](angular-ssr.md#withstreaming). The ngp setups
+does. See the [API reference](angular-cli.md#withstreaming). The ngp setups
 haven't been checked with a localized build.
 
 ## How is this different from Analog's streaming?

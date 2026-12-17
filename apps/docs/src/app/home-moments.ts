@@ -36,8 +36,8 @@ const MOMENTS: readonly Moment[] = [
 
 /**
  * The three features, each with a mark of its own: strands that cross on their
- * way into a page, a piece that fits into one, and a stack whose lower layers
- * stay. The marks are symbols, not figures: they have no words in them, and the
+ * way into a page, a click that one strand answers, and a stack whose lower
+ * layers stay. The marks are symbols, not figures: they have no words in them, and the
  * line under each says what it is. What happens in detail is drawn in the three
  * sections below, which the cards link to.
  *
@@ -129,22 +129,39 @@ const MOMENTS: readonly Moment[] = [
             }
             @case ('fragments') {
               <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
-                <rect class="page" x="56" y="20" width="128" height="100" rx="10" />
-                <g class="stays">
-                  <rect x="66" y="30" width="108" height="12" rx="4" />
-                  <rect x="66" y="50" width="26" height="60" rx="4" />
+                <!--
+                  One click, from a list to one of its items. The browser asks the server, the
+                  answer comes back the same way, and only what is under the header changes: from
+                  the old page, which stays until then, to the new one's HTML, to that hydrated.
+                -->
+                <g class="strands click">
+                  <path class="ask" pathLength="1" d="M92 80C48 80 54 44 10 44H-140" />
+                  <path class="sent" pathLength="1" d="M-140 44H10C54 44 48 80 92 80" />
                 </g>
-                <g class="slots"><rect x="101" y="51" width="72" height="58" rx="5" /></g>
-                <rect class="old" x="100" y="50" width="74" height="60" rx="6" />
-                <rect
-                  class="new"
-                  x="100"
-                  y="50"
-                  width="74"
-                  height="60"
-                  rx="6"
-                  fill="url(#moment-brand)"
-                />
+                <rect class="page" x="100" y="18" width="114" height="104" rx="10" />
+                <g class="stays">
+                  <rect x="110" y="28" width="26" height="10" rx="4" />
+                  <rect x="164" y="28" width="17" height="10" rx="4" />
+                  <rect x="187" y="28" width="17" height="10" rx="4" />
+                </g>
+                <g class="old click">
+                  <rect x="110" y="48" width="27" height="64" rx="5" />
+                  <rect class="pressed" x="143.5" y="48" width="27" height="64" rx="5" />
+                  <rect x="177" y="48" width="27" height="64" rx="5" />
+                </g>
+                <g class="part click">
+                  <g class="html">
+                    <rect class="outline" x="111" y="49" width="92" height="62" rx="5" />
+                    <rect x="119" y="57" width="32" height="46" rx="3" />
+                    <rect x="159" y="61" width="36" height="5" rx="2.5" />
+                    <rect x="159" y="73" width="36" height="5" rx="2.5" />
+                    <rect x="159" y="85" width="22" height="5" rx="2.5" />
+                  </g>
+                  <rect class="ripple" x="110" y="48" width="94" height="64" rx="6" />
+                  <rect class="live" x="110" y="48" width="94" height="64" rx="6" />
+                </g>
+                <circle class="tap" cx="157" cy="82" r="9" />
+                <path class="pointer" d="M157 82v17l4.4-4 3 6.6 3.6-1.6-3-6.5h6Z" />
               </svg>
             }
             @case ('caching') {

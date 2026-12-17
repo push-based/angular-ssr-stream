@@ -1,4 +1,5 @@
 export { NGH, type SerializedDeferBlock, type SerializedView } from '../angular/hydration-data';
+export { nameTemplates } from '../angular/template-ids';
 export {
   SERVER_REQUEST_TRACKER,
   type ServerRequestTracker,

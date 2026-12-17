@@ -60,7 +60,8 @@ another render sends to the same page later does, because the browser keeps
 the name it first learned for a template. [The platform router](../platform-router/how-it-works.md#why-it-needs-names-for-templates)
 is built on it.
 
-The buffered fallback names its templates the same way. If naming fails on
+The buffered fallback names its templates the same way, and so does the platform
+router for a page that Angular renders itself. If naming fails on
 some release of Angular, the server warns once and the ids are Angular's again:
 a page hydrates as it did.
 

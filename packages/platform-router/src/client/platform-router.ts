@@ -22,6 +22,7 @@ import {
   Router,
   type RouterStateSnapshot,
 } from '@angular/router';
+import { SERVER_REQUEST_TRACKER, nameTemplates } from '@push-based/ngstream-core';
 import {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
@@ -30,6 +31,9 @@ import {
   fragmentUrl,
 } from '../shared/protocol';
 import { type RenderOn, renderOnOf } from './render-on';
+
+/** Set by Angular: true on a server, and `false` or nothing in a browser bundle. */
+declare const ngServerMode: boolean | undefined;
 
 type SerializedView = Record<string, unknown>;
 type SerializedDeferBlock = Record<string, unknown>;
@@ -162,6 +166,26 @@ interface StagedFragment {
 }
 
 /**
+ * On the server, gives the page's templates ids a fragment rendered later has
+ * too. NgStream's renderer does that for a page it streams; this is for one that
+ * Angular renders itself, on request or when it prerenders.
+ *
+ * Angular gives them ids of its own when it serializes the page, right after the
+ * application is stable. This hears of that first.
+ *
+ * Not a method, so that a browser bundle goes without it.
+ */
+function nameTemplatesOfPage(appRef: ApplicationRef): void {
+  if (appRef.injector.get(SERVER_REQUEST_TRACKER, null) === null) {
+    appRef.isStable.subscribe((stable) => {
+      if (stable) {
+        nameTemplates(appRef);
+      }
+    });
+  }
+}
+
+/**
  * The app's half of the platform router.
  *
  * On a navigation that puts a new component in the root outlet, `prepare`
@@ -223,6 +247,12 @@ export class PlatformRouter {
   /** What became of the latest navigation; null before the first one that is not the page load. */
   readonly last: Signal<NavigationReport | null> = this.lastReport.asReadonly();
 
+  constructor() {
+    if (typeof ngServerMode !== 'undefined' && ngServerMode) {
+      nameTemplatesOfPage(this.appRef);
+    }
+  }
+
   /**
    * Fetches the fragment for the navigation in progress, if it needs one.
    * Resolves once it is here, or once it is clear there will be none.
@@ -249,9 +279,8 @@ export class PlatformRouter {
       return this.rendersItself(url, 'hydration is off');
     }
     if (this.hasCountedTemplates(views)) {
-      // The page was not rendered by this library's streaming renderer (its
-      // buffered fallback, for one), so its templates go by other ids than a
-      // fragment's and Angular would not find the fragment's views.
+      // The server could not name the page's templates, so they go by other ids
+      // than a fragment's and Angular would not find the fragment's views.
       return this.rendersItself(url, 'templates not named');
     }
     if (!this.changesPage(state.root, this.router.routerState.snapshot.root)) {

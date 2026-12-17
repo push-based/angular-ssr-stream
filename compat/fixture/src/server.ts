@@ -14,7 +14,9 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 // The host check reads NG_ALLOWED_HOSTS where @angular/ssr has one.
-const angularApp = withStreaming(new AngularNodeAppEngine());
+const engine = new AngularNodeAppEngine();
+// PLAIN: no page is streamed; Angular renders them all, as without this library.
+const angularApp = process.env['PLAIN'] ? engine : withStreaming(engine);
 
 app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect: false }));
 

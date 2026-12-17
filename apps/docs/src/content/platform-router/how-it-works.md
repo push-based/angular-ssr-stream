@@ -63,10 +63,10 @@ processes, or two renders of different pages, disagree. One page never notices.
 A fragment would, because it comes from a later render and often from another
 process.
 
-The core's renderer therefore gives every template a name made from its
-component and its place in it; see
-[Template names](../concepts/internals.md#template-names). A page that was not
-rendered that way gets no fragments, and the browser renders as usual.
+Every template is therefore given a name made from its component and its place in
+it; see [Template names](../concepts/internals.md#template-names). On the server
+the outlet does that for a page Angular renders, before Angular numbers anything,
+and NgStream's renderer does it for a page it streams.
 
 ## How it goes together with streaming
 

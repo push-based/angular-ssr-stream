@@ -168,7 +168,23 @@ try {
       }
     }
     await navigationCheck('production, navigation', origin, false);
+    if (withPlatformRouter) {
+      await navigationCheck(
+        'production, navigation from a prerendered page',
+        origin,
+        false,
+        '/static',
+      );
+    }
   });
+  if (withPlatformRouter) {
+    // Pages that Angular renders itself, not this library's renderer.
+    await withServer(
+      work,
+      (origin) => navigationCheck('production, navigation from a page of Angular', origin, false),
+      { PLAIN: '1' },
+    );
+  }
 
   // 4. A development build, where Angular checks every node it hydrates.
   run('npx', ['ng', 'build', '--configuration', 'development'], work);
@@ -180,6 +196,13 @@ try {
     }
     await navigationCheck('development, navigation', origin, true);
   });
+  if (withPlatformRouter) {
+    await withServer(
+      work,
+      (origin) => navigationCheck('development, navigation from a page of Angular', origin, true),
+      { PLAIN: '1' },
+    );
+  }
 } catch (error) {
   check('run', false, error instanceof Error ? error.message : String(error));
 }
@@ -277,11 +300,11 @@ async function freePort() {
   });
 }
 
-async function withServer(dir, body) {
+async function withServer(dir, body, env = {}) {
   const port = await freePort();
   const server = spawn('node', ['dist/fixture/server/server.mjs'], {
     cwd: dir,
-    env: { ...process.env, PORT: String(port), NG_ALLOWED_HOSTS: 'localhost' },
+    env: { ...process.env, PORT: String(port), NG_ALLOWED_HOSTS: 'localhost', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -404,8 +427,8 @@ async function checkResponses(origin) {
  * A navigation inside the running app. With the platform router, the browser hydrates
  * the page the server rendered for it; without, it renders the page itself.
  */
-async function navigationCheck(name, origin, devMode) {
-  const report = await checkNavigation(`${origin}/`, ['/next/1?from=home', '/next/2'], {
+async function navigationCheck(name, origin, devMode, from = '/') {
+  const report = await checkNavigation(origin + from, ['/next/1?from=home', '/next/2'], {
     waitMs: 5000,
   });
   const problems = [];

@@ -97,12 +97,12 @@ would be without the package, so nothing breaks where it does not apply; see
 
 - **Angular 21.2.13 or later, or 22.** Older versions cannot start an app on a
   server without its root component.
-- **Pages that come from this project's renderer**, through any runtime's
-  setup. It gives the templates in a page
-  [names that are the same in every render](../concepts/internals.md#template-names),
-  and that is what lets markup from a later request fit a page that is already
-  open.
 - **`provideClientHydration()`**, as for any server-rendered Angular app.
+- **A server that can answer a click.** It runs your Angular app, and has one
+  function in front of the page handler.
+
+It does not need streaming or one of this project's adapters. The first page can
+be rendered by Angular itself, prerendered, or streamed.
 
 ## See it
 

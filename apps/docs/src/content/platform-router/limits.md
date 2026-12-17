@@ -89,6 +89,17 @@ The status of the `/_fragment/…` response narrows down `no fragment`:
   [Pass the request to the app](routes.md#pass-the-request-to-the-app) has a
   handler that does.
 
+### Prerendered pages
+
+- **A tab that started from the app's empty shell does not hydrate.** On a host
+  without a server, a visitor who arrives on a route that was not prerendered
+  gets every page rendered by the browser, with `hydration is off`.
+- **A page's file is the same for every query**, and holds data as old as the
+  build.
+- **A page NgStream streams is not cut.**
+  [`fetchFragmentFromPage`](../api/fetch-fragment-from-page.md) is for pages
+  Angular rendered whole.
+
 ### Over time
 
 - **Stylesheets travel with every fragment**, whether the browser has them or

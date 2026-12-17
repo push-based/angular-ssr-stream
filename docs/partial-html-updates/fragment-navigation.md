@@ -1092,6 +1092,103 @@ Not run: a route reached through `loadChildren` with resources, two marked
 routes in one URL (parent and child), and Angular 22.2 (the run was on
 22.3.0-rc.0).
 
+## 13. A fragment from a prerendered page
+
+_2026-12-17, issue 187._
+
+A fragment is rendered when it is asked for. An app that prerenders its pages
+has their HTML as files already, and one that is served as files only had no
+fragments at all (setup said so). `fetchFragmentFromPage`, as the
+`FRAGMENT_LOADER`, fetches the page's own document and cuts the fragment out
+of it (`fragmentOfPage()` in `client/page-fragment.ts`). Nothing changes on a
+server, and nothing is added to a build.
+
+### The cut
+
+A page's document holds what `renderFragment()` returns:
+
+- **The markup** is the element after `<platform-router-outlet>`: the outlet
+  inserts the page as its next sibling, as `RouterOutlet` does. An element
+  without `ngh` there, or none, means no server rendered the page: the CLI's
+  `index.csr.html`, which a static host sends for routes it has no file for.
+- **Hydration data** is in `<script id="ng-state">` under `__nghData__`, for
+  the whole page. The `ngh` attributes are positions in that list. The cut
+  takes the views its elements refer to, in the order it meets them, and
+  rewrites the attributes to the new positions, so the fragment counts from
+  zero as one from the server does; `adopt()` then moves them up as ever.
+  `@defer` blocks are kept by the anchors (`<!--ngh=dN-->`) and `ngb`
+  attributes in the markup, with the blocks they are in.
+- **The rest of the transfer state** goes along whole: the HTTP answers, and
+  the values of route resources (section 12). It is the page's, so it can hold
+  what the root component asked for too.
+- **Event types** are read off the `jsaction` attributes in the markup. The
+  page lists them in an inline script, for the whole document.
+- **Stylesheets** are the `ng-app-id` ones in `<head>`, as on the server.
+
+The page has to have named templates (section 2.5), which it has when the
+platform router is in the app: `PlatformRouter` names them for a page Angular
+renders, prerendering included.
+
+### Which routes
+
+The loader asks for the page's URL. For a route that is not prerendered, a
+server would render a whole page for it, and a static host sends the shell. So
+the routes say which they are, with what section 10 added and nothing new:
+`providePlatformRouter({ renderOn: 'browser' })`, and
+`data: renderOn('server')` on the prerendered routes. `app.routes.server.ts`
+has the same list as `RenderMode.Prerender`, but it is the server's file. The
+CLI writes `prerendered-routes.json` next to the `browser` folder, where no
+host serves it.
+
+### A page of another build
+
+A page carries no build id. What tells builds apart is the scripts a page
+starts with (`script[type=module][src]`): the CLI names them by their content,
+so two builds share none. A fetched page that shares none with the document is
+not used. With `outputHashing` off, and in a dev server, all builds have
+`main.js` and nothing is told apart.
+
+### Checks
+
+A development build of the example with `prerender-check.patch` (the packing
+list prerendered and marked, the app's `renderOn` `'browser'`, and a
+`@defer (hydrate when …)` block on the page), headless Chrome, two rounds,
+console empty (`prerender-check.mjs`).
+
+Served by its own server (`node …/server/server.mjs`):
+
+| Step                                | Asked           | Result                                                             |
+| ----------------------------------- | --------------- | ------------------------------------------------------------------ |
+| From `/trail/1` to the packing list | `/packing-list` | `fragment`, 3 to 6 ms, the host `hydrated`, decided by `route`     |
+| A checkbox on it                    |                 | Counts. The `@defer` block is still the server's                   |
+| A second checkbox                   |                 | The block hydrates, and its own listener works                     |
+| To the list                         | `/api/trails`   | `client`, `browser asked for`, decided by `app`. No document asked |
+
+Served as files (`static-server.mjs`: files, a directory's `index.html`, the
+shell for everything else; no API):
+
+| Step                                                           | Result                                              |
+| -------------------------------------------------------------- | --------------------------------------------------- |
+| The packing list loaded, to the list, back to the packing list | `fragment`, the host `hydrated`, the block as above |
+| The same after the file's `main.js` was renamed in its HTML    | `client`, `no fragment`                             |
+| The list loaded (the shell), to the packing list               | `client`, `hydration is off`                        |
+
+Before the app was configured that way, the loader alone on `ng serve`, where
+every document is rendered when it is asked for: the list, a trail with its
+nested outlet and its tab, the packing list and a trail by URL were all
+`fragment` and `hydrated`, with no request to the API (the HTTP answers and the
+resource's value came out of `ng-state`).
+
+A production build of the same (`main-F4BVY6YX.js`, `PROD=1`), with its server
+and as files, two rounds each: the same results, without the `hydrated` mark,
+which only a development build has. The page of another build was made there
+by renaming that hashed script in the file.
+
+Not run: the loader that takes prerendered pages from their files and the rest
+from the fragment handler (each half ran, not the two in one app); a page
+NgStream streams, which the docs rule out by what a stream is, not by a run;
+and a real static host.
+
 ## Not verified / open
 
 - A redirect on the server that the browser's router does not make, a Trusted
@@ -1143,6 +1240,7 @@ each step left on the page; each file's first lines say what to start.
 | `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                  | 8.7     |
 | `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`    | 9       |
 | `transfer-resources-check.mjs` | The example app with its patch: route resources to the browser and the server | 12      |
+| `prerender-check.mjs`          | A build of the example with its patch: fragments cut out of prerendered pages | 13      |
 
 Judge hydration in dev mode: only there does Angular validate node matches and
 mark each element (`element.__ngDebugHydrationInfo__.status`). Repeat every

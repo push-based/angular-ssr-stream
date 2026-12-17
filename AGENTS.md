@@ -96,6 +96,8 @@ together; the short version:
   `platformRoutes()` and in `providePlatformRouter()`, asked in that order.
   `transferResources()` around a route's `resources` sends their values with
   the server's HTML, and to the server when asked (`toServer`).
+  `fetchFragmentFromPage`, as the `FRAGMENT_LOADER`, cuts a fragment out of a
+  prerendered page's own file, so no server renders for a click.
   `apps/demos/movies` uses it, and
   `apps/demos/platform-router` (`pnpm dev:platform-router`, deployed by CI like the other
   demos) shows it with an in-process fake API.

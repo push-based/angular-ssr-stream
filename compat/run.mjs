@@ -21,7 +21,7 @@ import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { checkInBrowser, checkNavigation } from './browser.mjs';
+import { checkCached, checkInBrowser, checkNavigation } from './browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -176,7 +176,9 @@ try {
         '/static',
       );
     }
+    await cacheCheck('production', origin, false);
   });
+  await withServer(work, checkCacheKeys, { SSR_CACHE_CHECK_RATE: '1' });
   if (withPlatformRouter) {
     // Pages that Angular renders itself, not this library's renderer.
     await withServer(
@@ -195,6 +197,7 @@ try {
       }
     }
     await navigationCheck('development, navigation', origin, true);
+    await cacheCheck('development', origin, true);
   });
   if (withPlatformRouter) {
     await withServer(
@@ -249,9 +252,10 @@ function serverConfig(major) {
     imports,
     "import { appConfig } from './app.config';",
     "import { serverRoutes } from './app.routes.server';",
+    "import { ssrCache } from '../ssr-cache';",
     '',
     'const serverConfig: ApplicationConfig = {',
-    `  providers: [${providers}],`,
+    `  providers: [${providers}, ssrCache],`,
     '};',
     '',
     'export const config = mergeApplicationConfig(appConfig, serverConfig);',
@@ -277,7 +281,7 @@ function plainNavigation() {
 function packPackages(out) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const name of ['core', 'adapters/angular-cli', 'platform-router']) {
+  for (const name of ['core', 'adapters/angular-cli', 'platform-router', 'ssr-cache']) {
     const dir = join(root, 'packages', name);
     run('pnpm', ['run', 'build'], dir);
     run('pnpm', ['pack', '--pack-destination', out], dir);
@@ -450,6 +454,80 @@ async function navigationCheck(name, origin, devMode, from = '/') {
   if (report.back !== true) problems.push('the first page did not come back');
   if (report.errors.length > 0) problems.push(...report.errors);
   check(`browser, ${name}`, problems.length === 0, problems.join('; '));
+}
+
+/** The server render cache's counts, over every store the server has. */
+async function cacheStats(origin) {
+  const stores = await (await fetch(`${origin}/cache-stats`)).json();
+  const sum = (name) => stores.reduce((total, stats) => total + stats[name], 0);
+  return {
+    reused: sum('reused'),
+    rendered: sum('rendered'),
+    checked: sum('checked'),
+    different: sum('different'),
+  };
+}
+
+/**
+ * A page whose parts the server has kept: it has to write them instead of
+ * rendering them, and the browser has to hydrate them as if it had not.
+ */
+async function cacheCheck(name, origin, devMode) {
+  // Once to have them rendered and kept.
+  await timedFetch(`${origin}/cached`);
+  const before = await cacheStats(origin);
+  const { text } = await timedFetch(`${origin}/cached`);
+  const after = await cacheStats(origin);
+  check(
+    `GET /cached, ${name}: both parts are reused`,
+    after.reused - before.reused === 2 && after.rendered === before.rendered,
+    JSON.stringify({ before, after }),
+  );
+  check(
+    `GET /cached, ${name}: their markup is in the response`,
+    (text.match(/<app-part/g) ?? []).length === 2 &&
+      (text.match(/<app-inner-part/g) ?? []).length === 6 &&
+      !/ssrc[:-]|ngskiphydration/.test(text),
+  );
+
+  for (const attempt of [1, 2]) {
+    const report = await checkCached(`${origin}/cached`, { waitMs: 5000 });
+    const problems = [];
+    for (const part of ['shell', 'chunk']) {
+      const { added, removed, inner, debugStatus, click } = report[part];
+      if (added !== 1 || removed !== 0 || inner !== 3)
+        problems.push(`${part}: ${added} added, ${removed} removed, ${inner} inside`);
+      if (devMode && debugStatus !== 'hydrated')
+        problems.push(`${part}: Angular's hydration status: ${debugStatus}`);
+      // The shell's was clicked before Angular was there.
+      const expected = part === 'shell' ? '1 -> 2' : '0 -> 1';
+      if (click !== expected) problems.push(`${part}: click: ${click}`);
+    }
+    if (report.errors.length > 0) problems.push(...report.errors);
+    check(`browser, ${name}, /cached load ${attempt}`, problems.length === 0, problems.join('; '));
+  }
+}
+
+/** With every reuse checked: a key that says enough is quiet, one that does not is found. */
+async function checkCacheKeys(origin) {
+  for (let i = 0; i < 3; i++) {
+    await timedFetch(`${origin}/cached`);
+  }
+  const cached = await cacheStats(origin);
+  check(
+    'server render cache: a part that is the same each time passes the check',
+    cached.checked > 0 && cached.different === 0 && cached.reused === 0,
+    JSON.stringify(cached),
+  );
+  for (let i = 0; i < 3; i++) {
+    await timedFetch(`${origin}/leak`);
+  }
+  const { different } = await cacheStats(origin);
+  check(
+    'server render cache: a part its key does not describe is found',
+    different > 0,
+    `${different}`,
+  );
 }
 
 async function browserCheck(name, url, devMode) {

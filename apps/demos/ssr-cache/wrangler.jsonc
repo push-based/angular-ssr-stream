@@ -1,0 +1,19 @@
+/**
+ * The server render cache demo's Worker. Same setup as apps/demos/streaming:
+ * `html_handling: "none"` sends every navigation to the Worker, which renders
+ * it into `/index.html`. `/stats` says what the cache did so far.
+ */
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ngstream-ssr-cache-demo",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-09-07",
+  "assets": {
+    "binding": "ASSETS",
+    "html_handling": "none",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "upload_source_maps": true,
+}

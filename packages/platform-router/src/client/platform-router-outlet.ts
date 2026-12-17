@@ -4,9 +4,11 @@ import {
   type ComponentRef,
   Directive,
   type EnvironmentInjector,
+  EventEmitter,
   Injector,
   type OnDestroy,
   type OnInit,
+  Output,
   type Type,
   ViewContainerRef,
   createComponent,
@@ -20,6 +22,7 @@ import {
   type RouterOutletContract,
 } from '@angular/router';
 import { type AdoptedFragment, PLATFORM_ROUTER } from './platform-router';
+import { type BindableOutlet, INPUT_BINDER } from '../shared/input-binding';
 import type { FragmentPayload } from '../shared/protocol';
 
 /**
@@ -36,14 +39,33 @@ import type { FragmentPayload } from '../shared/protocol';
  * Without a fragment — the page load, a route the router reuses, a server that
  * did not answer — the component is created the way `RouterOutlet` creates it.
  *
+ * It has the outputs of `RouterOutlet`, and binds the route to the component's
+ * inputs when the application has `withComponentInputBinding()`.
+ *
  * Outlets inside the routed component stay `<router-outlet />`.
  */
 @Directive({ selector: 'platform-router-outlet' })
-export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDestroy {
+export class PlatformRouterOutlet
+  implements RouterOutletContract, BindableOutlet, OnInit, OnDestroy
+{
+  /** Emits the routed component when it was created. */
+  @Output('activate') readonly activateEvents = new EventEmitter<unknown>();
+  /** Emits the routed component when it was destroyed. */
+  @Output('deactivate') readonly deactivateEvents = new EventEmitter<unknown>();
+  /** Emits the routed component when a `RouteReuseStrategy` put it back. */
+  @Output('attach') readonly attachEvents = new EventEmitter<unknown>();
+  /** Emits the routed component when a `RouteReuseStrategy` took it out to keep it. */
+  @Output('detach') readonly detachEvents = new EventEmitter<unknown>();
+
+  /** Without it the router warns that this outlet leaves the inputs unset. */
+  readonly supportsBindingToComponentInputs = INPUT_BINDER === undefined ? undefined : true;
+
   private readonly location = inject(ViewContainerRef);
   private readonly contexts = inject(ChildrenOutletContexts);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly fragments = inject(PLATFORM_ROUTER);
+  private readonly inputBinder =
+    INPUT_BINDER === undefined ? null : inject(INPUT_BINDER, { optional: true });
   /** A fragment is what the root outlet shows; an outlet further down never takes one. */
   private readonly isRoot =
     this.contexts === inject(ApplicationRef).injector.get(ChildrenOutletContexts);
@@ -53,6 +75,10 @@ export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDes
 
   get isActivated(): boolean {
     return this.activated !== null;
+  }
+
+  get activatedComponentRef(): ComponentRef<unknown> | null {
+    return this.activated;
   }
 
   get component(): object | null {
@@ -85,6 +111,7 @@ export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDes
     if (this.contexts.getContext(PRIMARY_OUTLET)?.outlet === this) {
       this.contexts.onChildOutletDestroyed(PRIMARY_OUTLET);
     }
+    this.inputBinder?.unsubscribeFromRouteData(this);
   }
 
   activateWith(activatedRoute: ActivatedRoute, environmentInjector: EnvironmentInjector): void {
@@ -119,7 +146,10 @@ export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDes
         injector,
         environmentInjector,
       });
+    // Before the first change detection, so a required input is there for it.
+    this.inputBinder?.bindActivatedRouteToOutletComponent(this, this.location.injector);
     this.changeDetector.markForCheck();
+    this.activateEvents.emit(this.activated.instance);
   }
 
   deactivate(): void {
@@ -128,9 +158,11 @@ export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDes
       return;
     }
 
+    this.inputBinder?.unsubscribeFromRouteData(this);
     this.activated = null;
     this.route = null;
     activated.destroy();
+    this.deactivateEvents.emit(activated.instance);
   }
 
   detach(): ComponentRef<unknown> {
@@ -142,6 +174,7 @@ export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDes
     this.location.detach();
     this.activated = null;
     this.route = null;
+    this.detachEvents.emit(activated.instance);
     return activated;
   }
 
@@ -149,6 +182,8 @@ export class PlatformRouterOutlet implements RouterOutletContract, OnInit, OnDes
     this.activated = ref;
     this.route = activatedRoute;
     this.location.insert(ref.hostView);
+    this.inputBinder?.bindActivatedRouteToOutletComponent(this, this.location.injector);
+    this.attachEvents.emit(ref.instance);
   }
 
   /**

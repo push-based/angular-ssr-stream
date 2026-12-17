@@ -70,9 +70,9 @@ cannot be rendered with it.
  export class App {}
 ```
 
-Outlets inside a page stay `<router-outlet />`. The two are not the same in
-everything: if your root outlet has `(activate)` on it, or your pages take route
-parameters as inputs, read [what it supports](outlet.md#what-it-supports) first.
+Outlets inside a page stay `<router-outlet />`. `(activate)` and the other
+outputs keep working, and so does `withComponentInputBinding()`. Named outlets and
+`[routerOutletData]` do not: see [what it supports](outlet.md#what-it-supports).
 
 ## 3. Answer fragment requests
 

@@ -184,8 +184,16 @@ const ref = createComponent(component, { hostElement: host, environmentInjector,
 viewContainer.insert(ref.hostView);
 ```
 
-Left out of this version: named outlets, the `activate`/`deactivate` outputs,
-and `withComponentInputBinding()` (its binder is not exported).
+Left out of this version: named outlets and `routerOutletData`.
+
+The outputs of `RouterOutlet` and `withComponentInputBinding()` were left out at
+first and added on 2026-12-17. The router's input binder is not exported, but its
+token can be read off the providers the feature returns, as for the transfer
+cache's options. It is written against an outlet's `activatedComponentRef`,
+`activatedRoute` and `isActivated`, so the server's fragment render, which has no
+outlet, passes it an object with those. Angular 21 and 22 differ in the binder's
+second parameter and in how the feature lists its providers; the compatibility
+matrix covers both.
 
 ### 2.4 The client data: one list, shared with the stream
 

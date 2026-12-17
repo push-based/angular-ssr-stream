@@ -5,7 +5,7 @@ import {
   withEventReplay,
   withIncrementalHydration,
 } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 import { routes } from './app.routes';
 import { FakeBackend } from './backend';
@@ -15,7 +15,7 @@ import { navigationRoutes } from './navigation';
 export const appConfig: ApplicationConfig = {
   providers: [
     changeDetection,
-    provideRouter(navigationRoutes(routes)),
+    provideRouter(navigationRoutes(routes), withComponentInputBinding()),
     provideHttpClient(withFetch(), withInterceptors([streamHttpInterceptor])),
     { provide: HttpBackend, useExisting: FakeBackend },
     // On by default from Angular 22; 19 to 21 need it spelled out.

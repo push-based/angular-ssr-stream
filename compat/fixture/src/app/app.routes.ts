@@ -10,7 +10,7 @@ export const routes: Routes = [
   { path: 'teapot', component: Page },
   { path: 'static', component: Page },
   { path: 'csr', component: Page },
-  { path: 'next', component: NextPage },
+  { path: 'next/:id', component: NextPage, data: { heading: 'The next page' } },
   { path: 'old', redirectTo: 'teapot' },
   { path: '**', component: NotFound },
 ];

@@ -16,15 +16,15 @@ readonly navigation = inject(PLATFORM_ROUTER).last;
 // { url: '/movie/8', source: 'client', reason: 'route reused' }
 ```
 
-| `reason`              | What happened                                                                                              | What to do                                                                                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `first navigation`    | It was the page load. Its own HTML was hydrated                                                            | Nothing                                                                                              |
-| `route reused`        | The router kept the component, as from `/movie/7` to `/movie/8`. It loads its new data itself              | Nothing: there is no new component to render                                                         |
-| `browser asked for`   | The link, or the app's default, says `renderOn: 'browser'`                                                 | Nothing, if that was meant; see [Choose who renders a page](navigation.md#choose-who-renders-a-page) |
-| `hydration is off`    | Angular is not hydrating this page                                                                         | Add `provideClientHydration()`, and check that the server rendered the page                          |
-| `templates not named` | The page was not rendered by this project's renderer                                                       | Serve pages through your [runtime's setup](../getting-started/installation.md#install)               |
-| `no fragment`         | The server had none, is of another build, ended up at another URL, failed, or took longer than ten seconds | Open the `/_fragment/…` request: see the table below                                                 |
-| `not adopted`         | A fragment came, but it did not fit what the browser was about to show                                     | Compare what the route leads to on the server and in the browser                                     |
+| `reason`              | What happened                                                                                                         | What to do                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `first navigation`    | It was the page load. Its own HTML was hydrated                                                                       | Nothing                                                                                              |
+| `route reused`        | The router kept the component, as from `/movie/7` to `/movie/8`, or a `RouteReuseStrategy` put back one it had stored | Nothing: there is no new component to render                                                         |
+| `browser asked for`   | The link, or the app's default, says `renderOn: 'browser'`                                                            | Nothing, if that was meant; see [Choose who renders a page](navigation.md#choose-who-renders-a-page) |
+| `hydration is off`    | Angular is not hydrating this page                                                                                    | Add `provideClientHydration()`, and check that the server rendered the page                          |
+| `templates not named` | The page was not rendered by this project's renderer                                                                  | Serve pages through your [runtime's setup](../getting-started/installation.md#install)               |
+| `no fragment`         | The server had none, is of another build, ended up at another URL, failed, or took longer than ten seconds            | Open the `/_fragment/…` request: see the table below                                                 |
+| `not adopted`         | A fragment came, but it did not fit what the browser was about to show                                                | Compare what the route leads to on the server and in the browser                                     |
 
 The status of the `/_fragment/…` response narrows down `no fragment`:
 
@@ -56,8 +56,8 @@ The status of the `/_fragment/…` response narrows down `no fragment`:
   nested blocks too. Angular sets up the idle, timer, viewport, immediate, hover
   and interaction triggers once, when the app starts, and not for a fragment: a
   block with only one of those stays inert.
-- **The primary outlet.** Named outlets, the `(activate)` family of outputs and
-  `withComponentInputBinding()` are not supported in the root outlet. They are in
+- **The primary outlet.** Named outlets and `[routerOutletData]` are not supported
+  in the root outlet. They are in
   a page's own `<router-outlet />`. [What it supports](outlet.md#what-it-supports)
   has the whole list, and what to do instead.
 - **`withEnabledBlockingInitialNavigation()` does not work with it.** Without a

@@ -5,31 +5,45 @@ import { RenderOnLink } from '@push-based/ngstream-platform-router';
 ```ts title="Signature"
 @Directive({ selector: '[routerLink][renderOn]' })
 class RenderOnLink {
-  readonly renderOn: InputSignal<'server' | 'browser' | null | undefined>; // required
+  readonly renderOn: InputSignal<'server' | 'browser' | RenderOnRule | null | undefined>; // required
 }
 ```
 
 ## Inputs
 
-| Input      | Type                                         | Description                                                          |
-| ---------- | -------------------------------------------- | -------------------------------------------------------------------- |
-| `renderOn` | `'server' \| 'browser' \| null \| undefined` | Who renders the page. `null` and `undefined` leave it to the default |
+| Input      | Type                                                                                  | Description                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `renderOn` | `'server' \| 'browser' \|` [`RenderOnRule`](render-on-rule.md) `\| null \| undefined` | Who renders the page, or a rule that says so. `null` and `undefined` leave it to the others |
 
-The default is what [`platformRoutes()`](platform-routes.md) was given: `'server'`,
-unless you say otherwise.
+A link is asked first. When it says nothing, the route decides, then the outlet,
+then the app: [Choose who renders a page](../platform-router/navigation.md#choose-who-renders-a-page).
 
 ## Usage
 
-### Leave one page to the browser
+### Decide for one link
 
-A page with no data gains nothing from a fragment. Import the directive next to
-`RouterLink`, and say so on the link:
+Import the directive next to `RouterLink`, and say on the link who renders its
+page:
 
-<!-- code ../../../../examples/platform-router/src/app/app.ts -->
+```ts title="src/app/pages/trail-list.ts"
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { RenderOnLink } from '@push-based/ngstream-platform-router';
+
+@Component({
+  selector: 'app-trail-list',
+  imports: [RenderOnLink, RouterLink],
+  template: `<a routerLink="/trail/1" renderOn="browser">Larch Saddle</a>`,
+})
+export class TrailList {}
+```
+
+When every link to a page would say the same, say it once,
+[on the route](render-on.md#say-it-for-a-route).
 
 ### Choose while the app runs
 
-Bind it. With `null`, the link goes by the default again:
+Bind it. With `null`, the link leaves it to the route, the outlet and the app again:
 
 ```ts title="src/app/pages/trail-list.ts"
 @Component({
@@ -39,6 +53,22 @@ Bind it. With `null`, the link goes by the default again:
 })
 export class TrailList {
   protected readonly slow = signal(false);
+}
+```
+
+### Give a rule
+
+Bind a [rule](render-on-rule.md) from a property of the component. It is asked
+when the link is clicked:
+
+```ts title="src/app/pages/trail-list.ts"
+@Component({
+  selector: 'app-trail-list',
+  imports: [RenderOnLink, RouterLink],
+  template: `<a routerLink="/trail/1" [renderOn]="untilLoaded">Larch Saddle</a>`,
+})
+export class TrailList {
+  protected readonly untilLoaded = serverUntilLoaded;
 }
 ```
 
@@ -59,9 +89,9 @@ warning is logged.
   does nothing, and the template still compiles.
 - **`'server'` is a preference.** Where the server has no fragment, the browser
   renders the page.
-- **Back and forward follow no link**, so they go by the default.
+- **Back and forward follow no link**, so they go by the route, the outlet and the app.
 
 ## See also
 
 - [Choose who renders a page](../platform-router/navigation.md#choose-who-renders-a-page)
-- [`renderOn()`](render-on.md), for a navigation started in code
+- [`renderOn()`](render-on.md), for a route and for a navigation started in code

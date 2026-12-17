@@ -52,11 +52,21 @@ export default {
 };
 ```
 
-A link can say who renders its page, with `RenderOnLink` in the component's
-`imports`:
+`renderOn` says who renders a page: `'server'`, `'browser'`, or a rule that
+decides when the navigation starts. A link, a route, the outlet and the app's
+config all take it, and the most specific one wins:
 
 ```html
+<!-- With RenderOnLink in the component's imports -->
 <a routerLink="/trail/3" renderOn="browser">Larch Saddle</a>
+```
+
+```ts
+// A route, in its data
+{ path: 'packing-list', component: PackingList, data: renderOn('browser') }
+
+// The app: the server, until the browser has a route's code
+providePlatformRouter({ renderOn: serverUntilLoaded });
 ```
 
 - [The docs](https://push-based.github.io/ngstream/docs/platform-router/overview):

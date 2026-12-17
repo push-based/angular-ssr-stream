@@ -9,7 +9,17 @@ export {
 } from './platform-router';
 export { PlatformRouterOutlet } from './platform-router-outlet';
 export { type PlatformRoutesOptions, platformRoutes } from './platform-routes';
-export { type RenderOn, RenderOnLink, renderOn } from './render-on';
+export { type PlatformRouterOptions, providePlatformRouter } from './provide-platform-router';
+export {
+  type RenderOn,
+  type RenderOnChoice,
+  RenderOnLink,
+  type RenderOnNavigation,
+  type RenderOnRule,
+  type RenderOnSource,
+  renderOn,
+  serverUntilLoaded,
+} from './render-on';
 export {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,

@@ -13,6 +13,7 @@ import {
   ViewContainerRef,
   createComponent,
   inject,
+  input,
 } from '@angular/core';
 import {
   ActivatedRoute,
@@ -24,6 +25,7 @@ import {
 import { type AdoptedFragment, PLATFORM_ROUTER } from './platform-router';
 import { type BindableOutlet, INPUT_BINDER } from '../shared/input-binding';
 import type { FragmentPayload } from '../shared/protocol';
+import type { RenderOnChoice } from './render-on';
 
 /**
  * The application's root outlet, in place of `<router-outlet />`.
@@ -48,6 +50,13 @@ import type { FragmentPayload } from '../shared/protocol';
 export class PlatformRouterOutlet
   implements RouterOutletContract, BindableOutlet, OnInit, OnDestroy
 {
+  /**
+   * Who renders the pages this outlet shows, when the navigation and the route
+   * do not say: `server`, `browser`, or a rule. `null` and `undefined` leave it
+   * to `platformRoutes()` and the app's providers.
+   */
+  readonly renderOn = input<RenderOnChoice | null | undefined>();
+
   /** Emits the routed component when it was created. */
   @Output('activate') readonly activateEvents = new EventEmitter<unknown>();
   /** Emits the routed component when it was destroyed. */
@@ -72,6 +81,8 @@ export class PlatformRouterOutlet
 
   private activated: ComponentRef<unknown> | null = null;
   private route: ActivatedRoute | null = null;
+  /** Takes this outlet's `renderOn` back from the platform router. */
+  private forgetRenderOn: (() => void) | null = null;
 
   get isActivated(): boolean {
     return this.activated !== null;
@@ -94,6 +105,9 @@ export class PlatformRouterOutlet
   }
 
   ngOnInit(): void {
+    if (this.isRoot) {
+      this.forgetRenderOn = this.fragments.outletRenderOn(this.renderOn);
+    }
     this.contexts.onChildOutletCreated(PRIMARY_OUTLET, this);
     // The router may have settled on a route before this outlet existed.
     const context = this.contexts.getContext(PRIMARY_OUTLET);
@@ -108,6 +122,7 @@ export class PlatformRouterOutlet
   }
 
   ngOnDestroy(): void {
+    this.forgetRenderOn?.();
     if (this.contexts.getContext(PRIMARY_OUTLET)?.outlet === this) {
       this.contexts.onChildOutletDestroyed(PRIMARY_OUTLET);
     }

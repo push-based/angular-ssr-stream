@@ -45,7 +45,8 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-For a single link, [`renderOn="browser"`](render-on-link.md) is simpler.
+To leave a page to the browser, [`renderOn`](../platform-router/navigation.md#choose-who-renders-a-page)
+is simpler: on a link, a route, the outlet or the app.
 
 ### Fetch a page ahead of the click
 

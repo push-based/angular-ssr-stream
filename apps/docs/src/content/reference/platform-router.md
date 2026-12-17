@@ -14,14 +14,17 @@ or later, or 22. It needs none of this project's adapters.
 
 From `@push-based/ngstream-platform-router`:
 
-| API                                                        | Description                                                          | Where it goes                        |
-| ---------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------ |
-| [`platformRoutes()`](../api/platform-routes.md)            | Wraps the routes, so that a navigation can be rendered by the server | `provideRouter()`, in the app config |
-| [`PlatformRouterOutlet`](../api/platform-router-outlet.md) | Marks where pages are shown                                          | The root component's template        |
-| [`RenderOnLink`](../api/render-on-link.md)                 | Says who renders the page a link leads to                            | On a `routerLink`                    |
-| [`renderOn()`](../api/render-on.md)                        | Says the same for a navigation started in code                       | The navigation's `info`              |
-| [`PLATFORM_ROUTER`](../api/platform-router.md)             | Tells what became of the latest navigation                           | `inject()`, anywhere                 |
-| [`FRAGMENT_LOADER`](../api/fragment-loader.md)             | Replaces how fragments are fetched                                   | The app config's providers           |
+| API                                                            | Description                                                          | Where it goes                           |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
+| [`platformRoutes()`](../api/platform-routes.md)                | Wraps the routes, so that a navigation can be rendered by the server | `provideRouter()`, in the app config    |
+| [`PlatformRouterOutlet`](../api/platform-router-outlet.md)     | Marks where pages are shown                                          | The root component's template           |
+| [`providePlatformRouter()`](../api/provide-platform-router.md) | Configures it for the app: who renders a page by default             | The app config's providers              |
+| [`renderOn()`](../api/render-on.md)                            | Says who renders a route's page, or one navigation's                 | A route's `data`, a navigation's `info` |
+| [`RenderOnLink`](../api/render-on-link.md)                     | Says who renders the page a link leads to                            | On a `routerLink`                       |
+| [`RenderOnRule`](../api/render-on-rule.md)                     | A function that decides who renders, for each navigation             | Wherever `renderOn` takes a value       |
+| [`serverUntilLoaded`](../api/server-until-loaded.md)           | A rule: the server, until the browser has the route's code           | Wherever `renderOn` takes a value       |
+| [`PLATFORM_ROUTER`](../api/platform-router.md)                 | Tells what became of the latest navigation                           | `inject()`, anywhere                    |
+| [`FRAGMENT_LOADER`](../api/fragment-loader.md)                 | Replaces how fragments are fetched                                   | The app config's providers              |
 
 ## On the server
 

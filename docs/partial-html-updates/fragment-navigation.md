@@ -836,6 +836,88 @@ navigation check passed, which it only does when the page came as a fragment.
 What it does not do: a link to the route that is already there still keeps the
 component, so `renderOn="server"` gets no fragment from one trail to the next.
 
+## 10. Who renders a page: more places, and rules
+
+_2026-12-17, issue 184._
+
+Section 9 had two places to say who renders a page, a link and the app's
+default, and two answers, fixed when written. Three things were missing: a
+route could not say it, nothing could be bound where the outlet is, and nothing
+could decide at the time of the click.
+
+| Where              | How                                         | `decidedBy`  |
+| ------------------ | ------------------------------------------- | ------------ |
+| One navigation     | `renderOn` on a link, `info: renderOn(…)`   | `navigation` |
+| A route            | `data: renderOn(…)`                         | `route`      |
+| The root outlet    | `<platform-router-outlet [renderOn]="…" />` | `outlet`     |
+| The list of routes | `platformRoutes(routes, { renderOn })`      | `routes`     |
+| The app            | `providePlatformRouter({ renderOn })`       | `app`        |
+| Nobody             | The server                                  | `default`    |
+
+They are asked in that order, and the first answer wins. Each takes `'server'`,
+`'browser'` or a rule: `(navigation) => 'server' | 'browser' | null | undefined`,
+called in the app's injection context when the navigation reaches the resolver
+of section 2.2. `null`, `undefined`, anything else and a rule that throws are
+no answer, and the next place is asked. The report (`PLATFORM_ROUTER.last()`)
+says which place answered.
+
+**The route's choice is in its `data`, under the symbol `info` uses**, so one
+function, `renderOn()`, makes both. It is read from `routeConfig.data` of each
+route from the last one in the primary outlet up to the root, not from the
+snapshot's merged `data`: Angular hands a parent's data to a child only when
+the parent has no component or no path (or with
+`paramsInheritanceStrategy: 'always'`), and who renders a layout's children
+should not depend on that. Input binding does not see it: the binder goes
+through `Object.keys(data)`, which leaves symbols out
+(`RoutedComponentInputBinder` in 22.3.0-rc.0's `_router-chunk.mjs`).
+
+**The outlet hands the platform router a reader for its input** when it is
+created, and takes it back when destroyed. The decision is made in the
+resolver, before the outlet is asked to show anything, so the outlet cannot
+make it itself.
+
+**`loaded`, for `serverUntilLoaded`.** The router emits `RouteConfigLoadEnd`
+with the route, for `loadChildren` and for `loadComponent`, and for what a
+preloading strategy loads (`RouterConfigLoader` in the same file calls one
+listener for all of them). The platform router keeps, per route, the id of the
+navigation that was going on then. A route counts as loaded when it has an
+entry from another navigation than the current one: the children of a
+`loadChildren` route are loaded during recognition, before resolvers, so in the
+navigation that first needs them they are there and must still count as not
+loaded. Angular keeps the same fact in `route._loadedComponent` and
+`_loadedRoutes`, which are private.
+
+What it cannot know: a route loaded before the platform router existed. It is
+created with the root outlet, which is before the first navigation in an app
+that bootstraps normally.
+
+### Checks
+
+`apps/examples/platform-router` on `ng serve`, headless Chrome, with
+`render-on-rules-check.mjs` and the hooks its header shows put into the app for
+the run (a rule in each of the five places that asks a global). Two rounds,
+console empty apart from the one error the check provokes:
+
+| Case                                                                                                      | Result                                  |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Nobody says                                                                                               | a fragment, `default`                   |
+| App says `browser`                                                                                        | the browser, `app`, no request          |
+| App `browser`, link `renderOn="server"`                                                                   | a fragment, `navigation`                |
+| App `browser`, `platformRoutes()` `server`                                                                | a fragment, `routes`                    |
+| `platformRoutes()` `server`, outlet `browser`                                                             | the browser, `outlet`                   |
+| Outlet `browser`, route `server`                                                                          | a fragment, `route`                     |
+| Route `server`, link rule `browser`                                                                       | the browser, `navigation`               |
+| Back from there, then forward                                                                             | `default` for `/`, `route` for the page |
+| Link `null`, route `undefined`, outlet a string that is neither, `platformRoutes()` throws, app `browser` | the browser, `app`, one error logged    |
+| `loaded`: first click to a lazy route                                                                     | `false`, a fragment                     |
+| `loaded`: to a route with `component`                                                                     | `true`, the browser                     |
+| `loaded`: the lazy route again, by link and by `router.navigate()`                                        | `true`, the browser                     |
+| `loaded`: a `loadChildren` route, first and second time                                                   | `false`, then `true`                    |
+
+Not run: an Angular version other than 22.3.0-rc.0, a production build, and a
+preloading strategy. The compat matrix still checks one navigation, with
+nothing said.
+
 ## Not verified / open
 
 - A redirect on the server that the browser's router does not make, a Trusted

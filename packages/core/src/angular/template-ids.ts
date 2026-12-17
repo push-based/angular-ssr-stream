@@ -52,7 +52,7 @@ let warned = false;
  * It never fails a render. It reads Angular's private view arrays, and if a
  * release of Angular lays them out some other way, the templates keep the
  * names Angular gives them: the page hydrates as it always did, and what goes
- * by stable names (fragment navigation) finds that they are not there.
+ * by stable names (the platform router) finds that they are not there.
  */
 export function nameTemplates(appRef: ApplicationRef): void {
   try {

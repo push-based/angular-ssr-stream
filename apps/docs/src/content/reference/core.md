@@ -259,5 +259,5 @@ the server itself. A page does not need them: `createStreamingHandler()` and
   a `hydrate when` block.
 
 They read Angular's internals and are exported for
-[`@push-based/ngstream-fragments`](fragments.md). Treat them as
+[`@push-based/ngstream-platform-router`](platform-router.md). Treat them as
 unstable.

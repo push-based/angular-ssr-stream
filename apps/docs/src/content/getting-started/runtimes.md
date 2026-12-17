@@ -1,5 +1,5 @@
 Each of these is one page with the whole setup, from the app config to running
-it. That is streaming. [Fragment navigation](../fragments/setup.md) is set up
+it. That is streaming. [The platform router](../platform-router/setup.md) is set up
 after it, with a page of its own.
 
 <!-- figure runtimes -->

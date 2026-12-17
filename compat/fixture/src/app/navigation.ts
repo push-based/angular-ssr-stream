@@ -1,15 +1,15 @@
-// What differs between an app with fragment navigation and one without.
-// `@push-based/ngstream-fragments` needs Angular 21; for older
+// What differs between an app with the platform router and one without.
+// `@push-based/ngstream-platform-router` needs Angular 21; for older
 // versions run.mjs puts the plain router in this file's place.
 import { inject } from '@angular/core';
-import { FRAGMENT_CLIENT } from '@push-based/ngstream-fragments';
+import { PLATFORM_ROUTER } from '@push-based/ngstream-platform-router';
 
 export {
-  FragmentOutlet as Outlet,
-  fragmentRoutes as navigationRoutes,
-} from '@push-based/ngstream-fragments';
+  PlatformRouterOutlet as Outlet,
+  platformRoutes as navigationRoutes,
+} from '@push-based/ngstream-platform-router';
 
-export const outlet = '<fragment-outlet />';
+export const outlet = '<platform-router-outlet />';
 
 /** A function that says what became of the latest navigation. */
-export const injectLastNavigation = () => inject(FRAGMENT_CLIENT).last;
+export const injectLastNavigation = () => inject(PLATFORM_ROUTER).last;

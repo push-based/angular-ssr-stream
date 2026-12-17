@@ -3,7 +3,7 @@ Short answers, each with the page that has the long one.
 ## What is in this project?
 
 Three things around server rendering: [streaming](../streaming/overview.md) for
-the first load, [fragment navigation](../fragments/overview.md) for the clicks
+the first load, [the platform router](../platform-router/overview.md) for the clicks
 after it, and the [server render cache](../caching/overview.md) for the next visitor. The
 first works, the second is experimental, and the third is a prototype with
 nothing to install. See the [Introduction](../getting-started/introduction.md).
@@ -48,7 +48,7 @@ Judge it on what has been checked:
 - **ngp is a prototype**, pinned to an Angular release candidate. The Angular
   CLI setup doesn't use it.
 - **It uses private Angular APIs**, and supports only the versions CI checks.
-- **Fragment navigation is experimental**, and its API may change.
+- **The platform router is experimental**, and its API may change.
 
 [Going to production](../guides/production.md) has what to settle first.
 
@@ -71,14 +71,14 @@ the server is in development; see the
 
 No. Streaming is about the page load. On a click inside the app the browser
 renders the next page, as in any Angular app, or the server renders it as a
-fragment if you set up [fragment navigation](../fragments/overview.md). A
+fragment if you set up [the platform router](../platform-router/overview.md). A
 fragment is sent whole for now.
 
 ## Do I need fragments to stream, or the other way round?
 
-Streaming works without fragments. Fragments need pages that come from this
+Streaming works without the platform router, which needs pages that come from this
 project's renderer, so set up streaming first. See
-[What it needs](../fragments/overview.md#what-it-needs).
+[What it needs](../platform-router/overview.md#what-it-needs).
 
 ## Are fragments like HTMX or Hotwire?
 

@@ -76,7 +76,7 @@ the rules, and [Data and failures](data.md) what counts as data.
   [Status codes and redirects](../guides/production.md#status-codes-and-redirects).
 - **Later pages are not streamed.** This is about the first load. What happens
   on a click inside the app is Angular's own navigation, or
-  [a fragment](../fragments/overview.md).
+  [a fragment](../platform-router/overview.md).
 - **A streamed page is rendered for every request.** It is sent with
   `Cache-Control: no-store`. Keeping rendered parts between requests is what
   the [server render cache](../caching/overview.md) is for.

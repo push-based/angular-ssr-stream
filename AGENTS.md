@@ -87,22 +87,23 @@ together; the short version:
   Nx and pnpm need it unique: `demo-<name>`, `example-<runtime>`
   (`pnpm nx build example-node`). A Worker's `name` in `wrangler.jsonc` is its
   public URL; do not change it to match.
-- **Fragment navigation (experimental)**: `packages/fragments`
-  (`@push-based/ngstream-fragments`) renders the routed component alone on a
-  client-side navigation and hydrates it: `fragmentRoutes()`, `<fragment-outlet />`
-  and `createFragmentHandler()`. `renderOn` on a `routerLink` chooses, per
+- **Platform router (experimental)**: `packages/platform-router`
+  (`@push-based/ngstream-platform-router`) renders the routed component alone on a
+  client-side navigation and hydrates it: `platformRoutes()`, `<platform-router-outlet />`
+  and `createPlatformRouterHandler()`. `renderOn` on a `routerLink` chooses, per
   link, between that and a render in the browser. `apps/demos/movies` uses it, and
-  `apps/demos/fragments` (`pnpm dev:fragments`, deployed by CI like the other
+  `apps/demos/platform-router` (`pnpm dev:platform-router`, deployed by CI like the other
   demos) shows it with an in-process fake API.
-  Both build with `fragmentsBuild()` in their `vite.config.ts`, which gives the
+  Both build with `platformRouterBuild()` in their `vite.config.ts`, which gives the
   browser bundle and the Worker one build id; a server of another build
-  answers a fragment request with `204`. It supports Angular from 21.2.13 on:
+  answers a fragment request with `204`. A fragment is what is sent, one
+  page's HTML with what hydration needs; the feature is the platform router. It supports Angular from 21.2.13 on:
   before that, `createApplication()` cannot be given a server platform. The
   compat matrix checks a navigation with it, and one with `<router-outlet />`
   on 19 and 20. What was measured and what does not work yet is in
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and the
   docs true when the package changes: the seven pages in
-  `apps/docs/src/content/fragments/`, and the API in `reference/fragments.md`.
+  `apps/docs/src/content/platform-router/`, and the API in `reference/platform-router.md`.
 - **Server render cache (in development)**: research and a prototype in
   `docs/component-ssr-cache/`, no package. The docs describe it as that
   (`apps/docs/src/content/caching/`): what was measured, what is designed and
@@ -147,8 +148,8 @@ together; the short version:
   `createStreamingHandler()` takes the root component, config and
   `loadTemplate`. Packages carry no Angular decorators (they are not compiled
   by Angular when published): provide services through an `InjectionToken`
-  with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/fragments` is
-  the one exception, for `<fragment-outlet />` and `renderOn`: its build runs `ngc` in partial
+  with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/platform-router` is
+  the one exception, for `<platform-router-outlet />` and `renderOn`: its build runs `ngc` in partial
   mode into `out-tsc/`, and `vp pack` bundles that.
 - **New runtime adapter**: a new `packages/adapters/<runtime>` named
   `@push-based/ngstream-<runtime>`, tagged `type:package` and
@@ -197,7 +198,7 @@ together; the short version:
   sources; do not reword them.
 - **Docs vs demo**: the demo shows (live streams, and what can only be seen in
   one); the docs explain. Their contents follow the features: streaming,
-  fragment navigation and the server render cache are an area each, next to a
+  the platform router and the server render cache are an area each, next to a
   start, the runtimes and going live. An area is a section of `DOCS` in `nav.ts`:
   a tab at the top, whose pages are the whole sidebar while the reader is in it,
   so a feature's background and API are with its guide. A section whose feature is not
@@ -227,7 +228,7 @@ together; the short version:
   there may depend on a request.
   The docs' home page is the exception to "the docs explain": it is
   the pitch, and the areas behind it hold everything else. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and the
-  three moments it makes fast: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (fragments) and the next
+  three moments it makes fast: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (the platform router) and the next
   visitor (server render cache, likewise its name; "caching" stays in the URLs). The README, the introduction, the footer, `page-head.ts` and
   `llms.ts` say the same; change them together. The first screen says it,
   with the two ways on (get started, the live demo), and shows the three next to

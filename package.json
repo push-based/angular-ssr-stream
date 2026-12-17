@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nx run demo-movies:dev",
     "dev:demo": "nx run demo-streaming:dev",
-    "dev:fragments": "nx run demo-fragments:dev",
+    "dev:platform-router": "nx run demo-platform-router:dev",
     "dev:docs": "nx run docs:dev",
     "build": "nx run-many -t build",
     "ready": "vp check && nx run-many -t build"

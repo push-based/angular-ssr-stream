@@ -6,7 +6,7 @@ The toolkit works on the parts of a page instead, at three moments:
 | When                 | Angular on its own                                                       | With these packages                                                                                                           | Where it stands                                              |
 | -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | **The first load**   | The server waits for every request the page makes, then sends the page   | [Out-of-order streaming](#out-of-order-streaming): the page goes out at once, and each slow part follows in the same response | Works on Angular 19.2 to 22, checked in CI. No release yet   |
-| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Fragment navigation](#fragment-navigation): the server renders the new page alone, and the browser hydrates it               | Experimental, and not streamed. Angular 21.2 and 22          |
+| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Platform router](#platform-router): the server renders the new page alone, and the browser hydrates it                       | Experimental, and not streamed. Angular 21.2 and 22          |
 | **The next visitor** | The server renders the same page again, from nothing                     | [Server render cache](#server-render-cache): the parts that are the same for everyone are kept and reused                     | In development: a prototype was measured, nothing to install |
 
 Each one works without the next. Streaming is where to start, and the other two
@@ -41,10 +41,10 @@ has:
 and [the streaming demo](https://ngstream-demo.chris-holder.workers.dev/)
 does it live.
 
-## Fragment navigation
+## Platform router
 
 After the first load, an Angular app leaves the server behind: the browser
-renders every page from then on. With fragment navigation, a click on a link
+renders every page from then on. With the platform router, a click on a link
 asks the server for the one component the router is about to show. It comes back
 as HTML with its data and what hydration needs, and Angular hydrates it in place.
 The header, the menu and everything else around the outlet stay as they are.
@@ -52,12 +52,12 @@ The header, the menu and everything else around the outlet stay as they are.
 It takes three changes: the routes, the root outlet, and the server entry.
 
 ```ts
-provideRouter(fragmentRoutes(routes));
+provideRouter(platformRoutes(routes));
 ```
 
-[What a fragment is](../fragments/overview.md) says what that saves and what it
+[What it does](../platform-router/overview.md) says what that saves and what it
 costs, and
-[the fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)
+[the platform router demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)
 logs what each navigation did.
 
 ## Server render cache
@@ -77,7 +77,7 @@ do in the meantime.
 - **[The streaming demo](https://ngstream-demo.chris-holder.workers.dev/)**:
   one slow widget, timed as it arrives and as it hydrates, then a walkthrough
   with a log and every flush of a real response.
-- **[The fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)**:
+- **[The platform router demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)**:
   three pages, a log of every navigation, and a switch that turns fragments off.
 - **[Angular Movies](https://ngstream-movies.chris-holder.workers.dev/)**:
   a real app on the TMDB API that streams its first load and navigates by
@@ -87,10 +87,10 @@ do in the meantime.
 
 Two packages hold the features:
 
-| Package                                                       | What it is                                                                                                             |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [`@push-based/ngstream-core`](../reference/core.md)           | Out-of-order streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
-| [`@push-based/ngstream-fragments`](../reference/fragments.md) | Fragment navigation: `fragmentRoutes()`, `<fragment-outlet />` and `createFragmentHandler()`.                          |
+| Package                                                                   | What it is                                                                                                             |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`@push-based/ngstream-core`](../reference/core.md)                       | Out-of-order streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
+| [`@push-based/ngstream-platform-router`](../reference/platform-router.md) | The platform router: `platformRoutes()`, `<platform-router-outlet />` and `createPlatformRouterHandler()`.             |
 
 The rest are adapters, for servers that need more than a web `Request` and
 `Response`:
@@ -116,5 +116,5 @@ server a web `Request` themselves, so there the core is all it takes.
    whole setup for a page that streams.
 3. [Making something stream](../guides/making-something-stream.md): the template
    side of it.
-4. [Setting up fragment navigation](../fragments/setup.md), once pages stream.
+4. [Setting up the platform router](../platform-router/setup.md), once pages stream.
 5. [Going to production](../guides/production.md), before any of it goes live.

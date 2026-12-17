@@ -1,6 +1,6 @@
 Find what you see below, check it the way it says, and change what it says.
 Most of it shows in two places: the server's log, where every message of the
-packages starts with `[ssr]`, `[fragments]` or `[ngstream]`, and the browser's
+packages starts with `[ssr]`, `[platform-router]` or `[ngstream]`, and the browser's
 console, with the page loaded from a dev build.
 
 ## First checks
@@ -121,8 +121,8 @@ and it is left to the browser. Wrap the block in an element:
 
 The page comes up right, but the browser rendered it: there is no
 `/_fragment/…` request, or your API was asked as well. Read
-`inject(FRAGMENT_CLIENT).last()`, which names the reason, and look it up in
-[When the browser renders instead](../fragments/limits.md#when-the-browser-renders-instead).
+`inject(PLATFORM_ROUTER).last()`, which names the reason, and look it up in
+[When the browser renders instead](../platform-router/limits.md#when-the-browser-renders-instead).
 The usual ones:
 
 - **`route reused`**: the link leads to the same route with other parameters, so
@@ -131,7 +131,7 @@ The usual ones:
   The fragment handler has to come first.
 - **`no fragment`, with a `500`**: the page fails to render without the components
   around the outlet, most often because it injects one. The server logs the error
-  after `[fragments]`.
+  after `[platform-router]`.
 
 If a fragment came and the API was asked anyway, the request is made in one of
 the route's own resolvers, which run before the fragment's answers are in.

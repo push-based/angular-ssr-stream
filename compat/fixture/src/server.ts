@@ -8,7 +8,7 @@ import {
 import { withStreaming } from '@push-based/ngstream-angular-cli';
 import express from 'express';
 import { join } from 'node:path';
-import { fragments } from './fragments';
+import { fragments } from './platform-router';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 

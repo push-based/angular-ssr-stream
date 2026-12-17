@@ -4,7 +4,7 @@ import { DOCS, type DocSection, entryOf } from './docs/nav';
 
 interface Moment {
   /** Of its area in `DOCS`, which has its status and is where the card leads. */
-  id: 'streaming' | 'fragments' | 'caching';
+  id: 'streaming' | 'platform-router' | 'caching';
   when: string;
   title: string;
   text: string;
@@ -18,9 +18,9 @@ const MOMENTS: readonly Moment[] = [
     text: 'Send each part when it is ready.',
   },
   {
-    id: 'fragments',
+    id: 'platform-router',
     when: 'The next click',
-    title: 'Fragment navigation',
+    title: 'Platform router',
     text: 'Render only the part that changes.',
   },
   {
@@ -125,7 +125,7 @@ const MOMENTS: readonly Moment[] = [
                 </g>
               </svg>
             }
-            @case ('fragments') {
+            @case ('platform-router') {
               <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
                 <!--
                   One click, from a list to one of its items. The browser asks the server, the

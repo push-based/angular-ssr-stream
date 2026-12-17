@@ -70,8 +70,8 @@ function sameMinor(pkg, version) {
 
 const angular = resolveAngular(args.angular);
 const major = Number(angular.split('.')[0]);
-/** `@push-based/ngstream-fragments` supports Angular from 21.2.13 on. */
-const withFragments = major >= 21;
+/** `@push-based/ngstream-platform-router` supports Angular from 21.2.13 on. */
+const withPlatformRouter = major >= 21;
 const label = `angular-${angular}-${args.mode}`;
 const work = join(here, '.work', label);
 /**
@@ -101,7 +101,7 @@ const typescript = buildPeers['typescript'] ?? 'latest';
 const packs = args.packs ? resolve(args.packs) : packPackages(join(here, '.work', 'packs'));
 const tarballs = readdirSync(packs)
   .filter((file) => file.endsWith('.tgz'))
-  .filter((file) => withFragments || !file.includes('-fragments-'))
+  .filter((file) => withPlatformRouter || !file.includes('-platform-router-'))
   .map((file) => join(packs, file));
 
 const pkg = {
@@ -138,10 +138,10 @@ writeFileSync(join(work, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
 
 writeFileSync(join(work, 'src/app/change-detection.ts'), changeDetection(major, args.mode));
 writeFileSync(join(work, 'src/app/app.config.server.ts'), serverConfig(major));
-if (!withFragments) {
+if (!withPlatformRouter) {
   writeFileSync(join(work, 'src/app/navigation.ts'), plainNavigation());
   writeFileSync(
-    join(work, 'src/fragments.ts'),
+    join(work, 'src/platform-router.ts'),
     'export const fragments = (_request: Request): Promise<Response> | null => null;\n',
   );
 }
@@ -236,7 +236,7 @@ function serverConfig(major) {
   ].join('\n');
 }
 
-/** `fixture/src/app/navigation.ts` without fragments. */
+/** `fixture/src/app/navigation.ts` without the platform router. */
 function plainNavigation() {
   return [
     "import type { Routes } from '@angular/router';",
@@ -253,7 +253,7 @@ function plainNavigation() {
 function packPackages(out) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const name of ['core', 'adapters/angular-cli', 'fragments']) {
+  for (const name of ['core', 'adapters/angular-cli', 'platform-router']) {
     const dir = join(root, 'packages', name);
     run('pnpm', ['run', 'build'], dir);
     run('pnpm', ['pack', '--pack-destination', out], dir);
@@ -400,13 +400,13 @@ async function checkResponses(origin) {
 }
 
 /**
- * A navigation inside the running app. With fragments, the browser hydrates
+ * A navigation inside the running app. With the platform router, the browser hydrates
  * the page the server rendered for it; without, it renders the page itself.
  */
 async function navigationCheck(name, origin, devMode) {
   const report = await checkNavigation(`${origin}/`, '/next', { waitMs: 5000 });
   const problems = [];
-  if (withFragments) {
+  if (withPlatformRouter) {
     if (report.source !== 'fragment')
       problems.push(`rendered by the ${report.source}: ${report.reason}`);
     if (!(report.text ?? '').includes('Answered by the server'))

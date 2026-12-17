@@ -11,7 +11,7 @@ sends it whole; this works on the parts of a page, at three moments of a visit:
 - **Out-of-order streaming**, for the first load. The page goes out at once, its
   slow parts follow in the same response as each is ready, and the browser starts hydrating while it is
   still arriving.
-- **Fragment navigation** (experimental), for the next click. The server
+- **Platform router** (experimental), for the next click. The server
   renders the component the router is about to show, alone, and the browser
   hydrates it.
 - **Server render cache** (in development, no package yet), for the next visitor.
@@ -28,7 +28,7 @@ The repo holds the packages, their docs, and the apps that use them:
   it happening, which a static page cannot: a widget streamed into an open
   page and timed, a walkthrough with a log of each step, and every flush of a
   response as it arrives.
-- **[The fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)**
+- **[The platform router demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)**
   logs what each navigation fetched, with a switch that turns fragments off.
 - **[The movie browser](https://ngstream-movies.chris-holder.workers.dev/)** is
   a real app, on the TMDB API, that streams its first load and navigates by
@@ -75,7 +75,7 @@ npm under `@push-based/`:
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/demos/movies`             | The TMDB movie browser. The `ngstream-movies` Worker.                                                                                               |
 | `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `ngstream-demo` Worker.                                                                 |
-| `apps/demos/fragments`          | Fragment navigation: one page's component rendered on the server per navigation. [Live](https://ngstream-fragments-demo.chris-holder.workers.dev/). |
+| `apps/demos/platform-router`    | The platform router: one page's component rendered on the server per navigation. [Live](https://ngstream-fragments-demo.chris-holder.workers.dev/). |
 | `apps/docs`                     | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                     |
 | `packages/core`                 | `@push-based/ngstream-core`: the streaming renderer, its inline runtime and the client.                                                             |
 | `packages/adapters/cloudflare`  | `@push-based/ngstream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                    |
@@ -85,7 +85,7 @@ npm under `@push-based/`:
 | `packages/adapters/aws-lambda`  | `@push-based/ngstream-aws-lambda`: a response-streaming handler for a Lambda Function URL.                                                          |
 | `packages/adapters/nitro`       | `@push-based/ngstream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
 | `packages/adapters/angular-cli` | `@push-based/ngstream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
-| `packages/fragments`            | `@push-based/ngstream-fragments`: fragment navigation, experimental: an outlet, a routes helper, a server handler and a Vite plugin.                |
+| `packages/platform-router`      | `@push-based/ngstream-platform-router`: the platform router, experimental: an outlet, a routes helper, a server handler and a Vite plugin.          |
 | `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                          |
 | `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                     |
 | `compat`                        | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                     |
@@ -134,8 +134,8 @@ package's `exports` points at `src/`) and ngp compiles it with the app, so
 `dev` never waits on a package build. Published packages are built with
 `vp pack` to ESM and `.d.ts`; `publishConfig` swaps `exports` over to `dist/`
 when pnpm packs them. The packages carry no Angular decorators, so they need no
-partial compilation and work in any Angular build. `packages/fragments` is the
-exception: `<fragment-outlet />` is a directive, so its build runs Angular's
+partial compilation and work in any Angular build. `packages/platform-router` is the
+exception: `<platform-router-outlet />` is a directive, so its build runs Angular's
 compiler (`ngc`, in partial mode) before `vp pack`.
 
 **Module boundaries.** Each `package.json` carries Nx tags, and
@@ -167,7 +167,7 @@ toolchain more than a normal Angular app:
 pnpm install
 pnpm dev            # the movie browser
 pnpm dev:demo       # the demo
-pnpm dev:fragments  # the fragment navigation demo
+pnpm dev:platform-router  # the platform router demo
 pnpm dev:docs       # the docs
 ```
 
@@ -179,14 +179,14 @@ under `allowBuilds` in `pnpm-workspace.yaml`.
 
 At the root:
 
-| Script               | What it does                                                           |
-| -------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`           | `nx run demo-movies:dev`                                               |
-| `pnpm dev:demo`      | `nx run demo-streaming:dev`                                            |
-| `pnpm dev:fragments` | `nx run demo-fragments:dev`                                            |
-| `pnpm dev:docs`      | `nx run docs:dev`                                                      |
-| `pnpm build`         | `nx run-many -t build`: every app and package, with Nx's task cache    |
-| `pnpm ready`         | `vp check` (format, lint, type-aware lint, boundaries), then the build |
+| Script                     | What it does                                                           |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                 | `nx run demo-movies:dev`                                               |
+| `pnpm dev:demo`            | `nx run demo-streaming:dev`                                            |
+| `pnpm dev:platform-router` | `nx run demo-platform-router:dev`                                      |
+| `pnpm dev:docs`            | `nx run docs:dev`                                                      |
+| `pnpm build`               | `nx run-many -t build`: every app and package, with Nx's task cache    |
+| `pnpm ready`               | `vp check` (format, lint, type-aware lint, boundaries), then the build |
 
 Nx infers each project's targets from its `package.json` scripts, so run them
 as `pnpm nx <target> <project>` (`pnpm nx build demo-movies`), or across the

@@ -5,7 +5,7 @@
 export const SITE = 'https://push-based.github.io/ngstream/';
 export const REPO = 'https://github.com/push-based/ngstream';
 export const DEMO = 'https://ngstream-demo.chris-holder.workers.dev/';
-export const FRAGMENTS_DEMO = 'https://ngstream-fragments-demo.chris-holder.workers.dev/';
+export const PLATFORM_ROUTER_DEMO = 'https://ngstream-fragments-demo.chris-holder.workers.dev/';
 export const MOVIES = 'https://ngstream-movies.chris-holder.workers.dev/';
 
 /**

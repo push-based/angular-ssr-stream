@@ -21,7 +21,7 @@
     "@angular/router": "22.3.0-rc.0",
     "@push-based/ngstream-cloudflare": "workspace:*",
     "@push-based/ngstream-core": "workspace:*",
-    "@push-based/ngstream-fragments": "workspace:*",
+    "@push-based/ngstream-platform-router": "workspace:*",
     "@push-based/ngx-fast-svg": "^22.0.0",
     "@rx-angular/cdk": "^22.0.0",
     "@rx-angular/state": "^22.0.0",

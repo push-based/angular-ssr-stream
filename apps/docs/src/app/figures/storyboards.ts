@@ -36,7 +36,7 @@ const LIST: SketchPart = { label: 'Movie list', state: 'plain', says: 'stays', l
 const HEADER: SketchPart = { label: 'Header', state: 'plain', says: 'stays' };
 
 /**
- * One click on a link, without fragments and with them. It shows the price as
+ * One click on a link, without the platform router and with it. It shows the price as
  * well as the gain: with a fragment the old page stays up until the new one is
  * there, where the browser's own render shows its loading state first.
  */
@@ -79,7 +79,7 @@ export class Navigation {
       ],
     },
     {
-      name: 'Fragment navigation',
+      name: 'Platform router',
       moments: [
         {
           name: '1. Click',

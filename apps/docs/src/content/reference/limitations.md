@@ -1,5 +1,5 @@
 What does not work, by the part of the project it belongs to. The packages have
-no release yet, and [fragment navigation](#fragment-navigation) is experimental
+no release yet, and [the platform router](#platform-router) is experimental
 on top of that.
 
 ## Out-of-order streaming
@@ -39,14 +39,14 @@ on top of that.
   [Content Security Policy](../guides/production.md#content-security-policy).
 - **Not cacheable.** Streamed responses are sent with `Cache-Control: no-store`.
 - **Only the first load streams.** A page reached by a click inside the app is
-  rendered by the browser, or comes as a [fragment](../fragments/overview.md),
+  rendered by the browser, or comes as a [fragment](../platform-router/overview.md),
   which is sent whole.
 - **If the response breaks off**, the browser keeps what it has and the client
   fetches the rest itself.
 
-## Fragment navigation
+## Platform router
 
-[Fallbacks and limits](../fragments/limits.md#limits) has the whole list. The
+[Fallbacks and limits](../platform-router/limits.md#limits) has the whole list. The
 ones that decide whether to use it:
 
 - **A fragment is not streamed.** The old page stays up until the new one is

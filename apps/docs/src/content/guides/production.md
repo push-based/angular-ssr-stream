@@ -101,7 +101,7 @@ A deployment replaces the server while tabs are still open with the old build.
 - **A streamed page is not affected.** It is one response, from one server.
 - **A fragment is.** The old tab asks the new server for HTML, rendered from
   components the tab does not have. With
-  [`fragmentsBuild()`](../fragments/setup.md#4-give-the-build-an-id) the server
+  [`platformRouterBuild()`](../platform-router/setup.md#4-give-the-build-an-id) the server
   sees that and sends none, and the tab renders its pages itself until it is
   reloaded. The Angular CLI setup has no such check.
 - **Lazy routes need their old files** in either case, as in any Angular app.
@@ -145,8 +145,8 @@ paint on one timeline. Then compare with your field data.
   itself, passing `{ provide: REQUEST, useValue: request }` in
   `platformProviders`. The handler's host check and its buffered fallback are
   then yours to keep.
-- **For a fragment**, the same goes for `createFragmentHandler()`, on every setup:
-  render with [`renderFragment()`](../reference/fragments.md#renderfragment) and
+- **For a fragment**, the same goes for `createPlatformRouterHandler()`, on every setup:
+  render with [`renderFragment()`](../reference/platform-router.md#renderfragment) and
   pass `REQUEST` in `platformProviders`.
 
 ## Proxies and timeouts
@@ -169,7 +169,7 @@ Before a streamed page goes live:
 - Each request a block waits for has a `timeout()` and an error state; see
   [When a request fails](../streaming/data.md#when-a-request-fails).
 - The data the page waits for is cached where it can be.
-- With fragment navigation: requests under `/_fragment` reach the server through
+- With the platform router: requests under `/_fragment` reach the server through
   every proxy, and the build has an id.
 - The deployed page streams through every hop, checked with `curl`.
 - Event replay is on: `eventDispatchContract` is passed where the template

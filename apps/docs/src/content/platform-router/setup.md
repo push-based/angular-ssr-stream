@@ -1,0 +1,236 @@
+The platform router goes on top of an app whose pages already stream. If yours
+do not yet, start with [Installation](../getting-started/installation.md).
+
+```bash
+npm install @push-based/ngstream-platform-router@next
+```
+
+## What goes where
+
+Four files change. Your pages, their templates and the list of routes stay as
+they are:
+
+| File                                         | What you add                                                      | Where it runs           |
+| -------------------------------------------- | ----------------------------------------------------------------- | ----------------------- |
+| `src/app/app.config.ts`                      | [`platformRoutes()`](routes.md) around the routes                 | The browser, the server |
+| `src/app/app.ts`                             | [`<platform-router-outlet />`](outlet.md) as the outermost outlet | The browser, the server |
+| `src/worker.ts`, `src/server.ts` or the like | `createPlatformRouterHandler()` in front of the page handler      | The server              |
+| `vite.config.ts`                             | `platformRouterBuild()`, with Vite only                           | The build               |
+
+The first two make the browser ask for a fragment and use it. The third answers.
+The last keeps a tab that was open during a deployment from using a fragment it
+does not fit.
+
+## 1. Wrap the routes
+
+`platformRoutes()` puts every route under one that fetches the fragment. URLs,
+guards and outlets stay what they were:
+
+```ts title="src/app/app.config.ts"
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import type { ApplicationConfig } from '@angular/core';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
+import { platformRoutes } from '@push-based/ngstream-platform-router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideHttpClient(withInterceptors([streamHttpInterceptor])),
+    provideRouter(platformRoutes(routes)), // was: provideRouter(routes)
+    provideClientHydration(withEventReplay()),
+    provideStreamHydration(),
+  ],
+};
+```
+
+Do not add `withEnabledBlockingInitialNavigation()` to the router: a fragment
+cannot be rendered with it.
+[Define routes](routes.md) has what this does to guards and resolvers.
+
+## 2. Change the root outlet
+
+`<platform-router-outlet />` takes the place of the app's outermost `<router-outlet />`:
+
+```diff title="src/app/app.ts"
+-import { RouterOutlet } from '@angular/router';
++import { PlatformRouterOutlet } from '@push-based/ngstream-platform-router';
+
+ @Component({
+   selector: 'app-root',
+-  imports: [RouterOutlet],
++  imports: [PlatformRouterOutlet],
+   template: `
+     <app-header />
+-    <main><router-outlet /></main>
++    <main><platform-router-outlet /></main>
+   `,
+ })
+ export class App {}
+```
+
+Outlets inside a page stay `<router-outlet />`. The two are not the same in
+everything: if your root outlet has `(activate)` on it, or your pages take route
+parameters as inputs, read [what it supports](outlet.md#what-it-supports) first.
+
+## 3. Answer fragment requests
+
+The browser asks for a page's fragment at `/_fragment` followed by the page's
+URL. `createPlatformRouterHandler()` answers those and returns `null` for anything
+else, so it goes in front of the page handler. `config` is the server config the
+pages are rendered with, and `allowedHosts` the same list.
+
+### On Cloudflare Workers
+
+```ts title="src/worker.ts"
+import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
+import { createPlatformRouterHandler } from '@push-based/ngstream-platform-router/server';
+import { App } from './app/app';
+import { config } from './app/app.config.server';
+
+const allowedHosts = ['localhost', 'my-app.example.workers.dev'];
+const pages = createStreamingWorker({
+  rootComponent: App,
+  config,
+  eventDispatchContract,
+  allowedHosts,
+});
+const fragments = createPlatformRouterHandler({ config, allowedHosts });
+
+export default {
+  fetch: (request, env) => fragments(request) ?? pages.fetch(request, env),
+} satisfies ExportedHandler<Env>;
+```
+
+Any other server that takes a web `Request` and returns a `Response` does the
+same. It has not been tried there yet.
+
+### On Node
+
+The Node adapter's own conversions turn a Node request into a web one and write
+the response back. This is a `node:http` listener, and Express and Connect take
+it as a middleware:
+
+```ts title="src/server.ts"
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
+import {
+  FRAGMENT_PREFIX,
+  createPlatformRouterHandler,
+} from '@push-based/ngstream-platform-router/server';
+import { createNodeHandler, sendWebResponse, toWebRequest } from '@push-based/ngstream-node';
+import { App } from './app/app';
+import { config } from './app/app.config.server';
+
+const allowedHosts = ['localhost', 'my-app.example.com'];
+const pages = createNodeHandler({
+  rootComponent: App,
+  config,
+  eventDispatchContract,
+  allowedHosts,
+  template: new URL('./index.server.html', import.meta.url),
+  staticDir: new URL('../client/', import.meta.url),
+});
+const fragments = createPlatformRouterHandler({ config, allowedHosts });
+
+export default async function handler(
+  req: IncomingMessage,
+  res: ServerResponse,
+  next?: (error?: unknown) => void,
+) {
+  // Only a fragment request is converted: converting a POST would use up its body.
+  if (!req.url?.startsWith(FRAGMENT_PREFIX)) {
+    return pages(req, res, next);
+  }
+  try {
+    const fragment = await fragments(toWebRequest(req, res));
+    return fragment === null ? pages(req, res, next) : sendWebResponse(res, fragment);
+  } catch {
+    // toWebRequest() throws for a Host header that is not a host.
+    res.writeHead(400).end();
+  }
+}
+```
+
+### With the Angular CLI
+
+A middleware before the one that renders pages:
+
+```ts title="src/server.ts"
+import { createWebRequestFromNodeRequest, writeResponseToNodeResponse } from '@angular/ssr/node';
+import { createPlatformRouterHandler } from '@push-based/ngstream-platform-router/server';
+import { config } from './app/app.config.server';
+
+const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhost'] });
+
+app.use((req, res, next) => {
+  const fragment = fragments(createWebRequestFromNodeRequest(req));
+  if (fragment === null) {
+    next();
+  } else {
+    fragment.then((response) => writeResponseToNodeResponse(response, res)).catch(next);
+  }
+});
+```
+
+The app's `app.config.server.ts` has to export `config`, as the one `ng new --ssr`
+writes does.
+
+## 4. Give the build an id
+
+A tab that was open before a deployment still runs the old components, and HTML
+rendered from the new ones is not theirs to hydrate. With Vite, a plugin puts
+the same id in the browser bundle and the server bundle of one build:
+
+```ts title="vite.config.ts"
+import { platformRouterBuild } from '@push-based/ngstream-platform-router/vite';
+
+export default defineConfig({
+  plugins: [
+    // … the plugins your runtime's setup has
+    platformRouterBuild(),
+  ],
+});
+```
+
+The browser sends its id with each request. A server of another build answers
+that it has no fragment, and the tab renders its pages itself until it is
+reloaded. If your two bundles are built by two processes, set the environment
+variable `PLATFORM_ROUTER_BUILD` to the same value for both, a commit hash for
+instance.
+
+The Angular CLI has no such plugin. Nothing is compared there, so an old tab
+hydrates the new build's HTML: after a deployment that changes components, that
+can break the page until it is reloaded.
+
+## Check that it works
+
+Ask for a fragment:
+
+```bash
+curl -s http://localhost:3000/_fragment/some/page | head -c 300
+```
+
+It answers with JSON whose `markup` starts with the page's component, not with
+`<html>`. Then click a link in the browser. The network panel shows one request
+to `/_fragment/…` and none to your API, and `inject(PLATFORM_ROUTER).last()` says
+`source: 'fragment'`.
+
+If it says `client`, its `reason` says why: see
+[When the browser renders instead](limits.md#when-the-browser-renders-instead).
+
+## Where to go next
+
+- [Define routes](routes.md): which ones get a fragment, and how guards,
+  resolvers and data work when a route runs on both sides.
+- [Show pages with the outlet](outlet.md): nested outlets, and what it does
+  differently from `<router-outlet />`.
+- [Navigate between pages](navigation.md): choose who renders a page, link by
+  link, and show that one is loading.
+
+> [!NOTE]
+> The Worker setup was checked in a browser with the two demos, the Angular CLI
+> one by the compatibility matrix, and the Node one with the platform router's demo
+> served from `node:http`.

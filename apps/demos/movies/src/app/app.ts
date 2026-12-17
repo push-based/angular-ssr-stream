@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
-import { FragmentOutlet } from '@push-based/ngstream-fragments';
+import { PlatformRouterOutlet } from '@push-based/ngstream-platform-router';
 import { AppShellComponent } from './app-shell/app-shell.component';
 
 @Component({
   selector: 'app-root',
   template: `
     <app-shell>
-      <fragment-outlet />
+      <platform-router-outlet />
     </app-shell>
   `,
-  imports: [FragmentOutlet, AppShellComponent],
+  imports: [PlatformRouterOutlet, AppShellComponent],
 })
 export class App {}

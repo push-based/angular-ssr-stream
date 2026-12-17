@@ -155,7 +155,7 @@ didn't call `load()`.
 In the browser, a response that came with the page is answered from memory. On
 a streamed page it still arrives later than its request, since the request is
 held until its chunk lands. On a
-[fragment navigation](../fragments/overview.md) it does not: the response is
+[platform router navigation](../platform-router/overview.md) it does not: the response is
 there in the same turn the request is made. Code that sets a loading state after
 it subscribes, or that merges updates into state it read before the request, can
 then lose the value. Set the loading state before the request, and merge updates

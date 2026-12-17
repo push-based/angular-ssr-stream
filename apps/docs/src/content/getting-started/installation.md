@@ -3,7 +3,7 @@ Three questions decide what to install:
 1. **How is the app built?** With the Angular CLI, or with Vite and ngp.
 2. **Where does it run?** That picks the adapter, if it needs one, and the
    setup page to follow.
-3. **What do you want from it?** Streaming is in the core. Fragment navigation
+3. **What do you want from it?** Streaming is in the core. The platform router
    is one package more, for later. The [server render cache](../caching/overview.md) is
    in development and has nothing to install.
 
@@ -65,9 +65,9 @@ With incremental hydration off, the server renders no `@defer` block with a
 warning.
 
 Two exceptions. The ngp setups: ngp builds exactly `22.3.0-rc.0`, and no other
-version. And [fragment navigation](../fragments/overview.md), which needs
+version. And [the platform router](../platform-router/overview.md), which needs
 21.2.13 or later, or 22: a server on an older version can't start an app without
-a root component. The matrix checks a fragment navigation on every row from
+a root component. The matrix checks a navigation with it on every row from
 21.2.13 on.
 
 The matrix is in `.github/workflows/compat.yml` and runs
@@ -113,16 +113,16 @@ few lines around it.
 | Nitro, and the hosts its presets deploy to      | `@push-based/ngstream-nitro`       | [Nitro](nitro.md)                             |
 | A Service Worker, in the browser (experimental) | none                               | [Service Worker](../guides/service-worker.md) |
 
-### Fragment navigation, if you want it
+### The platform router, if you want it
 
 Add it once pages stream. It is experimental, needs Angular 21.2.13 or later,
 or 22, and is not tied to a runtime:
 
 ```bash
-npm install @push-based/ngstream-fragments@next
+npm install @push-based/ngstream-platform-router@next
 ```
 
-[Setting it up](../fragments/setup.md) has the three changes it takes.
+[Setting it up](../platform-router/setup.md) has the three changes it takes.
 
 ### Versions
 
@@ -131,7 +131,7 @@ version of each. [Releases and upgrading](../reference/releases.md) has how
 versions work and how to upgrade.
 
 The packages ship ESM and type declarations, and work in any Angular build.
-All but the fragments package carry no Angular decorators; that one has a
+All but the platform router carry no Angular decorators; that one has a
 directive, and ships partially compiled, the way Angular libraries do.
 
 ## Developing

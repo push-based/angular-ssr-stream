@@ -1,0 +1,377 @@
+/*
+ * The demo is built on the PushBased design system (libs/design-system): its
+ * tokens, its .pb-* components, Geist (loaded in index.html). Use those tokens
+ * here and in component styles; don't hard-code colours, spacing or radii.
+ */
+@import '@ngstream/design-system/tokens.css';
+@import '@ngstream/design-system/components.css';
+
+/*
+ * The demo's own colours say where something came from. They map onto the
+ * design system's state scales, with the 700 shade so small text passes WCAG
+ * AA on the 50 fill.
+ *   --document  the page load: a whole streamed document
+ *   --fragment  one component, rendered on the server and hydrated here
+ *   --browser   rendered, or answered, by the browser itself
+ */
+:root {
+  --document: var(--color-info-700);
+  --fragment: var(--color-success-700);
+  --browser: var(--color-warning-700);
+  /* The design system has one light theme. */
+  color-scheme: light;
+}
+
+/*
+ * White on --color-primary-500 is 4.31:1, under AA for the button's 14px
+ * label. The design system's README says to fill with 600 instead.
+ */
+.pb-btn-primary {
+  --btn-bg: var(--color-primary-600);
+  --btn-bg-hover: var(--color-primary-700);
+}
+
+/* Toggle buttons. */
+.pb-btn-ghost[aria-pressed='true'] {
+  --btn-border: 1px solid var(--color-primary-600);
+  --btn-color: var(--color-primary-700);
+  --btn-color-hover: var(--color-primary-800);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-text-heading);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+a {
+  color: var(--color-brand-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+}
+
+.pb-btn:focus-visible {
+  outline: none;
+}
+
+.top {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.top-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  width: min(67.1875rem, 100% - 2 * var(--space-5));
+  margin: 0 auto;
+}
+
+.top-nav {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.top-nav a {
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-3);
+  color: var(--color-neutral-600);
+  text-decoration: none;
+  /* The marker under the current page sits on the header's own border. */
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.top-nav a:hover {
+  color: var(--color-neutral-900);
+}
+
+.top-nav a[aria-current='page'] {
+  color: var(--color-primary-700);
+  border-bottom-color: var(--color-primary-600);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  white-space: nowrap;
+  color: var(--color-text-heading);
+  text-decoration: none;
+}
+
+.brand img {
+  display: block;
+}
+
+.brand span {
+  color: var(--color-text-muted);
+}
+
+/* A line under the header while a navigation is in progress. */
+.progress {
+  height: 2px;
+  margin-bottom: -2px;
+  background: var(--color-primary-600);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.progress--busy {
+  transform: scaleX(1);
+  transition: transform 0.8s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress--busy {
+    transition: none;
+  }
+}
+
+.bottom {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  color: var(--color-neutral-600);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.bottom-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  width: min(67.1875rem, 100% - 2 * var(--space-5));
+  margin: 0 auto;
+  padding-block: var(--space-6);
+}
+
+.bottom p {
+  margin: 0;
+}
+
+.bottom nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.bottom a {
+  color: var(--color-neutral-700);
+}
+
+.bottom a:hover {
+  color: var(--color-primary-700);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-8);
+  width: min(67.1875rem, 100% - 2 * var(--space-5));
+  margin: 0 auto;
+  padding-block: var(--space-12) var(--space-16);
+}
+
+/* Tall enough that the footer does not jump while pages change. */
+main {
+  min-height: 70vh;
+}
+
+/* A page: a column of sections. Its host element is the outlet's sibling. */
+main > :not(platform-router-outlet) {
+  display: grid;
+  gap: var(--space-10);
+  align-content: start;
+}
+
+.log {
+  position: sticky;
+  top: var(--space-4);
+  align-self: start;
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  padding: var(--space-6);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .log {
+    position: static;
+    max-height: none;
+  }
+
+  main {
+    min-height: 0;
+  }
+}
+
+/* The page's title block. */
+.intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.intro h1,
+.intro p {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-primary-700);
+}
+
+.part {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.part > h2,
+.part > p {
+  margin: 0;
+}
+
+.part > p,
+.intro .text-lead {
+  max-width: 68ch;
+}
+
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.part-head h2 {
+  margin: 0;
+}
+
+.cards,
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* A box: the design system's card. */
+.box {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.box > h3,
+.box > p {
+  margin: 0;
+}
+
+/* Mono eyebrow, as the design system's subtitle style, in a pill. */
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: var(--space-0-5) var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.tag--document {
+  color: var(--document);
+}
+
+.tag--fragment,
+.tag--server {
+  color: var(--fragment);
+}
+
+.tag--browser {
+  color: var(--browser);
+}
+
+/* What the browser shows while it fetches a page's data itself. */
+.placeholder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px dashed var(--browser);
+  border-radius: var(--radius-lg);
+  color: var(--color-neutral-700);
+}
+
+.placeholder p {
+  margin: 0;
+}
+
+.loader {
+  flex: none;
+  display: inline-block;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-full);
+  border: 3px solid var(--browser);
+  border-right-color: transparent;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+}

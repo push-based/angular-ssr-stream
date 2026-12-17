@@ -1,5 +1,5 @@
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { createFragmentHandler } from '@push-based/ngstream-fragments/server';
+import { createPlatformRouterHandler } from '@push-based/ngstream-platform-router/server';
 import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 import { App } from './app/app';
 import { config } from './app/app.config.server';
@@ -20,9 +20,9 @@ const page = createStreamingWorker({
 /**
  * Renders the routed component alone, for a navigation inside the running
  * application: `/_fragment/detail/movie/7` is the page of `/detail/movie/7`
- * without the shell around it. See `packages/fragments`.
+ * without the shell around it. See `packages/platform-router`.
  */
-const fragments = createFragmentHandler({ config, allowedHosts });
+const fragments = createPlatformRouterHandler({ config, allowedHosts });
 
 /**
  * Cloudflare Worker entry. A crawler gets a `403` instead of a page or a

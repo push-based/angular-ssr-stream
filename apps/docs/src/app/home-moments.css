@@ -151,7 +151,7 @@
   opacity: 0;
 }
 
-/* Fragment navigation */
+/* Platform router */
 
 .page {
   fill: var(--color-surface);

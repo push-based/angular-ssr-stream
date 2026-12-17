@@ -1,0 +1,87 @@
+Without a fragment, the browser renders the page itself, as it does in any
+Angular app. That makes most problems quiet: the page is right, and only the gain
+is missing. This page says when that happens, how to see it, and what a fragment
+cannot do yet.
+
+## When the browser renders instead
+
+`PLATFORM_ROUTER` keeps a report on the latest navigation. Put it somewhere you
+can see it while you develop:
+
+```ts
+import { PLATFORM_ROUTER } from '@push-based/ngstream-platform-router';
+
+readonly navigation = inject(PLATFORM_ROUTER).last;
+// { url: '/movie/7', source: 'fragment', loadMs: 31, markupLength: 40120 }
+// { url: '/movie/8', source: 'client', reason: 'route reused' }
+```
+
+| `reason`              | What happened                                                                                              | What to do                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `first navigation`    | It was the page load. Its own HTML was hydrated                                                            | Nothing                                                                                              |
+| `route reused`        | The router kept the component, as from `/movie/7` to `/movie/8`. It loads its new data itself              | Nothing: there is no new component to render                                                         |
+| `browser asked for`   | The link, or the app's default, says `renderOn: 'browser'`                                                 | Nothing, if that was meant; see [Choose who renders a page](navigation.md#choose-who-renders-a-page) |
+| `hydration is off`    | Angular is not hydrating this page                                                                         | Add `provideClientHydration()`, and check that the server rendered the page                          |
+| `templates not named` | The page was not rendered by this project's renderer                                                       | Serve pages through your [runtime's setup](../getting-started/installation.md#install)               |
+| `no fragment`         | The server had none, is of another build, ended up at another URL, failed, or took longer than ten seconds | Open the `/_fragment/…` request: see the table below                                                 |
+| `not adopted`         | A fragment came, but it did not fit what the browser was about to show                                     | Compare what the route leads to on the server and in the browser                                     |
+
+The status of the `/_fragment/…` response narrows down `no fragment`:
+
+| Status | Meaning                                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `204`  | The server is of another build: the tab was open before a deployment. Reload it                                    |
+| `403`  | The host is not in `allowedHosts`                                                                                  |
+| `404`  | The URL leads to no component, or a guard refused it. With HTML in the body, the request never reached the handler |
+| `500`  | The render failed or ran out of time. The server's log has the error, after `[platform-router]`                    |
+| `200`  | With HTML in the body, the page handler answered: put the fragment handler in front of it                          |
+
+## Limits
+
+### What a fragment is
+
+- **It is not streamed.** It is sent when the server render is stable, and the
+  old page stays up until then.
+- **It is what the root outlet shows.** A layout route with an outlet of its own
+  is sent whole, layout included.
+- **The same route with other parameters gets none**, because the router keeps
+  its component.
+
+### What the page may use
+
+- **Nothing from above the outlet.** Those components do not exist in the
+  server's render. A page that injects one fails there, and the browser renders
+  it.
+- **`hydrate when`, of the `@defer` triggers.** It works in a fragment, in
+  nested blocks too. Angular sets up the idle, timer, viewport, immediate, hover
+  and interaction triggers once, when the app starts, and not for a fragment: a
+  block with only one of those stays inert.
+- **The primary outlet.** Named outlets, the `(activate)` family of outputs and
+  `withComponentInputBinding()` are not supported in the root outlet. They are in
+  a page's own `<router-outlet />`. [What it supports](outlet.md#what-it-supports)
+  has the whole list, and what to do instead.
+- **`withEnabledBlockingInitialNavigation()` does not work with it.** Without a
+  root component the server's navigation never ends, and the render is given up
+  after `timeoutMs`.
+
+### Data
+
+- **A request in a route's own resolver goes to the network**, although the
+  server made it too. Resolvers run before the fragment's answers are in.
+- **Answers arrive in the same turn as the request.** Code that counts on a
+  response coming later can lose it; see
+  [Responses that arrive at once](../streaming/data.md#responses-that-arrive-at-once).
+- **The server's render does not get the request.** Cookies and headers are not
+  passed on by `createPlatformRouterHandler()`.
+  [Pass the request to the app](routes.md#pass-the-request-to-the-app) has a
+  handler that does.
+
+### Over time
+
+- **Stylesheets travel with every fragment**, whether the browser has them or
+  not: about 2 to 3 kB compressed on the movie browser's pages.
+- **Hydration data adds up.** Each fragment adds to the page's list, about 1.4 kB
+  for a movie page, and nothing is removed until the page is reloaded.
+- **HTML that only the server rendered can stay.** If the server took another
+  branch of an `@if` than the browser does, Angular removes its elements only when
+  a `@defer` block in the app finishes hydrating.

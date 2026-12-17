@@ -23,7 +23,7 @@ import { filter } from 'rxjs';
 import logo from '@ngstream/press-kit/symbol/ngstream-symbol.svg?no-inline';
 import pushBased from '@ngstream/design-system/pushbased-logo.svg?no-inline';
 import { ALL_PAGES, DOCS, type DocSection, entryOf } from './docs/nav';
-import { DEMO, FRAGMENTS_DEMO, MOVIES, PUSH_BASED, REPO } from './links';
+import { DEMO, PLATFORM_ROUTER_DEMO, MOVIES, PUSH_BASED, REPO } from './links';
 import { trackPageHead } from './page-head';
 import { DocsSearch } from './search/search';
 
@@ -170,8 +170,8 @@ import { DocsSearch } from './search/search';
             NgStream
           </a>
           <p>
-            The performance toolkit for Angular SSR: out-of-order streaming, fragment navigation,
-            and a server render cache on the way.
+            The performance toolkit for Angular SSR: out-of-order streaming, a platform router, and
+            a server render cache on the way.
           </p>
         </div>
         <nav class="bottom-nav" aria-label="Footer">
@@ -189,7 +189,7 @@ import { DocsSearch } from './search/search';
             <p class="bottom-title text-subtitle" id="footer-live">See it run</p>
             <ul aria-labelledby="footer-live">
               <li><a [href]="demo">Out-of-order streaming</a></li>
-              <li><a [href]="fragmentsDemo">Fragment navigation</a></li>
+              <li><a [href]="platformRouterDemo">Platform router</a></li>
               <li><a [href]="movies">Angular Movies</a></li>
             </ul>
           </div>
@@ -227,7 +227,7 @@ export class App {
   protected readonly pushBasedSite = PUSH_BASED;
   protected readonly docs = DOCS;
   protected readonly demo = DEMO;
-  protected readonly fragmentsDemo = FRAGMENTS_DEMO;
+  protected readonly platformRouterDemo = PLATFORM_ROUTER_DEMO;
   protected readonly movies = MOVIES;
   protected readonly repo = REPO;
   protected readonly issues = REPO + '/issues';

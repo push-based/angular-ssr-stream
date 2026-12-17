@@ -17,6 +17,15 @@ so.
 > 22.3.3. It does not on 19.2.22 (no `Router.currentNavigation`) and 20.3.21
 > (`createApplication()` takes no platform, `NG0401`).
 
+> **Renamed on 2026-12-17**: fragment navigation is now the platform router, in
+> `@push-based/ngstream-platform-router` (`packages/platform-router`), with its
+> demo in `apps/demos/platform-router`. `<fragment-outlet />` is
+> `<platform-router-outlet />`, `fragmentRoutes()` is `platformRoutes()`,
+> `createFragmentHandler()` is `createPlatformRouterHandler()`,
+> `FRAGMENT_CLIENT` is `PLATFORM_ROUTER` and `fragmentsBuild()` is
+> `platformRouterBuild()`. A fragment is still what is sent. This record keeps
+> the names it was written with.
+
 ## Summary
 
 1. **It works, in a real app, with ordinary Angular code.** In `apps/demos/movies`,

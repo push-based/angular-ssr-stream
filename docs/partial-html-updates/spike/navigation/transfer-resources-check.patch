@@ -1,16 +1,44 @@
 diff --git a/apps/examples/platform-router/src/app/app.routes.ts b/apps/examples/platform-router/src/app/app.routes.ts
-index 2d80798..7111180 100644
+index 6a81d61..32bc11d 100644
 --- a/apps/examples/platform-router/src/app/app.routes.ts
 +++ b/apps/examples/platform-router/src/app/app.routes.ts
-@@ -1,5 +1,77 @@
+@@ -1,9 +1,146 @@
 -import { Routes } from '@angular/router';
 -import { renderOn } from '@push-based/ngstream-platform-router';
 +import { DOCUMENT } from '@angular/common';
 +import { Component, inject, input, resource } from '@angular/core';
-+import { type ResourceContext, Routes, nonBlocking } from '@angular/router';
-+import { renderOn, transferResources } from '@push-based/ngstream-platform-router';
++import { ActivatedRoute, type ResourceContext, Router, Routes, nonBlocking } from '@angular/router';
++import {
++  FRAGMENT_ONLY_HEADER,
++  RESOURCES_LOADER,
++  type ResourcesLoader,
++  type ResourcesPayload,
++  fragmentUrl,
++  renderOn,
++  transferResources,
++} from '@push-based/ngstream-platform-router';
+ import { noteResources } from './note-resources';
 +
 +// The docs' snippets, to see that they compile.
++class Session {
++  token(): string {
++    return 'none';
++  }
++}
++function loadValuesAs(session: Session): ResourcesLoader {
++  return async (url) => {
++    const response = await fetch(fragmentUrl(url), {
++      headers: {
++        [FRAGMENT_ONLY_HEADER]: 'resources',
++        authorization: `Bearer ${session.token()}`,
++      },
++    });
++    return response.ok ? ((await response.json()) as ResourcesPayload) : null;
++  };
++}
++export const docsProviders = [
++  { provide: RESOURCES_LOADER, useFactory: () => loadValuesAs(inject(Session)) },
++];
 +const loadTips = async (): Promise<string[]> => ['Start early'];
 +const loadRegion = async (region: string): Promise<{ name: string }> => ({ name: region });
 +@Component({
@@ -82,7 +110,48 @@ index 2d80798..7111180 100644
  import { TrailList } from './pages/trail-list';
  import { trailResources } from './trail-resources';
  
-@@ -21,6 +93,42 @@ export const routes: Routes = [
++// Loaded on the server only: in a browser, the function throws.
++const onServer = typeof window === 'undefined';
++const serverOnly = (name: string): void => {
++  if (!onServer) {
++    throw new Error(`${name} ran in the browser`);
++  }
++};
++let loaded = 0;
++@Component({
++  selector: 'app-vault',
++  template: `<h1>Vault {{ id() }}: {{ secret()?.of }} #{{ secret()?.n }}</h1>`,
++})
++class Vault {
++  readonly id = input<string>();
++  readonly secret = input<{ of: string; n: number }>();
++  constructor() {
++    g.__vault = inject(ActivatedRoute);
++  }
++}
++@Component({ selector: 'app-safe-a', template: `<h1>Safe A: {{ box()?.of }} #{{ box()?.n }}</h1>` })
++class SafeA {
++  readonly box = input<{ of: string; n: number }>();
++}
++@Component({ selector: 'app-safe-b', template: `<h1>Safe B: {{ box()?.of }} #{{ box()?.n }}</h1>` })
++class SafeB {
++  readonly box = input<{ of: string; n: number }>();
++}
++const secretOf = (ctx: ResourceContext, name: string) =>
++  resource({
++    params: () => ctx.params()['id'] as string,
++    loader: async ({ params }) => {
++      if (params === 'boom') {
++        throw new Error('the reason stays on the server');
++      }
++      return { of: `${name} ${params}`, n: ++loaded };
++    },
++  });
++
+ export const routes: Routes = [
+   { path: '', component: TrailList, title: 'Trails' },
+   {
+@@ -23,6 +160,95 @@ export const routes: Routes = [
        },
      ],
    },
@@ -119,6 +188,59 @@ index 2d80798..7111180 100644
 +      { path: 'a', component: AreaA },
 +      { path: 'b', component: AreaB },
 +    ],
++  },
++  {
++    path: 'vault/:id',
++    component: Vault,
++    resources: transferResources(
++      (ctx: ResourceContext) => {
++        serverOnly('vault');
++        return {
++          secret: secretOf(ctx, 'vault'),
++          nothing: resource({ loader: async () => undefined }),
++          later: nonBlocking(
++            resource({
++              params: () => ctx.params()['id'] as string,
++              loader: async ({ params }) => {
++                if (params === 'half') {
++                  throw new Error('later failed');
++                }
++                return `later ${params}`;
++              },
++            }),
++          ),
++          big: nonBlocking(resource({ loader: async () => 10n })),
++        };
++      },
++      { loadOn: 'server' },
++    ),
++  },
++  {
++    path: 'safe/:id',
++    resources: transferResources(
++      (ctx: ResourceContext) => {
++        serverOnly('safe');
++        return { box: secretOf(ctx, 'safe') };
++      },
++      { loadOn: 'server' },
++    ),
++    children: [
++      { path: 'a', component: SafeA },
++      { path: 'b', component: SafeB },
++    ],
++  },
++  {
++    // The server's guard sends it elsewhere; the browser's lets it through.
++    path: 'moved',
++    component: Vault,
++    canActivate: [() => (onServer ? inject(Router).parseUrl('/packing-list') : true)],
++    resources: transferResources(
++      () => {
++        serverOnly('moved');
++        return { secret: resource({ loader: async () => ({ of: 'moved', n: 0 }) }) };
++      },
++      { loadOn: 'server' },
++    ),
 +  },
 +  { path: 'solo', component: Solo },
 +  ...docsRoutes,
@@ -173,11 +295,97 @@ index f344c8d..5111ea4 100644
 +  (globalThis as any).__res = { ...(globalThis as any).__res, ...made };
 +  return made;
  });
+diff --git a/apps/examples/platform-router/src/fragments.ts b/apps/examples/platform-router/src/fragments.ts
+new file mode 100644
+index 0000000..af62df7
+--- /dev/null
++++ b/apps/examples/platform-router/src/fragments.ts
+@@ -0,0 +1,55 @@
++// The docs' handler, to see that it compiles: api/render-fragment.md.
++import { REQUEST } from '@angular/core';
++import {
++  FRAGMENT_ONLY_HEADER,
++  FRAGMENT_PREFIX,
++  acceptsFragmentParts,
++  fragmentResponse,
++  loadRouteResources,
++  renderFragment,
++} from '@push-based/ngstream-platform-router/server';
++import { config } from './app/app.config.server';
++
++const allowedHosts = ['localhost', 'my-app.example.com'];
++
++/** In place of createPlatformRouterHandler(), for an app that reads the request. */
++export function fragments(request: Request): Promise<Response> | null {
++  return new URL(request.url).pathname.startsWith(`${FRAGMENT_PREFIX}/`) ? respond(request) : null;
++}
++
++async function respond(request: Request): Promise<Response> {
++  const page = new URL(request.url);
++  // renderFragment() does not check the host, so check it here.
++  if (!allowedHosts.includes(page.hostname)) {
++    return new Response('Forbidden.', { status: 403 });
++  }
++  page.pathname = page.pathname.slice(FRAGMENT_PREFIX.length);
++
++  const options = {
++    config,
++    url: page.href,
++    platformProviders: [{ provide: REQUEST, useValue: request }],
++  };
++
++  try {
++    if (request.headers.get(FRAGMENT_ONLY_HEADER) === 'resources') {
++      // Values only, for routes with loadOn: 'server'. Nothing is rendered.
++      const values = await loadRouteResources(options);
++      return values === null
++        ? new Response('No values.', { status: 404 })
++        : Response.json(values, { headers: { 'cache-control': 'no-store' } });
++    }
++
++    const fragment = await renderFragment({
++      ...options,
++      // In parts for the browser's loader, whole for anyone else.
++      stream: acceptsFragmentParts(request),
++    });
++    return fragment === null
++      ? new Response('No fragment.', { status: 404 })
++      : fragmentResponse(fragment);
++  } catch (error) {
++    console.error('The request failed, the browser renders the page', error);
++    return new Response('Failed.', { status: 500 });
++  }
++}
 diff --git a/apps/examples/platform-router/src/server.ts b/apps/examples/platform-router/src/server.ts
-index 3c697cd..b5df4f2 100644
+index 3c697cd..9ea8fdd 100644
 --- a/apps/examples/platform-router/src/server.ts
 +++ b/apps/examples/platform-router/src/server.ts
-@@ -22,7 +22,14 @@ const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhos
+@@ -9,11 +9,24 @@ import { createPlatformRouterHandler } from '@push-based/ngstream-platform-route
+ import express from 'express';
+ import { join } from 'node:path';
+ import { config } from './app/app.config.server';
++import { fragments as docsFragments } from './fragments';
+ import { conditions, reviews, trails } from './trails';
+ 
+ const browserDistFolder = join(import.meta.dirname, '../browser');
+ 
+ const app = express();
++// The docs' handler, for requests that ask for it by a header.
++app.use((req, res, next) => {
++  const answer =
++    req.headers['x-docs-handler'] === undefined
++      ? null
++      : docsFragments(createWebRequestFromNodeRequest(req));
++  if (answer === null) {
++    next();
++  } else {
++    answer.then((response) => writeResponseToNodeResponse(response, res)).catch(next);
++  }
++});
+ const angularApp = new AngularNodeAppEngine();
+ // #docregion create
+ const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhost'] });
+@@ -22,7 +35,14 @@ const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhos
  /**
   * The API. It takes a moment, as a real one does.
   */

@@ -10,6 +10,7 @@ change.
 | ---------------------------- | -------------- | ---------------------------------------------------------------------- |
 | Larch Saddle, in the list    | The server     | A new page in the root outlet. One request, and none to the API        |
 | Reviews, on the trail's page | The browser    | The page stays, and only its inner outlet changes                      |
+| About, on the trail's page   | The browser    | The same. It asks the server for the ranger's note, which only it has  |
 | Trails, in the header        | The server     | A new page in the root outlet again                                    |
 | Packing list, in the header  | The browser    | Its route says `renderOn('browser')`: the page has no data to wait for |
 
@@ -59,7 +60,23 @@ loaded to the browser, which then does not ask again; see [Load data](data.md):
 
 <!-- code ../../../../examples/platform-router/src/app/trail-resources.ts -->
 
+The "About" tab shows the rangers' latest note, which its route loads on the
+server only:
+
 <!-- code ../../../../examples/platform-router/src/app/pages/trail-about.ts -->
+
+<!-- code ../../../../examples/platform-router/src/app/note-resources.ts -->
+
+The log is behind a token that only the server's config provides, so the browser
+has none of the code that reads it:
+
+<!-- code ../../../../examples/platform-router/src/app/ranger-log.ts -->
+
+<!-- code ../../../../examples/platform-router/src/app/app.config.server.ts -->
+
+<!-- code ../../../../examples/platform-router/src/app/ranger-log.server.ts -->
+
+The "Reviews" tab loads its own:
 
 <!-- code ../../../../examples/platform-router/src/app/pages/trail-reviews.ts -->
 

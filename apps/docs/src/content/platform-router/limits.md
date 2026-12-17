@@ -87,6 +87,10 @@ what is missing; see
 - **A route that is kept with other parameters loads in the browser**, and when
   the server renders a page under it, on the server as well. Its resources' values
   travel only for a route the router creates, or one that stays as it is.
+- **A route with `loadOn: 'server'` asks the server for all its resources at
+  once**, and again when the query changes, whether or not a loader reads it. On
+  a host without a server such a request fails; see
+  [Load on the server only](data.md#load-on-the-server-only).
 - **A resource's `id` is all Angular goes by.** If the server could not load a
   resource for a fragment, and the page that was first loaded had one with the
   same `id`, the browser takes that older value. Route resources with

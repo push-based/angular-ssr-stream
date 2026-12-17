@@ -21,6 +21,13 @@ export const FRAGMENT_BUILD_HEADER = 'x-fragment-build';
  */
 export const FRAGMENT_STREAM_TYPE = 'application/x-ndjson';
 
+/**
+ * The request header a browser asks with for less than a fragment. With
+ * `resources`: the values of the route resources that load on the server only,
+ * and no markup; the answer is a `ResourcesPayload`.
+ */
+export const FRAGMENT_ONLY_HEADER = 'x-fragment-only';
+
 /** What `platformRouterBuild()` from `@push-based/ngstream-platform-router/vite` compiles in. */
 declare const __PLATFORM_ROUTER_BUILD__: string | undefined;
 
@@ -112,6 +119,33 @@ export interface TransferredResources {
   route: string;
   /** The resources' values by name, as JSON. */
   values: Record<string, unknown>;
+  /**
+   * For a route with `loadOn: 'server'`: the names of all its resources. The
+   * browser does not run the route's `resources` function, so this is how it
+   * knows them. One that is not in `values` and not in `failed` has no value.
+   */
+  names?: string[];
+  /** Of `names`: those the server could not load, or whose value has no JSON. */
+  failed?: string[];
+  /**
+   * Of `names`: those that were still loading when this was written, as a
+   * resource that does not block can be in the first part of a streamed page
+   * or fragment. The browser asks for them.
+   */
+  loading?: string[];
+  /** Of `names`: those the route marked with `nonBlocking()`. */
+  nonBlocking?: string[];
+}
+
+/**
+ * What the server answers a request for values only: what the resources of the
+ * routes with `loadOn: 'server'` hold at a URL.
+ */
+export interface ResourcesPayload {
+  /** The URL the server's router ended up on: path and query. */
+  url: string;
+  /** One entry for each route with `loadOn: 'server'` that the URL leads to. */
+  resources: TransferredResources[];
 }
 
 /**

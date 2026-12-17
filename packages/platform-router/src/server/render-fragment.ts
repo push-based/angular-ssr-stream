@@ -26,9 +26,10 @@ import {
   FRAGMENT_BUILD,
   type FragmentChunk,
   type FragmentPayload,
+  type ResourcesPayload,
   type TransferredResources,
 } from '../shared/protocol';
-import { SENT_RESOURCES } from '../shared/transfer-resources';
+import { RESOURCE_TRANSFER, SENT_RESOURCES } from '../shared/transfer-resources';
 
 /**
  * All the document a fragment needs. Angular's server platform wants one to
@@ -306,5 +307,69 @@ export async function renderFragment(
     if (!streaming) {
       destroy();
     }
+  }
+}
+
+/** What `loadRouteResources` is told: what `renderFragment` is, without what is only for a render. */
+export type LoadRouteResourcesOptions = Omit<RenderFragmentOptions, 'resources' | 'stream'>;
+
+/**
+ * Runs the router to `url` and answers with what the resources of the routes
+ * with `transferResources(…, { loadOn: 'server' })` hold there. Nothing is
+ * rendered: no component is created.
+ *
+ * Guards, resolvers and redirects run as they do for a page, and `url` in the
+ * answer is where the router ended up. The navigation waits for the resources
+ * that block it; the others are waited for after it, until the application is
+ * stable. Nothing is streamed: the answer is whole.
+ *
+ * Returns null when the navigation is refused. Rejects when it fails, as when
+ * a resource that blocks it does, or when it does not finish in time.
+ */
+export async function loadRouteResources(
+  options: LoadRouteResourcesOptions,
+): Promise<ResourcesPayload | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('[platform-router] the values were not loaded in time')),
+      options.timeoutMs ?? 10_000,
+    );
+  });
+  // No request tracker, so `whenStable()` waits for everything, in an
+  // application that streams its pages too.
+  const platformRef = platformServer([
+    { provide: INITIAL_CONFIG, useValue: { document: EMPTY_DOCUMENT, url: options.url } },
+    { provide: ɵSERVER_CONTEXT, useValue: 'fragment' },
+    ...(options.platformProviders ?? []),
+  ]);
+
+  const load = async (): Promise<ResourcesPayload | null> => {
+    const appRef = await createApplication(options.config, { platformRef });
+    const router = appRef.injector.get(Router);
+    const target = new URL(options.url);
+    if (!(await router.navigateByUrl(target.pathname + target.search))) {
+      return null;
+    }
+    // Root effects run here: it is where a resource that nothing waited for starts loading.
+    appRef.tick();
+    await appRef.whenStable();
+    return {
+      url: router.url,
+      resources: appRef.injector
+        .get(RESOURCE_TRANSFER)
+        .collectLoadedOnServer(router.routerState.snapshot.root),
+    };
+  };
+
+  const loading = load();
+  // If the deadline wins, it is still going when its platform is destroyed,
+  // and whatever it rejects with then has nobody waiting for it.
+  loading.catch(() => undefined);
+  try {
+    return await Promise.race([loading, deadline]);
+  } finally {
+    clearTimeout(timer);
+    platformRef.destroy();
   }
 }

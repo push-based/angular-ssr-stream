@@ -92,6 +92,11 @@ sends the values of a route's resources, in either direction:
 }
 ```
 
+With `{ loadOn: 'server' }` as its second argument, the route's resources load
+on the server only: the browser never runs the function, and asks the server for
+the values when it needs new ones. That is for a loader that reads a database or
+uses a secret.
+
 An app that prerenders its pages needs no server for a click: with
 `fetchFragmentFromPage` as its `FRAGMENT_LOADER`, the fragment is cut out of the
 page's own file.

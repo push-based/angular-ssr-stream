@@ -334,7 +334,7 @@ export const DOCS: DocSection[] = [
             title: 'Load data',
             headline: 'Loading data with the platform router',
             description:
-              'What the browser does not load again after the server rendered a page: HttpClient requests, route resources with transferResources(), and resources with an id.',
+              'What the browser does not load again after the server rendered a page: HttpClient requests, route resources with transferResources(), and resources with an id. And how a route loads its resources on the server only.',
             load: () => import('../../content/platform-router/data.md'),
           },
           {
@@ -467,8 +467,16 @@ export const DOCS: DocSection[] = [
             slug: 'transfer-resources',
             title: 'transferResources()',
             description:
-              "Sends the values of a route's resources from the server to the browser, and from the browser to the server, so that neither loads what the other has.",
+              "Sends the values of a route's resources from the server to the browser, and from the browser to the server, so that neither loads what the other has. With loadOn: 'server', the resources load on the server only.",
             load: () => import('../../content/api/transfer-resources.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'resources-loader',
+            title: 'RESOURCES_LOADER',
+            description:
+              'The function that asks the server for the values of route resources that load on the server only. Provide your own to ask the way your fragment loader asks.',
+            load: () => import('../../content/api/resources-loader.md'),
           },
           {
             dir: 'api',
@@ -509,6 +517,14 @@ export const DOCS: DocSection[] = [
             description:
               "Renders one page's fragment on the server. Use it to write a handler of your own, when createPlatformRouterHandler() does not do what you need.",
             load: () => import('../../content/api/render-fragment.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'load-route-resources',
+            title: 'loadRouteResources()',
+            description:
+              'Loads the route resources that load on the server only, for one URL, without rendering anything. Use it in a handler of your own, next to renderFragment().',
+            load: () => import('../../content/api/load-route-resources.md'),
           },
           {
             dir: 'api',

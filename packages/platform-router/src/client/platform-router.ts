@@ -23,6 +23,7 @@ import {
   NavigationEnd,
   NavigationError,
   PRIMARY_OUTLET,
+  RedirectCommand,
   type Route,
   RouteConfigLoadEnd,
   RouteReuseStrategy,
@@ -40,16 +41,23 @@ import {
 import {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
+  FRAGMENT_ONLY_HEADER,
   FRAGMENT_STREAM_TYPE,
   type FragmentChunk,
   type FragmentPayload,
   type FragmentRequest,
   NGH,
   RESOURCES_KEY,
+  type ResourcesPayload,
   type TransferredResources,
   fragmentUrl,
 } from '../shared/protocol';
-import { RESOURCE_TRANSFER, SENT_RESOURCES } from '../shared/transfer-resources';
+import {
+  RESOURCE_TRANSFER,
+  type ResourcesFn,
+  SENT_RESOURCES,
+  transferKey,
+} from '../shared/transfer-resources';
 import { PLATFORM_ROUTER_OPTIONS } from './provide-platform-router';
 import {
   type RenderOn,
@@ -252,6 +260,45 @@ export const FRAGMENT_LOADER = new InjectionToken<FragmentLoader>('FRAGMENT_LOAD
   factory: () => fetchFragment,
 });
 
+/**
+ * Fetches what the resources of the routes with `loadOn: 'server'` hold at a
+ * page URL (path and query), or null when the server has no answer.
+ */
+export type ResourcesLoader = (url: string) => Promise<ResourcesPayload | null>;
+
+/**
+ * Asks the server for the values: what `RESOURCES_LOADER` does unless told
+ * otherwise. It asks where fragments are served, for values only.
+ *
+ * The build is not named, as it is for a fragment: values are data, and a tab
+ * from before a deployment has nowhere else to get them.
+ */
+export const fetchResources: ResourcesLoader = async (url) => {
+  // No navigation's signal: one request serves every route that asks.
+  const fetching = new AbortController();
+  const timer = setTimeout(() => fetching.abort(), FETCH_TIMEOUT);
+  try {
+    const response = await fetch(fragmentUrl(url), {
+      headers: { accept: 'application/json', [FRAGMENT_ONLY_HEADER]: 'resources' },
+      signal: fetching.signal,
+    });
+    return response.status === 200 ? ((await response.json()) as ResourcesPayload) : null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+/**
+ * How the values of resources with `transferResources(…, { loadOn: 'server' })`
+ * are fetched when the browser needs them. The default asks the server each
+ * time; provide another where `FRAGMENT_LOADER` has another, so both ask the
+ * same way.
+ */
+export const RESOURCES_LOADER = new InjectionToken<ResourcesLoader>('RESOURCES_LOADER', {
+  providedIn: 'root',
+  factory: () => fetchResources,
+});
+
 /** What became of one navigation. */
 export interface NavigationReport {
   /** The URL navigated to. */
@@ -380,6 +427,7 @@ export class PlatformRouter {
   private readonly injector = inject(EnvironmentInjector);
   private readonly document = inject(DOCUMENT);
   private readonly load = inject(FRAGMENT_LOADER);
+  private readonly loadValues = inject(RESOURCES_LOADER);
   private readonly options = inject(PLATFORM_ROUTER_OPTIONS);
   private readonly transfer = inject(RESOURCE_TRANSFER);
   /** On the server: what the browser sent with its request for this fragment. */
@@ -397,6 +445,10 @@ export class PlatformRouter {
     RESOURCE_CACHE_STATE === undefined ? null : inject(RESOURCE_CACHE_STATE, { optional: true });
 
   private staged: StagedFragment | null = null;
+  /** Where the navigation that was last prepared leads. */
+  private target: { navigation: number; url: string; root: ActivatedRouteSnapshot } | null = null;
+  /** The requests for values that are under way, by URL: one serves every route that asks. */
+  private readonly asking = new Map<string, Promise<ResourcesPayload | null>>();
   /** Aborts the fetch of the navigation in progress. */
   private fetching: AbortController | null = null;
   /** How much of the hydration data has been looked through for counted template ids. */
@@ -434,6 +486,7 @@ export class PlatformRouter {
         return resources.length === 0 ? undefined : resources;
       });
     } else if (this.isBrowser) {
+      this.transfer.askWith((of) => this.valuesOf(of));
       // The router says so for `loadChildren` and for `loadComponent`, and for
       // what a preloading strategy loads as well.
       const events = this.router.events.subscribe((event) => {
@@ -492,6 +545,7 @@ export class PlatformRouter {
     }
 
     const url = state.url;
+    this.target = { navigation: navigation.id, url, root: state.root };
     if (!this.router.navigated) {
       // The page's own markup is in the document, and Angular is hydrating it.
       // What its resources resolved to on the server came with it.
@@ -550,7 +604,13 @@ export class PlatformRouter {
       return false;
     }
     this.fetching = null;
-    if (payload === null || fromAnotherBuild(payload) || !sameUrl(payload.url, url)) {
+    if (
+      payload === null ||
+      // An answer for values only, kept by something in between and sent for this.
+      typeof payload.markup !== 'string' ||
+      fromAnotherBuild(payload) ||
+      !sameUrl(payload.url, url)
+    ) {
       // The last of these: the server's router ended up somewhere else, after
       // a guard or a redirect that went another way there. Its component can
       // have the same selector as this one, and would hydrate as if it fitted.
@@ -572,6 +632,46 @@ export class PlatformRouter {
     this.hold(payload);
     this.transfer.accept(state.root, payload.state[RESOURCES_KEY], 'server');
     return true;
+  }
+
+  /**
+   * Asks the server what the resources of a route with `loadOn: 'server'`
+   * hold: at the URL the navigation in progress leads to, since that is the
+   * page they are for, or at the URL the application is on when there is none.
+   *
+   * Rejects when the server has no answer. When its router went to another
+   * URL, as after a guard that redirects there, this one follows.
+   */
+  private async valuesOf(of: ResourcesFn): Promise<TransferredResources> {
+    const navigation = this.router.currentNavigation();
+    const target =
+      navigation !== null && this.target?.navigation === navigation.id ? this.target : null;
+    const url = target?.url ?? this.router.url;
+    const key = transferKey(target?.root ?? this.router.routerState.snapshot.root, of);
+
+    let asking = this.asking.get(url);
+    if (asking === undefined) {
+      asking = this.loadValues(url).finally(() => this.asking.delete(url));
+      this.asking.set(url, asking);
+    }
+    const payload = await asking;
+    // Not a list: something in between answered with a fragment it had kept.
+    if (payload === null || !Array.isArray(payload.resources)) {
+      throw new Error(`[platform-router] the server has no values for ${url}`);
+    }
+    if (!sameUrl(payload.url, url)) {
+      const redirect = new RedirectCommand(this.router.parseUrl(payload.url));
+      if (target === null) {
+        // No navigation is waiting for this, so nothing would act on it.
+        void this.router.navigateByUrl(redirect.redirectTo);
+      }
+      throw redirect;
+    }
+    const entry = payload.resources.find(({ route }) => route === key);
+    if (entry === undefined) {
+      throw new Error(`[platform-router] the server has no values for a route of ${url}`);
+    }
+    return entry;
   }
 
   /**

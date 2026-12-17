@@ -34,6 +34,12 @@ A function that takes a request and returns:
   renders your pages.
 - **A promise of a `Response`** when it is, which is for every URL under `/_fragment`.
 
+A request with the header `x-fragment-only: resources` is answered with the values
+of the route resources that
+[load on the server only](../platform-router/data.md#load-on-the-server-only), and
+no HTML. The statuses are the same, except that it is never a `204`: values are
+sent to a tab of any build.
+
 | Status | When                                                                           |
 | ------ | ------------------------------------------------------------------------------ |
 | `200`  | There is a fragment, with `Cache-Control: no-store`                            |
@@ -45,7 +51,8 @@ A function that takes a request and returns:
 | `413`  | A `POST` with more than `maxRequestBytes`. The browser asks again with a `GET` |
 | `500`  | The render failed or took too long. The error is in the server's log           |
 
-For anything but a `200`, the browser renders the page itself.
+For anything but a `200`, the browser renders the page itself. When it asked for
+values, the resources that asked are in error.
 
 A `200` is one of two:
 
@@ -100,7 +107,12 @@ streams its pages.
   page, and the browser renders the next one itself.
 - **It does not provide `REQUEST`.** If your app reads cookies or headers while it
   renders, use [`renderFragment()`](render-fragment.md#pass-the-request-to-the-app).
-- **Every navigation is a render.** Count it when you size your server.
+- **One URL has two answers.** A fragment and the values of route resources are
+  asked for at the same URL, and differ by a request header. Both are sent with
+  `Cache-Control: no-store` and `Vary: accept, x-fragment-only, x-fragment-build`. A cache
+  in front of the server that stores them anyway has to keep them apart.
+- **Every navigation is a render.** Count it when you size your server. A request
+  for values runs the router and the loaders, and renders nothing.
 - **`timeoutMs` is for the whole render.** If it runs out after the first part
   was sent, the response ends there and the browser fetches what is missing.
 - **Parts need a response that is not held back.** A proxy or compression that
@@ -113,3 +125,5 @@ streams its pages.
   Cloudflare Workers and Node
 - [Pages that arrive in parts](../platform-router/streaming.md)
 - [`platformRouterBuild()`](platform-router-build.md), which is behind the `204`
+- [`loadRouteResources()`](load-route-resources.md), which answers a request for
+  values

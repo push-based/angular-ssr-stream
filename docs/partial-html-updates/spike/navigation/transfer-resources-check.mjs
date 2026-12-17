@@ -2,7 +2,7 @@
 // resources hold, on a page load and on navigations the server renders. Drives
 // apps/examples/platform-router in headless Chrome.
 //
-// The app has one route with resources. The run needs more, and a way to look
+// The app has two routes with resources. The run needs more, and a way to look
 // at them, so apply transfer-resources-check.patch for it and take it out again:
 //
 //   git apply docs/partial-html-updates/spike/navigation/transfer-resources-check.patch
@@ -13,8 +13,13 @@
 // The patch adds: a count of the API's requests (/api/hits); `area/:zone`, a
 // route without a component whose resources go to the server too, with one
 // value JSON cannot carry and one nonBlocking(); `solo`, a page with a
-// resource that has an id; the router, renderOn() and the resources on
-// `window`; and the snippets of the docs, so that they are compiled.
+// resource that has an id; `vault/:id`, `safe/:id` and `moved`, whose
+// resources are loaded on the server only, by functions that throw in a
+// browser; the router, renderOn() and the resources on `window`; and the
+// snippets of the docs, so that they are compiled.
+//
+// In what a step asked, `VALUES` is a request for values only: the fragment's
+// URL with the header `x-fragment-only: resources`.
 import { openChrome } from './cdp.mjs';
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:4311';
 const chrome = await openChrome(9368);
@@ -22,9 +27,13 @@ const { evaluate, sleep } = chrome;
 const sent = [];
 chrome.listeners.add((message) => {
   if (message.method === 'Network.requestWillBeSent') {
-    const { url, method, postData } = message.params.request;
+    const { url, method, postData, headers } = message.params.request;
     if (url.includes('/api/') || url.includes('/_fragment')) {
-      sent.push({ url: url.replace(ORIGIN, ''), method, postData });
+      sent.push({
+        url: url.replace(ORIGIN, ''),
+        method: headers['x-fragment-only'] === 'resources' ? 'VALUES' : method,
+        postData,
+      });
     }
   }
 });
@@ -69,10 +78,11 @@ for (const round of [1, 2]) {
       'Snow above the tree line. Closed today.',
   );
   check('  status is local', (await status('conditions')) === 'local', await status('conditions'));
-  await step('  the next trail: the browser loads', () => go('/trail/2'), [
-    '/api/trails/2/conditions',
-    '/api/trails/2',
-  ]);
+  await step(
+    '  the next trail: the browser loads, and asks for what only the server loads',
+    () => go('/trail/2'),
+    ['/api/trails/2/conditions', '/api/trails/2', 'VALUES /_fragment/trail/2'],
+  );
   await chrome.goto(`${ORIGIN}/packing-list`, 2500);
   chrome.console.length = 0;
 
@@ -96,6 +106,7 @@ for (const round of [1, 2]) {
   await step('the next trail keeps the component: the browser loads', () => go('/trail/2'), [
     '/api/trails/2/conditions',
     '/api/trails/2',
+    'VALUES /_fragment/trail/2',
   ]);
   check(
     '  status is resolved',
@@ -109,7 +120,7 @@ for (const round of [1, 2]) {
   await step(
     'a trail the browser renders: the browser loads',
     () => go('/trail/1', `, { info: window.__renderOn('browser') }`),
-    ['/api/trails/1/conditions', '/api/trails/1'],
+    ['/api/trails/1/conditions', '/api/trails/1', 'VALUES /_fragment/trail/1'],
   );
 
   // A resource with an id, in a component.
@@ -210,6 +221,144 @@ for (const round of [1, 2]) {
   check(
     '  and is shown',
     (await evaluate(`document.querySelector('main h1')?.textContent`)) === 'Solo: North Ridge',
+  );
+
+  // Loaded on the server only.
+  const h1 = () => evaluate(`document.querySelector('main h1')?.textContent`);
+  const count = async () => Number((await h1())?.split('#')[1]);
+  const vault = (name, what = 'status()') =>
+    evaluate(
+      `(() => { try { return window.__vault.resources[${JSON.stringify(name)}].${what}; } catch (error) { return 'threw: ' + error.message; } })()`,
+    );
+  const goAndSay = (url, extras = '') =>
+    evaluate(
+      `window.__router.navigateByUrl(${JSON.stringify(url)}${extras}).then((ok) => 'resolved: ' + ok, (error) => 'rejected: ' + error.message)`,
+    );
+  sent.length = 0;
+  await chrome.goto(`${ORIGIN}/vault/7`, 3000);
+  check('server only, a page: nothing is asked', sent.length === 0, JSON.stringify(sent));
+  check('  the page shows the value', /^Vault 7: vault 7 #\d+$/.test(await h1()), await h1());
+  check(
+    '  a loaded value is resolved, also when it is nothing',
+    (await vault('secret')) === 'resolved' &&
+      (await vault('nothing')) === 'resolved' &&
+      (await vault('nothing', 'value() === undefined')) === true,
+    `${await vault('secret')} ${await vault('nothing')}`,
+  );
+  check(
+    "  a nonBlocking resource has the server's value",
+    (await vault('later', 'value()')) === 'later 7',
+    await vault('later', 'value()'),
+  );
+  check(
+    '  what JSON cannot carry is an error',
+    (await vault('big')) === 'error',
+    await vault('big'),
+  );
+  await step(
+    'the route is kept with another parameter: the server is asked for values',
+    () => go('/vault/8'),
+    ['VALUES /_fragment/vault/8'],
+  );
+  check('  the page shows them', /^Vault 8: vault 8 #\d+$/.test(await h1()), await h1());
+  const loadedBefore = await count();
+  await step(
+    'reload() asks the server',
+    () => evaluate('window.__vault.resources.secret.reload()'),
+    ['VALUES /_fragment/vault/8'],
+  );
+  check(
+    '  which loaded again',
+    (await count()) > loadedBefore,
+    `${loadedBefore} -> ${await count()}`,
+  );
+  await step(
+    'a resource that does not block fails on the server: the page is shown',
+    () => go('/vault/half'),
+    ['VALUES /_fragment/vault/half'],
+  );
+  check('  with the others', /^Vault half: vault half #\d+$/.test(await h1()), await h1());
+  check(
+    '  and it is an error that does not say why',
+    (await vault('later')) === 'error' &&
+      !String(await vault('later', 'error().message')).includes('later failed'),
+    `${await vault('later')} | ${await vault('later', 'error().message')}`,
+  );
+  sent.length = 0;
+  const refused = await goAndSay('/vault/boom');
+  await sleep(1200);
+  check(
+    'a resource that blocks fails on the server: the navigation fails',
+    refused.startsWith('rejected') &&
+      !refused.includes('stays on the server') &&
+      (await evaluate('location.pathname')) === '/vault/half',
+    `${refused} | ${await evaluate('location.pathname')} | asked ${JSON.stringify(sent.map(({ url, method }) => `${method} ${url}`))}`,
+  );
+  await step('  and the next one works', () => go('/vault/9'), ['VALUES /_fragment/vault/9']);
+  check('  and is shown', /^Vault 9: vault 9 #\d+$/.test(await h1()), await h1());
+  await step('back to the list', () => click('Trails'), ['/_fragment/']);
+  await step(
+    'the server renders the page: the values come with the fragment',
+    () => go('/vault/3'),
+    ['/_fragment/vault/3'],
+  );
+  check(
+    '  and the fragment is used',
+    JSON.parse(await evaluate('JSON.stringify(window.__last())')).source === 'fragment' &&
+      /^Vault 3: vault 3 #\d+$/.test(await h1()),
+    await h1(),
+  );
+  await step('back to the list', () => click('Trails'), ['/_fragment/']);
+  await step(
+    'the browser renders the page: it asks for the values first',
+    () => go('/vault/4', `, { info: window.__renderOn('browser') }`),
+    ['VALUES /_fragment/vault/4'],
+  );
+  check('  and shows them', /^Vault 4: vault 4 #\d+$/.test(await h1()), await h1());
+  check(
+    "  a nonBlocking resource has the server's value",
+    (await vault('later', 'value()')) === 'later 4',
+    await vault('later', 'value()'),
+  );
+  await step('under a route whose resources only the server loads', () => go('/safe/1/a'), [
+    '/_fragment/safe/1/a',
+  ]);
+  check('  the page shows the value', /^Safe A: safe 1 #\d+$/.test(await h1()), await h1());
+  await step(
+    'its parameter changes and the server renders: the fragment has the values',
+    () => go('/safe/2/b'),
+    ['/_fragment/safe/2/b'],
+  );
+  check('  the page shows the new one', /^Safe B: safe 2 #\d+$/.test(await h1()), await h1());
+  const held = await count();
+  await step('the route stays as it is: nothing is asked for it', () => go('/safe/2/a'), [
+    '/_fragment/safe/2/a',
+  ]);
+  check(
+    '  the page shows what the browser held',
+    (await h1()) === `Safe A: safe 2 #${held}`,
+    await h1(),
+  );
+  await step('back to the list', () => click('Trails'), ['/_fragment/']);
+  await step(
+    "the server's router goes elsewhere: the browser follows",
+    () => goAndSay('/moved', `, { info: window.__renderOn('browser') }`),
+    ['VALUES /_fragment/moved'],
+  );
+  check(
+    '  to where it went',
+    (await evaluate('location.pathname')) === '/packing-list',
+    await evaluate('location.pathname'),
+  );
+  await step('back to the list', () => click('Trails'), ['/_fragment/']);
+  await step('the same when a fragment was asked for', () => goAndSay('/moved'), [
+    '/_fragment/moved',
+    'VALUES /_fragment/moved',
+  ]);
+  check(
+    '  to where it went',
+    (await evaluate('location.pathname')) === '/packing-list',
+    await evaluate('location.pathname'),
   );
 
   console.log('console:', chrome.console.length === 0 ? 'empty' : chrome.console);

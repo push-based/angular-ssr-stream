@@ -95,7 +95,10 @@ together; the short version:
   navigation), on a `routerLink`, in a route's `data`, on the outlet, in
   `platformRoutes()` and in `providePlatformRouter()`, asked in that order.
   `transferResources()` around a route's `resources` sends their values with
-  the server's HTML, and to the server when asked (`toServer`).
+  the server's HTML, and to the server when asked (`toServer`). With
+  `loadOn: 'server'` the browser never runs the function: it asks the server
+  for the values (a request to the fragment's URL with `x-fragment-only: resources`,
+  answered by `loadRouteResources()` without a render).
   `fetchFragmentFromPage`, as the `FRAGMENT_LOADER`, cuts a fragment out of a
   prerendered page's own file, so no server renders for a click.
   `apps/demos/movies` uses it, and

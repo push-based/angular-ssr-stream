@@ -121,13 +121,19 @@
     <nav class="pager" aria-label="Previous and next page">
       @if (doc().previous; as previous) {
         <a class="pager-link" [routerLink]="'/' + previous.path">
-          <span class="text-subtitle">Previous</span>
+          <span class="text-subtitle"
+            >Previous{{
+              previous.section === doc().page.section ? '' : ': ' + previous.section.title
+            }}</span
+          >
           {{ previous.title }}
         </a>
       }
       @if (doc().next; as next) {
         <a class="pager-link pager-link--next" [routerLink]="'/' + next.path">
-          <span class="text-subtitle">Next</span>
+          <span class="text-subtitle"
+            >Next{{ next.section === doc().page.section ? '' : ': ' + next.section.title }}</span
+          >
           {{ next.title }}
         </a>
       }

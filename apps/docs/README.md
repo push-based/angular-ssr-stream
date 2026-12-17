@@ -44,7 +44,7 @@ an unknown path with the home page rather than `404.html`.
 
 Pages are Markdown files at `src/content/<dir>/<page>.md`, served at
 `docs/<dir>/<page>`. Add the page to `DOCS` in `src/app/docs/nav.ts` to give it
-a title, a description and a place in the contents; the sidebar, the home page,
+a title, a description and a place in the contents; the tabs, the sidebar, the home page,
 previous/next links and prerendering all read that list. The page's title comes
 from there, so the Markdown starts with its first paragraph, not a `#` heading.
 
@@ -57,12 +57,15 @@ is about to someone who has not seen the site.
 
 Where a page sits in the contents is its place in `DOCS`, not its folder: the
 runtimes' setup pages are in `content/getting-started/` and listed under
-"Runtimes", so moving a page in the contents never changes its URL. A section
-may be `collapsed` (folded in the sidebar until the reader is in it), have a
-`status` ("Experimental", "In development": shown next to its name in the
-sidebar and above the title of its pages), and its
-pages `alternatives` (previous/next skip them, and the home page shows them as
-a choice).
+"Runtimes", so moving a page in the contents never changes its URL.
+
+A section of `DOCS` is an area of the docs: a tab at the top, and while the
+reader is in it, its pages are the whole sidebar. Below 900px there are no tabs,
+and the areas are the sections of the menu, folded. So keep what a feature needs
+in its own section: its guide, its background and its API. A section may have a
+`status` ("Experimental", "In development": shown next to its name in the tabs
+and above the title of its pages). A group of pages may be `apart`: looked up,
+not read in order, such as the runtimes and the APIs. Previous/next skip those.
 
 A runtime's setup page also carries `runtime`: the adapter it installs, if any,
 and its `apps/examples/*`. The page shows those under its title with a link to

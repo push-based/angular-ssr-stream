@@ -41,7 +41,6 @@ import { DocsSearch } from './search/search';
         </a>
         <docs-search />
         <nav class="top-nav text-link-mono" aria-label="Site">
-          <a class="top-link" routerLink="/docs/getting-started/introduction">Docs</a>
           <a class="top-link" [href]="demo">Demo</a>
           <a class="icon-btn" [href]="repo" aria-label="NgStream on GitHub">
             <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
@@ -73,22 +72,45 @@ import { DocsSearch } from './search/search';
           <span class="visually-hidden">Menu</span>
         </button>
       </div>
+      <!-- The areas of the docs. Below 900px they are the sections of the menu. -->
+      <nav class="areas" aria-label="Areas of the docs">
+        <ul>
+          @for (section of docs; track section.id) {
+            <li>
+              <a
+                [routerLink]="firstPage(section)"
+                [class.active]="section === currentSection()"
+                [attr.aria-current]="section === currentSection() ? 'true' : null"
+              >
+                {{ section.title }}
+                @if (section.status; as status) {
+                  <span class="status">{{ status }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
     </header>
-    <div class="shell">
+    <div class="shell" [class.shell--wide]="!currentSection()">
       @if (menuOpen()) {
         <div class="backdrop" (click)="closeMenu()"></div>
       }
       <nav
         id="docs-contents"
         class="sidebar"
-        aria-label="Documentation"
+        aria-label="Pages"
         [class.sidebar--open]="menuOpen()"
         #sidebar
       >
-        <!-- A section folds: the one the reader is in is open, the long ones start closed. -->
+        <!--
+          Beside the page, only the area the reader is in. In the menu, which has no
+          tabs above it, all of them, folded: that one is open.
+        -->
         @for (section of docs; track section.id) {
           <details
             class="sidebar-section"
+            [class.sidebar-section--current]="section === currentSection()"
             [open]="isOpen(section)"
             (toggle)="toggled(section, $event)"
           >
@@ -207,18 +229,16 @@ export class App {
   protected readonly issues = REPO + '/issues';
 
   /**
-   * The footer's way into each section: its first page, or, where the pages
-   * are alternatives, the choice between them on the home page. The press kit
-   * is listed with the project.
+   * The footer's way into each area: its first page, or, for the runtimes, the
+   * choice between them on the home page.
    */
-  protected readonly footerSections = DOCS.filter((section) => section.id !== 'about').map(
-    (section) => {
-      const first = section.groups[0].pages[0];
-      return section.alternatives
-        ? { title: section.title, link: ['/'], fragment: 'home-' + section.id }
-        : { title: section.title, link: ['/docs', first.dir, first.slug], fragment: undefined };
-    },
+  protected readonly footerSections = DOCS.map((section) =>
+    section.id === 'runtimes'
+      ? { title: section.title, link: ['/'], fragment: 'home-runtimes' }
+      : { title: section.title, link: firstPage(section), fragment: undefined },
   );
+
+  protected readonly firstPage = firstPage;
 
   /** The sidebar as a menu over the page, below `MENU_BREAKPOINT`. */
   protected readonly menuOpen = signal(false);
@@ -237,7 +257,7 @@ export class App {
    * only once the router has navigated, so the prerendered sidebar isn't folded
    * and unfolded again while the page hydrates.
    */
-  private readonly currentSection = signal<DocSection | undefined>(undefined);
+  protected readonly currentSection = signal<DocSection | undefined>(undefined);
 
   /** Sections the reader opened or closed by hand, until the next page. */
   private readonly toggledSections = signal<Record<string, boolean>>({});
@@ -290,6 +310,8 @@ export class App {
       wide.addEventListener('change', () => {
         if (wide.matches) {
           this.menuOpen.set(false);
+          // Nor to unfold the area with, if it was folded in the menu.
+          this.toggledSections.set({});
         }
       });
     });
@@ -327,10 +349,7 @@ export class App {
   }
 
   protected isOpen(section: DocSection): boolean {
-    return (
-      this.toggledSections()[section.id] ??
-      (!section.collapsed || section === this.currentSection())
-    );
+    return this.toggledSections()[section.id] ?? section === this.currentSection();
   }
 
   protected toggled(section: DocSection, event: Event): void {
@@ -365,6 +384,12 @@ export class App {
 function sectionOf(path: string): DocSection | undefined {
   const page = path.replace(/^\//, '').split(/[?#]/)[0];
   return ALL_PAGES.find((other) => other.path === page)?.section;
+}
+
+/** The link into an area: to its first page. */
+function firstPage(section: DocSection): string[] {
+  const { dir, slug } = section.groups[0].pages[0];
+  return ['/docs', dir, slug];
 }
 
 /** Up to this width the sidebar is a menu; `styles.css` uses the same number. */

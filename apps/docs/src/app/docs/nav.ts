@@ -44,41 +44,45 @@ export interface TocEntry {
 /** Pages listed together; a section with one untitled group is a plain list. */
 export interface DocGroup {
   title?: string;
+  /**
+   * Looked up, not read in order: the runtimes, of which a reader needs one, the
+   * APIs, the project's own pages. Previous and next skip them (`neighboursOf()`).
+   */
+  apart?: boolean;
   pages: DocPageEntry[];
 }
 
 /** How far a part of the project is: usable but open to change, or not usable yet. */
 export type SectionStatus = 'Experimental' | 'In development';
 
+/**
+ * An area of the docs, with a tab of its own at the top. Its pages are the whole
+ * sidebar while the reader is in it, so what a feature needs is in its section,
+ * its API too.
+ */
 export interface DocSection {
   id: string;
   title: string;
   /** One sentence, for llms.txt. */
   description: string;
   /**
-   * The pages are alternatives, not a sequence: a reader needs one of them.
-   * Previous and next skip them (`neighboursOf()`).
-   */
-  alternatives?: boolean;
-  /**
    * Set on a part of the project that is not finished: shown next to its title
    * wherever the section is named, and on each of its pages.
    */
   status?: SectionStatus;
-  /** Folded in the sidebar until the reader is in it or opens it. */
-  collapsed?: boolean;
   groups: DocGroup[];
 }
 
 /**
  * Every page, in reading order. A page exists once it is listed here: the
- * sidebar, the home page, previous/next links and prerendering all read this.
+ * tabs, the sidebar, the home page, previous/next links and prerendering all read this.
  */
 export const DOCS: DocSection[] = [
   {
     id: 'getting-started',
     title: 'Start here',
-    description: 'What the project is made of, what it needs, and which packages to install.',
+    description:
+      'What the project is made of, what it needs, which packages to install, and questions about the project.',
     groups: [
       {
         pages: [
@@ -101,6 +105,37 @@ export const DOCS: DocSection[] = [
           },
         ],
       },
+      {
+        title: 'Project',
+        apart: true,
+        pages: [
+          {
+            dir: 'reference',
+            slug: 'faq',
+            title: 'FAQ',
+            headline: 'Streaming SSR for Angular: frequently asked questions',
+            description:
+              'Short answers on Angular support, SEO, caching, the Angular CLI, failures and readiness, each linking the page with the long one.',
+            load: () => import('../../content/reference/faq.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'releases',
+            title: 'Releases and upgrading',
+            headline: 'NgStream releases, and upgrading Angular and the packages',
+            description:
+              'How the packages are versioned and tagged, where the release notes are, and how to upgrade Angular and the packages.',
+            load: () => import('../../content/reference/releases.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'press-kit',
+            title: 'Press kit',
+            description: 'The NgStream logo: the files, the colours and how to use them.',
+            load: () => import('../../content/reference/press-kit.md'),
+          },
+        ],
+      },
     ],
   },
   {
@@ -110,6 +145,7 @@ export const DOCS: DocSection[] = [
       'The first load: the page goes out at once, and its slow parts follow in the same response, each as soon as it is ready.',
     groups: [
       {
+        title: 'Guide',
         pages: [
           {
             dir: 'streaming',
@@ -158,6 +194,60 @@ export const DOCS: DocSection[] = [
           },
         ],
       },
+      {
+        title: 'Background',
+        pages: [
+          {
+            dir: 'concepts',
+            slug: 'angular-streaming-ssr',
+            title: 'Does Angular support streaming SSR?',
+            description:
+              'No: Angular sends a server-rendered page whole. Why it can look as if it streamed, what it has instead, and how to add streaming to it.',
+            load: () => import('../../content/concepts/angular-streaming-ssr.md'),
+          },
+          {
+            dir: 'concepts',
+            slug: 'why-stream-out-of-order',
+            title: 'Why stream out of order',
+            headline: 'Why stream server-rendered HTML out of order',
+            description:
+              'What streaming out of order buys a page, and how other frameworks came to it.',
+            load: () => import('../../content/concepts/why-stream-out-of-order.md'),
+          },
+          {
+            dir: 'guides',
+            slug: 'coming-from-react-suspense',
+            title: 'React Suspense streaming, in Angular',
+            description:
+              'A Suspense boundary, its fallback and loading.js: what each maps to here, and where streaming an Angular page differs from streaming a React one.',
+            load: () => import('../../content/guides/coming-from-react-suspense.md'),
+          },
+          {
+            dir: 'guides',
+            slug: 'analog-streaming-ssr',
+            title: "Analog's streaming SSR, compared",
+            headline: "Analog's streaming SSR and NgStream, compared",
+            description:
+              'One page sent through both, step by step: when each part can be read and clicked, what is better here, and what Analog does that this library does not.',
+            load: () => import('../../content/guides/analog-streaming-ssr.md'),
+          },
+        ],
+      },
+      {
+        title: 'API',
+        apart: true,
+        pages: [
+          {
+            dir: 'reference',
+            slug: 'core',
+            title: 'ngstream-core',
+            headline: '@push-based/ngstream-core API',
+            description:
+              'The API of @push-based/ngstream-core: the client providers and the runtime-agnostic server handler.',
+            load: () => import('../../content/reference/core.md'),
+          },
+        ],
+      },
     ],
   },
   {
@@ -168,6 +258,7 @@ export const DOCS: DocSection[] = [
       'The next click: the server renders the new page alone, and the browser hydrates it.',
     groups: [
       {
+        title: 'Guide',
         pages: [
           {
             dir: 'fragments',
@@ -207,6 +298,21 @@ export const DOCS: DocSection[] = [
           },
         ],
       },
+      {
+        title: 'API',
+        apart: true,
+        pages: [
+          {
+            dir: 'reference',
+            slug: 'fragments',
+            title: 'ngstream-fragments',
+            headline: '@push-based/ngstream-fragments API',
+            description:
+              'The API of @push-based/ngstream-fragments: the routes helper, the outlet, the client, the server handler and the Vite plugin.',
+            load: () => import('../../content/reference/fragments.md'),
+          },
+        ],
+      },
     ],
   },
   {
@@ -243,12 +349,12 @@ export const DOCS: DocSection[] = [
   {
     id: 'runtimes',
     title: 'Runtimes',
-    description: 'One setup page per server or platform. You need only yours.',
-    alternatives: true,
-    collapsed: true,
+    description:
+      'One setup page per server or platform, of which you need only yours, and the API of each adapter.',
     groups: [
       {
-        title: 'Angular CLI',
+        title: 'With the Angular CLI',
+        apart: true,
         pages: [
           {
             dir: 'getting-started',
@@ -263,6 +369,7 @@ export const DOCS: DocSection[] = [
       },
       {
         title: 'Node and its frameworks',
+        apart: true,
         pages: [
           {
             dir: 'getting-started',
@@ -318,6 +425,7 @@ export const DOCS: DocSection[] = [
       },
       {
         title: 'Edge and other runtimes',
+        apart: true,
         pages: [
           {
             dir: 'getting-started',
@@ -373,6 +481,7 @@ export const DOCS: DocSection[] = [
       },
       {
         title: 'Hosted platforms',
+        apart: true,
         pages: [
           {
             dir: 'getting-started',
@@ -423,6 +532,74 @@ export const DOCS: DocSection[] = [
               'Stream an Angular app from a Nitro server, deployed with any of its presets: Node, Vercel, Netlify and more.',
             runtime: { adapter: 'nitro', examples: ['nitro'] },
             load: () => import('../../content/getting-started/nitro.md'),
+          },
+        ],
+      },
+      {
+        title: 'Adapter APIs',
+        apart: true,
+        pages: [
+          {
+            dir: 'reference',
+            slug: 'angular-cli',
+            title: 'ngstream-angular-cli',
+            description:
+              'The API of @push-based/ngstream-angular-cli: streaming for @angular/ssr, and the renderer main.server.ts exports.',
+            load: () => import('../../content/reference/angular-cli.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'node',
+            title: 'ngstream-node',
+            headline: '@push-based/ngstream-node API',
+            description:
+              'The API of @push-based/ngstream-node: a Node request handler, the pieces it is made of, and a Vite plugin for dev.',
+            load: () => import('../../content/reference/node.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'fastify',
+            title: 'ngstream-fastify',
+            headline: '@push-based/ngstream-fastify API',
+            description:
+              'The API of @push-based/ngstream-fastify: a Fastify plugin that streams every page route.',
+            load: () => import('../../content/reference/fastify.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'nestjs',
+            title: 'ngstream-nestjs',
+            headline: '@push-based/ngstream-nestjs API',
+            description:
+              'The API of @push-based/ngstream-nestjs: a Nest module that renders every page route, and a Vite plugin for dev.',
+            load: () => import('../../content/reference/nestjs.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'cloudflare',
+            title: 'ngstream-cloudflare',
+            headline: '@push-based/ngstream-cloudflare API',
+            description:
+              'The API of @push-based/ngstream-cloudflare: a Worker fetch handler over the ASSETS binding.',
+            load: () => import('../../content/reference/cloudflare.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'aws-lambda',
+            title: 'ngstream-aws-lambda',
+            headline: '@push-based/ngstream-aws-lambda API',
+            description:
+              'The API of @push-based/ngstream-aws-lambda: a response-streaming handler for a Lambda Function URL.',
+            load: () => import('../../content/reference/aws-lambda.md'),
+          },
+          {
+            dir: 'reference',
+            slug: 'nitro',
+            title: 'ngstream-nitro',
+            headline: '@push-based/ngstream-nitro API',
+            description:
+              'The API of @push-based/ngstream-nitro: an h3 handler, and a Vite plugin that gives it the template.',
+            load: () => import('../../content/reference/nitro.md'),
           },
         ],
       },
@@ -494,185 +671,11 @@ export const DOCS: DocSection[] = [
       },
     ],
   },
-  {
-    id: 'concepts',
-    title: 'Background',
-    description:
-      'What Angular has and what it lacks, why stream out of order, and how this compares with React and Analog.',
-    groups: [
-      {
-        pages: [
-          {
-            dir: 'concepts',
-            slug: 'angular-streaming-ssr',
-            title: 'Does Angular support streaming SSR?',
-            description:
-              'No: Angular sends a server-rendered page whole. Why it can look as if it streamed, what it has instead, and how to add streaming to it.',
-            load: () => import('../../content/concepts/angular-streaming-ssr.md'),
-          },
-          {
-            dir: 'concepts',
-            slug: 'why-stream-out-of-order',
-            title: 'Why stream out of order',
-            headline: 'Why stream server-rendered HTML out of order',
-            description:
-              'What streaming out of order buys a page, and how other frameworks came to it.',
-            load: () => import('../../content/concepts/why-stream-out-of-order.md'),
-          },
-          {
-            dir: 'guides',
-            slug: 'coming-from-react-suspense',
-            title: 'React Suspense streaming, in Angular',
-            description:
-              'A Suspense boundary, its fallback and loading.js: what each maps to here, and where streaming an Angular page differs from streaming a React one.',
-            load: () => import('../../content/guides/coming-from-react-suspense.md'),
-          },
-          {
-            dir: 'guides',
-            slug: 'analog-streaming-ssr',
-            title: "Analog's streaming SSR, compared",
-            headline: "Analog's streaming SSR and NgStream, compared",
-            description:
-              'One page sent through both, step by step: when each part can be read and clicked, what is better here, and what Analog does that this library does not.',
-            load: () => import('../../content/guides/analog-streaming-ssr.md'),
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'reference',
-    title: 'API reference',
-    description:
-      'Every export of every package: the core, fragments, then the adapters in the order of the runtimes.',
-    collapsed: true,
-    groups: [
-      {
-        pages: [
-          {
-            dir: 'reference',
-            slug: 'core',
-            title: 'ngstream-core',
-            headline: '@push-based/ngstream-core API',
-            description:
-              'The API of @push-based/ngstream-core: the client providers and the runtime-agnostic server handler.',
-            load: () => import('../../content/reference/core.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'fragments',
-            title: 'ngstream-fragments',
-            headline: '@push-based/ngstream-fragments API',
-            description:
-              'The API of @push-based/ngstream-fragments: the routes helper, the outlet, the client, the server handler and the Vite plugin.',
-            load: () => import('../../content/reference/fragments.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'angular-cli',
-            title: 'ngstream-angular-cli',
-            description:
-              'The API of @push-based/ngstream-angular-cli: streaming for @angular/ssr, and the renderer main.server.ts exports.',
-            load: () => import('../../content/reference/angular-cli.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'node',
-            title: 'ngstream-node',
-            headline: '@push-based/ngstream-node API',
-            description:
-              'The API of @push-based/ngstream-node: a Node request handler, the pieces it is made of, and a Vite plugin for dev.',
-            load: () => import('../../content/reference/node.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'fastify',
-            title: 'ngstream-fastify',
-            headline: '@push-based/ngstream-fastify API',
-            description:
-              'The API of @push-based/ngstream-fastify: a Fastify plugin that streams every page route.',
-            load: () => import('../../content/reference/fastify.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'nestjs',
-            title: 'ngstream-nestjs',
-            headline: '@push-based/ngstream-nestjs API',
-            description:
-              'The API of @push-based/ngstream-nestjs: a Nest module that renders every page route, and a Vite plugin for dev.',
-            load: () => import('../../content/reference/nestjs.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'cloudflare',
-            title: 'ngstream-cloudflare',
-            headline: '@push-based/ngstream-cloudflare API',
-            description:
-              'The API of @push-based/ngstream-cloudflare: a Worker fetch handler over the ASSETS binding.',
-            load: () => import('../../content/reference/cloudflare.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'aws-lambda',
-            title: 'ngstream-aws-lambda',
-            headline: '@push-based/ngstream-aws-lambda API',
-            description:
-              'The API of @push-based/ngstream-aws-lambda: a response-streaming handler for a Lambda Function URL.',
-            load: () => import('../../content/reference/aws-lambda.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'nitro',
-            title: 'ngstream-nitro',
-            headline: '@push-based/ngstream-nitro API',
-            description:
-              'The API of @push-based/ngstream-nitro: an h3 handler, and a Vite plugin that gives it the template.',
-            load: () => import('../../content/reference/nitro.md'),
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'about',
-    title: 'About',
-    description: 'Questions, releases and the logo.',
-    groups: [
-      {
-        pages: [
-          {
-            dir: 'reference',
-            slug: 'faq',
-            title: 'FAQ',
-            headline: 'Streaming SSR for Angular: frequently asked questions',
-            description:
-              'Short answers on Angular support, SEO, caching, the Angular CLI, failures and readiness, each linking the page with the long one.',
-            load: () => import('../../content/reference/faq.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'releases',
-            title: 'Releases and upgrading',
-            headline: 'NgStream releases, and upgrading Angular and the packages',
-            description:
-              'How the packages are versioned and tagged, where the release notes are, and how to upgrade Angular and the packages.',
-            load: () => import('../../content/reference/releases.md'),
-          },
-          {
-            dir: 'reference',
-            slug: 'press-kit',
-            title: 'Press kit',
-            description: 'The NgStream logo: the files, the colours and how to use them.',
-            load: () => import('../../content/reference/press-kit.md'),
-          },
-        ],
-      },
-    ],
-  },
 ];
 
 export interface FlatDocPage extends DocPageEntry {
   section: DocSection;
+  group: DocGroup;
   /** `docs/<dir>/<slug>`, relative to the base href. */
   path: string;
 }
@@ -682,6 +685,7 @@ export const ALL_PAGES: FlatDocPage[] = DOCS.flatMap((section) =>
     group.pages.map((page) => ({
       ...page,
       section,
+      group,
       path: `docs/${page.dir}/${page.slug}`,
     })),
   ),
@@ -712,15 +716,15 @@ export function setupsOf(page: FlatDocPage): FlatDocPage[] {
 }
 
 /**
- * The pages before and after one, in reading order. Alternatives are left out
- * of that order, except the page itself: after Installation and after NestJS
+ * The pages before and after one, in reading order. Groups that are `apart` are
+ * left out of that order, except the page itself: after Installation and after NestJS
  * comes the first guide, not the next runtime.
  */
 export function neighboursOf(page: FlatDocPage): {
   previous: FlatDocPage | undefined;
   next: FlatDocPage | undefined;
 } {
-  const sequence = ALL_PAGES.filter((other) => other === page || !other.section.alternatives);
+  const sequence = ALL_PAGES.filter((other) => other === page || !other.group.apart);
   const index = sequence.indexOf(page);
   return { previous: sequence[index - 1], next: sequence[index + 1] };
 }

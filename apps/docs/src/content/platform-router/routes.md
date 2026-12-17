@@ -1,18 +1,6 @@
 You write routes as you always do, and pass them through `platformRoutes()`:
 
-```ts title="src/app/app.routes.ts"
-import type { Routes } from '@angular/router';
-import { Catalog } from './pages/catalog';
-
-export const routes: Routes = [
-  { path: '', component: Catalog, title: 'Trails' },
-  {
-    path: 'trail/:id',
-    loadComponent: () => import('./pages/trail').then((m) => m.Trail),
-  },
-  { path: 'hike/:id', redirectTo: 'trail/:id' },
-];
-```
+<!-- code ../../../../examples/platform-router/src/app/app.routes.ts -->
 
 ```ts title="src/app/app.config.ts"
 provideRouter(platformRoutes(routes));
@@ -64,55 +52,18 @@ export const sessionGuard: CanActivateFn = () => {
 };
 ```
 
-`createPlatformRouterHandler()` does not provide `REQUEST`. The next section has a
-handler that does. As in any Angular app, a guard decides what to show, not
-who may have the data: that is for your API to check.
+As in any Angular app, a guard decides what to show, not who may have the data: that
+is for your API to check.
 
 ### Pass the request to the app
 
-Render the fragment with [`renderFragment()`](../reference/platform-router.md#renderfragment)
-and provide the request yourself:
+`createPlatformRouterHandler()` renders without the request. To give it to your guards
+and services, write the handler yourself around `renderFragment()`. It is about thirty
+lines, and they are [all here](../api/render-fragment.md#pass-the-request-to-the-app).
 
-```ts title="src/fragments.ts"
-import { REQUEST } from '@angular/core';
-import { FRAGMENT_PREFIX, renderFragment } from '@push-based/ngstream-platform-router/server';
-import { config } from './app/app.config.server';
-
-const allowedHosts = ['localhost', 'my-app.example.com'];
-
-/** In place of createPlatformRouterHandler(), for an app that reads the request. */
-export function fragments(request: Request): Promise<Response> | null {
-  return new URL(request.url).pathname.startsWith(`${FRAGMENT_PREFIX}/`) ? respond(request) : null;
-}
-
-async function respond(request: Request): Promise<Response> {
-  const page = new URL(request.url);
-  // renderFragment() does not check the host, so check it here.
-  if (!allowedHosts.includes(page.hostname)) {
-    return new Response('Forbidden.', { status: 403 });
-  }
-  page.pathname = page.pathname.slice(FRAGMENT_PREFIX.length);
-
-  try {
-    const fragment = await renderFragment({
-      config,
-      url: page.href,
-      platformProviders: [{ provide: REQUEST, useValue: request }],
-    });
-    return fragment === null
-      ? new Response('No fragment.', { status: 404 })
-      : Response.json(fragment, { headers: { 'cache-control': 'no-store' } });
-  } catch (error) {
-    console.error('The fragment failed, the browser renders the page', error);
-    return new Response('Fragment failed.', { status: 500 });
-  }
-}
-```
-
-The server entry calls it where it would call the other handler. This is for
-navigations only. The page load is rendered by your page handler, and
-[Going to production](../guides/production.md) says how the request reaches
-the app there.
+That is for navigations only. The page load is rendered by your page handler, and
+[Going to production](../guides/production.md) says how the request reaches the app
+there.
 
 ## Load data in the component
 
@@ -121,28 +72,7 @@ send them again. A route's `resolve` is different: the router runs resolvers in
 the browser before the fragment is taken in, so a request made in one goes out
 twice, once from each side.
 
-```ts title="src/app/pages/trail.ts"
-import { httpResource } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { map } from 'rxjs';
-
-@Component({
-  selector: 'app-trail',
-  template: `
-    @if (trail.hasValue()) {
-      <h1>{{ trail.value().name }}</h1>
-    }
-  `,
-})
-export class Trail {
-  private readonly id = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id'))),
-  );
-  protected readonly trail = httpResource<{ name: string }>(() => `/api/trails/${this.id()}`);
-}
-```
+<!-- code ../../../../examples/platform-router/src/app/pages/trail-page.ts -->
 
 On a navigation, the server makes this request and renders the name into the
 fragment. The browser creates the component too, to hydrate it, and gets the
@@ -170,4 +100,4 @@ differ for code that looks at the router itself:
 
 - [Show pages with the outlet](outlet.md): where the component appears.
 - [Navigate between pages](navigation.md): who renders what, link by link.
-- [`platformRoutes()`](../reference/platform-router.md#platformroutes) in the API.
+- [`platformRoutes()`](../api/platform-routes.md) in the API.

@@ -1,0 +1,26 @@
+import { Routes } from '@angular/router';
+import { TrailList } from './pages/trail-list';
+
+export const routes: Routes = [
+  { path: '', component: TrailList, title: 'Trails' },
+  {
+    path: 'trail/:id',
+    loadComponent: () => import('./pages/trail-page').then((m) => m.TrailPage),
+    title: 'Trail',
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/trail-about').then((m) => m.TrailAbout),
+      },
+      {
+        path: 'reviews',
+        loadComponent: () => import('./pages/trail-reviews').then((m) => m.TrailReviews),
+      },
+    ],
+  },
+  {
+    path: 'packing-list',
+    loadComponent: () => import('./pages/packing-list').then((m) => m.PackingList),
+    title: 'Packing list',
+  },
+];

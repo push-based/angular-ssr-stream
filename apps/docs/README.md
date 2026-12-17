@@ -110,6 +110,18 @@ page, and there is one copy to keep right. An included file's links resolve from
 the page that includes it, so keep it in a folder next to the pages'. A missing
 file fails the build.
 
+A file of an example app is shown by a line of its own too, so what a page shows is
+the code that is built and run. `region=` takes the part between
+`// #docregion <name>` and `// #enddocregion <name>`:
+
+```md
+<!-- code ../../../../examples/platform-router/src/app/app.ts -->
+<!-- code ../../../../examples/platform-router/src/server.ts region=create -->
+```
+
+An app shown this way goes in the `inputs` and `implicitDependencies` of `docs` in its
+`package.json`, so that a change to it rebuilds the docs.
+
 The same plugin builds the search index (`virtual:docs-search`): the text of
 every page, cut at its `##` and `###` headings, code included. A new page is
 searchable once it is listed in `nav.ts`; there is nothing else to do. The index

@@ -1,87 +1,41 @@
 `<platform-router-outlet />` marks the place where the router shows a page. It stands
 where the app's outermost `<router-outlet />` was:
 
-```ts title="src/app/app.ts"
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { PlatformRouterOutlet } from '@push-based/ngstream-platform-router';
-
-@Component({
-  selector: 'app-root',
-  imports: [RouterLink, PlatformRouterOutlet],
-  template: `
-    <header>
-      <a routerLink="/">Trails</a>
-    </header>
-    <main>
-      <platform-router-outlet />
-    </main>
-  `,
-})
-export class App {}
-```
+<!-- code ../../../../examples/platform-router/src/app/app.ts -->
 
 When the navigation brought a fragment, the outlet puts its HTML in the page and
 creates the component on it, so Angular hydrates what the server rendered. When
 there is none, it creates the component as `<router-outlet />` does.
 
 Either way the component is placed **after** the outlet's element, not inside
-it. At `/trail/3` the page holds:
+it. At `/trail/1` the page holds:
 
 ```html
 <main>
   <platform-router-outlet></platform-router-outlet>
-  <app-trail>…</app-trail>
+  <app-trail-page>…</app-trail-page>
 </main>
 ```
 
-Everything around the outlet, the header here, is rendered once, with the page
+Everything around the outlet, the header and the footer here, is rendered once, with the page
 load. A fragment does not hold it, and a navigation does not touch it.
 
 ## Nested routes
 
 Use `<platform-router-outlet />` once, in the root component. A page with child routes
-keeps an ordinary `<router-outlet />` for them:
+keeps an ordinary `<router-outlet />` for them. Here a trail has two tabs:
 
-```ts title="src/app/app.routes.ts"
-export const routes: Routes = [
-  { path: '', component: Home },
-  {
-    path: 'account',
-    component: Account,
-    children: [
-      { path: 'profile', component: Profile },
-      { path: 'orders', component: Orders },
-    ],
-  },
-];
-```
+<!-- code ../../../../examples/platform-router/src/app/app.routes.ts -->
 
-```ts title="src/app/pages/account.ts"
-import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-
-@Component({
-  selector: 'app-account',
-  imports: [RouterLink, RouterOutlet],
-  template: `
-    <nav>
-      <a routerLink="profile">Profile</a>
-      <a routerLink="orders">Orders</a>
-    </nav>
-    <router-outlet />
-  `,
-})
-export class Account {}
-```
+<!-- code ../../../../examples/platform-router/src/app/pages/trail-page.ts -->
 
 What the server renders depends on what is new in the root outlet:
 
-| From               | To                 | What happens                                                                       |
-| ------------------ | ------------------ | ---------------------------------------------------------------------------------- |
-| `/`                | `/account/profile` | One fragment, with `Account` and `Profile` inside it                               |
-| `/account/profile` | `/account/orders`  | No fragment. `Account` stays, and the browser renders `Orders` in the inner outlet |
-| `/account/orders`  | `/`                | One fragment, with `Home`                                                          |
+| From               | To                 | What happens                                                                               |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------ |
+| `/`                | `/trail/1`         | One fragment, with `TrailPage` and `TrailAbout` inside it                                  |
+| `/trail/1`         | `/trail/1/reviews` | No fragment. `TrailPage` stays, and the browser renders `TrailReviews` in the inner outlet |
+| `/trail/1/reviews` | `/`                | One fragment, with `TrailList`                                                             |
 
 ## What it supports
 
@@ -156,7 +110,7 @@ export class App {
 
 `component` is `null` when the outlet shows nothing, where `RouterOutlet`
 throws. The other members are in
-[the API](../reference/platform-router.md#platformrouteroutlet). None is a signal: read them
+[the API](../api/platform-router-outlet.md). None is a signal: read them
 when you need them, not in a `computed()`.
 
 ## React to a new page
@@ -210,4 +164,4 @@ service with `providedIn: 'root'`.
 - [Navigate between pages](navigation.md): choose who renders a page, and show
   that one is loading.
 - [Fallbacks and limits](limits.md): why a page was rendered by the browser.
-- [`PlatformRouterOutlet`](../reference/platform-router.md#platformrouteroutlet) in the API.
+- [`PlatformRouterOutlet`](../api/platform-router-outlet.md) in the API.

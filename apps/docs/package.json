@@ -36,10 +36,14 @@
       "type:app",
       "runtime:static"
     ],
+    "implicitDependencies": [
+      "example-platform-router"
+    ],
     "targets": {
       "build": {
         "inputs": [
           "production",
+          "{workspaceRoot}/apps/examples/platform-router/src/**/*",
           "^production",
           {
             "env": "DOCS_BASE"

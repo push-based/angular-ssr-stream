@@ -611,6 +611,11 @@ What changed:
    fetches nothing when a template goes by `t<number>`. The report's reason is
    `templates not named`. Observed with the switch above, before point 1: the
    log said the browser rendered the page, console empty.
+   Until 2026-12-17 this also refused every page that Angular itself rendered, on
+   request or when prerendering. Now `PlatformRouter`, which the outlet creates on
+   the server, names the templates each time the application is stable. Angular
+   serializes after that. Checked on 21.2.13 and 22.3.3, with no adapter and
+   nothing of the core in the app's config.
 5. **The browser refuses a fragment with counted ids**, in `adopt()`, before
    anything of it is taken in. Read from the code; with point 1 in place I had
    no server that produces one.

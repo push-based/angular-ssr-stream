@@ -1,5 +1,23 @@
-The platform router goes on top of an app whose pages already stream. If yours
-do not yet, start with [Installation](../getting-started/installation.md).
+The platform router goes into any Angular app that is rendered on a server. You do
+not have to stream your pages, and you need none of this project's adapters.
+
+## What you need
+
+- **Angular 21.2.13 or later, or 22.**
+- **An app that a server renders and the browser hydrates**, as `ng new --ssr`
+  makes one, with `provideClientHydration()` in its config.
+- **A server that runs when a page is clicked.** It renders the fragments. An app
+  that is only prerendered and served as files has none.
+
+How the first page gets to the browser makes no difference:
+
+| The first page is…                                                             | Then                                                                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Rendered by Angular, with `@angular/ssr`                                       | Nothing to add. Follow the steps below                                                                                    |
+| Prerendered                                                                    | The same, as long as a server answers the requests for fragments                                                          |
+| Streamed by NgStream, through [an adapter](../getting-started/installation.md) | The same. Keep `provideStreamHydration()` and `streamHttpInterceptor` in the config: they are for streaming, not for this |
+
+Then install the package:
 
 ```bash
 npm install @push-based/ngstream-platform-router@next
@@ -27,20 +45,18 @@ does not fit.
 guards and outlets stay what they were:
 
 ```ts title="src/app/app.config.ts"
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import type { ApplicationConfig } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 import { platformRoutes } from '@push-based/ngstream-platform-router';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideHttpClient(withInterceptors([streamHttpInterceptor])),
+    provideHttpClient(),
     provideRouter(platformRoutes(routes)), // was: provideRouter(routes)
     provideClientHydration(withEventReplay()),
-    provideStreamHydration(),
   ],
 };
 ```
@@ -81,7 +97,36 @@ URL. `createPlatformRouterHandler()` answers those and returns `null` for anythi
 else, so it goes in front of the page handler. `config` is the server config the
 pages are rendered with, and `allowedHosts` the same list.
 
+### With Angular's own server
+
+`ng new --ssr` writes an Express server. Add a middleware before the one that
+renders pages. The two conversions are Angular's own:
+
+```ts title="src/server.ts"
+import { createWebRequestFromNodeRequest, writeResponseToNodeResponse } from '@angular/ssr/node';
+import { createPlatformRouterHandler } from '@push-based/ngstream-platform-router/server';
+import { config } from './app/app.config.server';
+
+const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhost'] });
+
+app.use((req, res, next) => {
+  const fragment = fragments(createWebRequestFromNodeRequest(req));
+  if (fragment === null) {
+    next();
+  } else {
+    fragment.then((response) => writeResponseToNodeResponse(response, res)).catch(next);
+  }
+});
+```
+
+The app's `app.config.server.ts` has to export `config`, as the one `ng new --ssr`
+writes does.
+
 ### On Cloudflare Workers
+
+Here the pages are streamed by this project's Cloudflare adapter. The fragment
+handler does not know about it: anything that answers page requests can stand in
+`pages`.
 
 ```ts title="src/worker.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
@@ -109,8 +154,8 @@ same. It has not been tried there yet.
 
 ### On Node
 
-The Node adapter's own conversions turn a Node request into a web one and write
-the response back. This is a `node:http` listener, and Express and Connect take
+Here the pages are streamed by this project's Node adapter. Its two conversions
+turn a Node request into a web one and write the response back. This is a `node:http` listener, and Express and Connect take
 it as a middleware:
 
 ```ts title="src/server.ts"
@@ -153,30 +198,6 @@ export default async function handler(
   }
 }
 ```
-
-### With the Angular CLI
-
-A middleware before the one that renders pages:
-
-```ts title="src/server.ts"
-import { createWebRequestFromNodeRequest, writeResponseToNodeResponse } from '@angular/ssr/node';
-import { createPlatformRouterHandler } from '@push-based/ngstream-platform-router/server';
-import { config } from './app/app.config.server';
-
-const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhost'] });
-
-app.use((req, res, next) => {
-  const fragment = fragments(createWebRequestFromNodeRequest(req));
-  if (fragment === null) {
-    next();
-  } else {
-    fragment.then((response) => writeResponseToNodeResponse(response, res)).catch(next);
-  }
-});
-```
-
-The app's `app.config.server.ts` has to export `config`, as the one `ng new --ssr`
-writes does.
 
 ## 4. Give the build an id
 

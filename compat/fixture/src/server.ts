@@ -20,6 +20,12 @@ const angularApp = process.env['PLAIN'] ? engine : withStreaming(engine);
 
 app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect: false }));
 
+/** What the server render cache did so far. */
+app.get('/cache-stats', (_req, res) => {
+  const { ssrCacheStores = [] } = globalThis as { ssrCacheStores?: { stats(): unknown }[] };
+  res.json(ssrCacheStores.map((store) => store.stats()));
+});
+
 app.use((req, res, next) => {
   const fragment = fragments(createWebRequestFromNodeRequest(req));
   if (fragment === null) {

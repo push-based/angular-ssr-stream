@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "out-tsc",
+    "declaration": true
+  },
+  "angularCompilerOptions": {
+    // What a published Angular library ships: the app's build finishes the job
+    // with its own version of Angular.
+    "compilationMode": "partial",
+    "strictInjectionParameters": true
+  }
+}

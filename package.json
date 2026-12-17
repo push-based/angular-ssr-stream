@@ -7,6 +7,7 @@
     "dev": "nx run demo-movies:dev",
     "dev:demo": "nx run demo-streaming:dev",
     "dev:platform-router": "nx run demo-platform-router:dev",
+    "dev:ssr-cache": "nx run demo-ssr-cache:dev",
     "dev:docs": "nx run docs:dev",
     "build": "nx run-many -t build",
     "ready": "vp check && nx run-many -t build"

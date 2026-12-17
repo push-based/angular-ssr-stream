@@ -13,6 +13,7 @@ on:
     paths:
       - 'packages/core/**'
       - 'packages/platform-router/**'
+      - 'packages/ssr-cache/**'
       - 'packages/adapters/angular-cli/**'
       - 'compat/**'
       - '.github/workflows/compat.yml'
@@ -23,6 +24,7 @@ on:
     paths:
       - 'packages/core/**'
       - 'packages/platform-router/**'
+      - 'packages/ssr-cache/**'
       - 'packages/adapters/angular-cli/**'
       - 'compat/**'
       - '.github/workflows/compat.yml'
@@ -55,7 +57,7 @@ jobs:
       # The packages an Angular CLI app installs, packed as npm would get them.
       - run: |
           mkdir -p packs
-          for name in core adapters/angular-cli platform-router; do
+          for name in core adapters/angular-cli platform-router ssr-cache; do
             (cd packages/$name && pnpm run build && pnpm pack --pack-destination "$GITHUB_WORKSPACE/packs")
           done
       - uses: actions/upload-artifact@v4

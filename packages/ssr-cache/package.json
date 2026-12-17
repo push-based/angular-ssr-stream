@@ -1,0 +1,79 @@
+{
+  "name": "@push-based/ngstream-ssr-cache",
+  "version": "0.0.0",
+  "description": "A server render cache for Angular: a component the server has rendered is kept with its hydration data and written into the next response, instead of being rendered again.",
+  "keywords": [
+    "angular",
+    "ssr",
+    "server-side-rendering",
+    "hydration",
+    "cache",
+    "render-cache",
+    "performance"
+  ],
+  "homepage": "https://push-based.github.io/ngstream/docs/reference/ssr-cache",
+  "bugs": {
+    "url": "https://github.com/push-based/ngstream/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/push-based/ngstream.git",
+    "directory": "packages/ssr-cache"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/client/index.ts",
+    "./server": "./src/server/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "ngc -p tsconfig.build.json && vp pack",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "dependencies": {
+    "@push-based/ngstream-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@angular/common": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
+    "@angular/core": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
+    "@angular/platform-browser": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0",
+    "@angular/platform-server": "^19.2.22 || ^20.3.21 || ^21.2.13 || ^22.0.0 || ~22.3.0-rc.0"
+  },
+  "devDependencies": {
+    "@angular/common": "22.3.0-rc.0",
+    "@angular/compiler": "22.3.0-rc.0",
+    "@angular/compiler-cli": "22.3.0-rc.0",
+    "@angular/core": "22.3.0-rc.0",
+    "@angular/platform-browser": "22.3.0-rc.0",
+    "@angular/platform-server": "22.3.0-rc.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "typescript": "~6.0.2",
+    "vite-plus": "1.8.0"
+  },
+  "nx": {
+    "tags": [
+      "type:package",
+      "runtime:agnostic"
+    ]
+  }
+}

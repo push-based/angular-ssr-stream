@@ -71,9 +71,9 @@ async function launchChrome() {
 /**
  * Opens `url`, waits, and runs `body` with a function that evaluates an
  * expression on the page. Resolves with what `body` returned and the errors
- * the page logged or threw meanwhile.
+ * the page logged or threw meanwhile. `early` runs before the document does.
  */
-async function onPage(url, waitMs, body) {
+async function onPage(url, waitMs, body, early = '') {
   // A cold start on a CI runner can be slow, and a first launch can die;
   // one more try is cheaper than a red cell.
   let launched;
@@ -129,6 +129,9 @@ async function onPage(url, waitMs, body) {
 
     await send('Runtime.enable');
     await send('Page.enable');
+    if (early !== '') {
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: early });
+    }
     await send('Page.navigate', { url });
     await new Promise((resolve) => setTimeout(resolve, waitMs));
 
@@ -226,5 +229,61 @@ export function checkNavigation(url, [to, then], { waitMs = 5000 } = {}) {
         document.querySelectorAll('[data-shell]').length === 1;
       return { ...result, reused, click, back };
     })()`),
+  );
+}
+
+/**
+ * Opens a page with a part in the shell and one in a chunk, and clicks the
+ * shell's button as soon as it is parsed, which is before Angular starts.
+ * Counts the parts that entered the document and left it: one that Angular
+ * rendered again, instead of hydrating it, is in both.
+ *
+ * @returns {Promise<Record<'shell' | 'chunk', {
+ *   added: number, removed: number, inner: number, debugStatus: string | null, click: string
+ * }> & { errors: string[] }>}
+ */
+export function checkCached(url, { waitMs = 5000 } = {}) {
+  const early = `(() => {
+    const seen = (window.__parts = { shell: [0, 0], chunk: [0, 0] });
+    let clicked = false;
+    const isPart = (node) => node.nodeName === 'APP-PART';
+    const whereOf = (node) => node.closest?.('[data-part]')?.dataset.part;
+    new MutationObserver((records) => {
+      for (const { addedNodes, removedNodes, target } of records) {
+        for (const node of addedNodes) if (isPart(node)) seen[whereOf(target)][0]++;
+        for (const node of removedNodes) if (isPart(node)) seen[whereOf(target)][1]++;
+      }
+      const button = document.querySelector('[data-part="shell"] button');
+      if (!clicked && button !== null && button.textContent !== '') {
+        clicked = true;
+        button.click();
+      }
+    }).observe(document, { childList: true, subtree: true });
+  })()`;
+  return onPage(
+    url,
+    waitMs,
+    (evaluate) =>
+      evaluate(`(async () => {
+        const result = {};
+        for (const name of ['shell', 'chunk']) {
+          const part = document.querySelector('[data-part="' + name + '"] app-part');
+          const button = part?.querySelector('button');
+          const count = () => button?.textContent.match(/Count: (\\d+)/)?.[1];
+          const before = count();
+          button?.click();
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          const [added, removed] = window.__parts[name];
+          result[name] = {
+            added,
+            removed,
+            inner: part?.querySelectorAll('app-inner-part').length ?? 0,
+            debugStatus: part?.__ngDebugHydrationInfo__?.status ?? null,
+            click: before + ' -> ' + count(),
+          };
+        }
+        return result;
+      })()`),
+    early,
   );
 }

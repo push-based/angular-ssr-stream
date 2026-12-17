@@ -80,8 +80,8 @@ together; the short version:
   GitHub Pages), `libs/design-system` (`@ngstream/design-system`,
   private) the design system the demo and the docs share, and `press-kit`
   (`@ngstream/press-kit`, private) the logo.
-- **Where an app goes**: `apps/demos/<name>` when it is deployed for people to
-  visit, `apps/examples/<runtime>` when it shows how to set up one runtime;
+- **Where an app goes**: `apps/demos/<name>` when it shows a feature to people who
+  visit it (deployed when it has a `deploy` script), `apps/examples/<runtime>` when it shows how to set up one runtime;
   the docs site is `apps/docs`. The folder says the kind, so the name in it does
   not repeat it. The project name (`name` in `package.json`) keeps it, because
   Nx and pnpm need it unique: `demo-<name>`, `example-<runtime>`
@@ -107,11 +107,25 @@ together; the short version:
   their overview in `reference/platform-router.md`. The guides show
   `apps/examples/platform-router`, an `ng new --ssr` app without an adapter: the pages
   take its files in with `<!-- code … -->`, so change the app, not a copy.
-- **Server render cache (in development)**: research and a prototype in
-  `docs/component-ssr-cache/`, no package. The docs describe it as that
-  (`apps/docs/src/content/caching/`): what was measured, what is designed and
-  not built, and nothing to install. Do not write there as if it could be used,
-  and change its numbers only with the record's.
+- **Server render cache (experimental)**: `packages/ssr-cache`
+  (`@push-based/ngstream-ssr-cache`) keeps the HTML of a component marked with
+  `*ssrCache="key"` and writes it into the next response with that key:
+  `SsrCache`, and `provideSsrCache()` and `SsrCacheStore` in `/server`. The
+  component is still created and run, with a renderer that builds nothing, so
+  it saves rendering and not data. The core knows nothing of keys: the package
+  fills the slot that its renderer provides as `READY_MARKUP`
+  (`packages/core/src/server/ready-markup.ts`), and only while a page streams.
+  What must not break: a part is kept only from a response that finished, its
+  `ngh` and `ngb` numbers are renumbered for the response it goes into, and a
+  part that cannot be kept is rendered as if the cache were not there.
+  `checkRate` renders anyway and compares, always in development, so nothing is
+  reused there: test reuse in a production build. The compat matrix does, with
+  `/cached` and `/leak` in its fixture. `apps/demos/ssr-cache`
+  (`pnpm dev:ssr-cache`) shows it, and is not deployed: it has no `deploy`
+  script. The docs are the four pages in `apps/docs/src/content/caching/` and
+  `reference/ssr-cache.md`. The prototype before it, in
+  `docs/component-ssr-cache/`, also had caches for a whole route, which are
+  not in the package; its measured numbers change only with that record.
 - **`packages/` or `libs/`**: `packages/` is what we publish, `libs/` is private
   code the apps share, and a lib never depends on a package. What connects the
   core to one runtime is a runtime adapter and goes in `packages/adapters/`;
@@ -152,8 +166,9 @@ together; the short version:
   `createStreamingHandler()` takes the root component, config and
   `loadTemplate`. Packages carry no Angular decorators (they are not compiled
   by Angular when published): provide services through an `InjectionToken`
-  with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/platform-router` is
-  the one exception, for `<platform-router-outlet />` and `renderOn`: its build runs `ngc` in partial
+  with a factory, as `STREAM_HYDRATION_CLIENT` does. `packages/platform-router`
+  (for `<platform-router-outlet />` and `renderOn`) and `packages/ssr-cache` (for
+  `*ssrCache`) are the exceptions: their builds run `ngc` in partial
   mode into `out-tsc/`, and `vp pack` bundles that.
 - **New runtime adapter**: a new `packages/adapters/<runtime>` named
   `@push-based/ngstream-<runtime>`, tagged `type:package` and

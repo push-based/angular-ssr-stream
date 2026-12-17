@@ -1,8 +1,3 @@
-> [!IMPORTANT]
-> In development. There is no package, and no API to build on. This page is about
-> an idea that was prototyped and measured in December 2026. What you can do
-> today is [at the end](#what-to-do-until-then).
-
 A server renders a page for every request, from nothing. Angular starts, the
 router navigates, every component is created and its HTML written out, and then
 all of it is thrown away. The next visitor gets the same header, the same menu
@@ -13,6 +8,18 @@ response. The part is kept with everything hydration needs, so the browser gets
 the page it would have had, hydrates all of it, and cannot tell.
 
 <!-- figure render-cache -->
+
+You say which component, and what makes two requests the same:
+
+```angular-html
+<movie-list *ssrCache="listKey()" [movies]="movies()" />
+```
+
+> [!NOTE]
+> Experimental: the API may change. It keeps one component at a time, in one
+> server process's memory. [Setting it up](setup.md) takes two lines, and
+> [Keys and limits](limits.md) is the page to read before using it on anything
+> that shows a visitor something of their own.
 
 ## Between two things you can do already
 
@@ -26,9 +33,10 @@ The server render cache is for the pages in between, where most is shared and so
 is the visitor's own. The shared parts are reused, the rest is rendered, and it
 is one response.
 
-## What the prototype gained
+## What it gains
 
-The movie browser's popular list, on one Node process, with the API answering
+These numbers are from the prototype this package was made from, which could also
+keep a route's data. The package keeps HTML: the second row. The page was the movie browser's popular list, on one Node process, with the API answering
 from memory. "Kept" means reused from an earlier request. Requests per second are
 at eight connections with the API answering at once; the last byte is for one
 visitor at a time, with an API that takes 70 ms:
@@ -52,33 +60,34 @@ instead, without Angular, answered nearly 15,000 requests per second on the same
 machine. So a page with nothing personal on it belongs in a page cache, and this
 does not change that.
 
-These are one laptop's numbers for one page. [Design and
+The package alone, on its demo, answered 424 to 502 requests per second instead of
+312 to 318.
+
+These are one laptop's numbers for two pages. [Design and
 measurements](design.md) has the conditions and the rest of them.
+
+So if your pages are slow because an API is, this is not what fixes it. Cache the
+API's answers for that, and [stream](../streaming/overview.md) what is left to wait for.
 
 ## Where it stands
 
-| Part                                                       | State               |
-| ---------------------------------------------------------- | ------------------- |
-| A component's HTML kept and reused, and hydrated in Chrome | Prototype, measured |
-| A whole route's HTML and data, by URL and age              | Prototype, measured |
-| A route reused while its resolved data is equal            | Prototype, measured |
-| A check that a kept part really is the same for everyone   | Designed, not built |
-| A store shared between servers                             | Not built           |
-| Sending a kept shell before Angular starts                 | Designed, not built |
-| A package                                                  | Not started         |
+| Part                                                     | State                                 |
+| -------------------------------------------------------- | ------------------------------------- |
+| A component's HTML kept by a key, reused and hydrated    | In the package, checked on 19.2 to 22 |
+| In the shell, in a streamed part, and one inside another | In the package                        |
+| A check that a kept part really is the same for everyone | In the package, on during development |
+| A whole route's HTML and data, by URL and age            | Prototype, measured                   |
+| A route reused while its resolved data is equal          | Prototype, measured                   |
+| A store shared between servers                           | Not built                             |
+| Sending a kept shell before Angular starts               | Designed, not built                   |
 
-The order matters. A part that is kept by mistake is shown to the wrong visitor,
-and nothing fails. The check comes before a release.
+## Use something else when
 
-## What to do until then
+- **Nothing on the page is a visitor's own.** Prerender it (with the Angular CLI,
+  `RenderMode.Prerender`), or put a page cache in front of it and serve it without
+  streaming.
+- **The API is what takes the time.** Cache its answers, in front of it or in the
+  server.
 
-- **Cache the API's answers**, in front of the API or in the server. A streamed
-  page sends each part when its data is there, so every block gets faster.
-- **Prerender what never changes.** With the Angular CLI, give the route
-  `RenderMode.Prerender`, and it is a file.
-- **Put a page cache in front of pages that are the same for everyone**, and
-  serve those without streaming. A streamed response is sent with
-  `Cache-Control: no-store`, so that a page that broke off is never kept.
-
-[Caching](../guides/production.md#caching) in the production guide has these with
+[Caching](../guides/production.md#caching) in the production guide has both with
 the details.

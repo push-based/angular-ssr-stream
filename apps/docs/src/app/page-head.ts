@@ -9,7 +9,7 @@ import { SITE } from './links';
 
 /** The home page's description, and that of a page that has none of its own. */
 const DESCRIPTION =
-  'A performance toolkit for Angular server-side rendering (SSR): out-of-order streaming for the first load, a platform router for the next click, and a server render cache on the way.';
+  'A performance toolkit for Angular server-side rendering (SSR): out-of-order streaming for the first load, a platform router for the next click, and a server render cache for the next visitor.';
 
 /**
  * The home page's title, in the browser tab and in a link preview. The name

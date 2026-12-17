@@ -14,10 +14,9 @@ sends it whole; this works on the parts of a page, at three moments of a visit:
 - **Platform router** (experimental), for the next click. The server
   renders the component the router is about to show, alone, and the browser
   hydrates it.
-- **Server render cache** (in development, no package yet), for the next visitor.
-  The parts of a page that are the same for everyone are kept and reused. The
-  research and the prototype are in
-  [`docs/component-ssr-cache`](docs/component-ssr-cache/README.md).
+- **Server render cache** (experimental), for the next visitor. A component the
+  server has rendered is kept, and written into the next response that has the
+  same key.
 
 The repo holds the packages, their docs, and the apps that use them:
 
@@ -76,6 +75,7 @@ npm under `@push-based/`:
 | `apps/demos/movies`             | The TMDB movie browser. The `ngstream-movies` Worker.                                                                                               |
 | `apps/demos/streaming`          | Streamed hydration, step by step, with no external API. The `ngstream-demo` Worker.                                                                 |
 | `apps/demos/platform-router`    | The platform router: one page's component rendered on the server per navigation. [Live](https://ngstream-fragments-demo.chris-holder.workers.dev/). |
+| `apps/demos/ssr-cache`          | Server render cache: a page with two parts that are kept and one that is the visitor's own, and the server's counts. Not deployed.                  |
 | `apps/docs`                     | The documentation site: Angular, prerendered by ngp, published to GitHub Pages.                                                                     |
 | `packages/core`                 | `@push-based/ngstream-core`: the streaming renderer, its inline runtime and the client.                                                             |
 | `packages/adapters/cloudflare`  | `@push-based/ngstream-cloudflare`: `createStreamingWorker()`, over the Workers `ASSETS` binding.                                                    |
@@ -86,6 +86,7 @@ npm under `@push-based/`:
 | `packages/adapters/nitro`       | `@push-based/ngstream-nitro`: an h3 handler and a Vite plugin, for every Nitro preset.                                                              |
 | `packages/adapters/angular-cli` | `@push-based/ngstream-angular-cli`: `withStreaming()`, for `@angular/ssr` in Angular CLI apps.                                                      |
 | `packages/platform-router`      | `@push-based/ngstream-platform-router`: the platform router, experimental: an outlet, a routes helper, a server handler and a Vite plugin.          |
+| `packages/ssr-cache`            | `@push-based/ngstream-ssr-cache`: the server render cache, experimental: a directive for a component, a server provider and a store.                |
 | `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                          |
 | `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                     |
 | `apps/examples/platform-router` | The app the platform router's docs show: `ng new --ssr`, with no adapter. Built in CI.                                                              |
@@ -135,8 +136,9 @@ package's `exports` points at `src/`) and ngp compiles it with the app, so
 `dev` never waits on a package build. Published packages are built with
 `vp pack` to ESM and `.d.ts`; `publishConfig` swaps `exports` over to `dist/`
 when pnpm packs them. The packages carry no Angular decorators, so they need no
-partial compilation and work in any Angular build. `packages/platform-router` is the
-exception: `<platform-router-outlet />` is a directive, so its build runs Angular's
+partial compilation and work in any Angular build. `packages/platform-router`
+and `packages/ssr-cache` are the exceptions: `<platform-router-outlet />` and `*ssrCache`
+are directives, so their builds run Angular's
 compiler (`ngc`, in partial mode) before `vp pack`.
 
 **Module boundaries.** Each `package.json` carries Nx tags, and
@@ -169,6 +171,7 @@ pnpm install
 pnpm dev            # the movie browser
 pnpm dev:demo       # the demo
 pnpm dev:platform-router  # the platform router demo
+pnpm dev:ssr-cache  # the server render cache demo
 pnpm dev:docs       # the docs
 ```
 
@@ -185,6 +188,7 @@ At the root:
 | `pnpm dev`                 | `nx run demo-movies:dev`                                               |
 | `pnpm dev:demo`            | `nx run demo-streaming:dev`                                            |
 | `pnpm dev:platform-router` | `nx run demo-platform-router:dev`                                      |
+| `pnpm dev:ssr-cache`       | `nx run demo-ssr-cache:dev`                                            |
 | `pnpm dev:docs`            | `nx run docs:dev`                                                      |
 | `pnpm build`               | `nx run-many -t build`: every app and package, with Nx's task cache    |
 | `pnpm ready`               | `vp check` (format, lint, type-aware lint, boundaries), then the build |

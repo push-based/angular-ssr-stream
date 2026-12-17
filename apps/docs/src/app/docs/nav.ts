@@ -458,11 +458,12 @@ export const DOCS: DocSection[] = [
   {
     id: 'caching',
     title: 'Server render cache',
-    status: 'In development',
+    status: 'Experimental',
     description:
       'The next visitor: parts of a page the server has already rendered are not rendered again.',
     groups: [
       {
+        title: 'Guide',
         pages: [
           {
             dir: 'caching',
@@ -470,8 +471,26 @@ export const DOCS: DocSection[] = [
             title: 'What it is for',
             headline: 'Server render cache for Angular',
             description:
-              'Keeping rendered parts of a page on the server and reusing them between requests: the idea, what a prototype measured, and what to do until it ships.',
+              'Keeping rendered parts of a page on the server and reusing them between requests: what it saves, what it does not, and when to use something else.',
             load: () => import('../../content/caching/overview.md'),
+          },
+          {
+            dir: 'caching',
+            slug: 'setup',
+            title: 'Setting it up',
+            headline: 'Setting up the server render cache',
+            description:
+              'The provider on the server, the directive on a component, what to use as its key, and how to see that it works.',
+            load: () => import('../../content/caching/setup.md'),
+          },
+          {
+            dir: 'caching',
+            slug: 'limits',
+            title: 'Keys and limits',
+            headline: 'Server render cache: keys and limits',
+            description:
+              'What a key has to say, the check that finds one that says too little, what can be kept, and where it works.',
+            load: () => import('../../content/caching/limits.md'),
           },
           {
             dir: 'caching',
@@ -479,8 +498,23 @@ export const DOCS: DocSection[] = [
             title: 'Design and measurements',
             headline: 'Server render cache: the design, and what was measured',
             description:
-              'What has to be kept besides the HTML, the three kinds of key that were tried, what each one saved, and what is missing before a release.',
+              'What has to be kept besides the HTML, the three kinds of key that were tried, what each one saved, and where it is going.',
             load: () => import('../../content/caching/design.md'),
+          },
+        ],
+      },
+      {
+        title: 'API',
+        apart: true,
+        pages: [
+          {
+            dir: 'reference',
+            slug: 'ssr-cache',
+            title: 'ngstream-ssr-cache',
+            headline: '@push-based/ngstream-ssr-cache API',
+            description:
+              'The API of @push-based/ngstream-ssr-cache: the directive, the server provider and the store.',
+            load: () => import('../../content/reference/ssr-cache.md'),
           },
         ],
       },

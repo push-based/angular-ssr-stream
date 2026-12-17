@@ -1,8 +1,8 @@
-> [!IMPORTANT]
-> In development. The code on this page shows the prototype, and none of its names
-> can be installed. The full record, with the prototype's source and every table,
-> is in
-> [the research folder](../../../../../docs/component-ssr-cache/README.md).
+How the server render cache works, what else was tried, and what it measured.
+The package has the first of the three keys below. The other two were built in a
+prototype in December 2026, and nothing of them can be installed. The full record, with the
+prototype's source and every table, is in
+[the research folder](../../../../../docs/component-ssr-cache/README.md).
 
 ## More than HTML has to be kept
 
@@ -17,12 +17,15 @@ and most of it only makes sense in the response it was written for:
 | The components' stylesheets             | Angular adds them when a component renders. A kept component does not                                |
 | The API answers the part was made from  | The browser needs them to hydrate, or it asks the API again                                          |
 
-The prototype keeps all of these with the HTML and renumbers them for the
-response they go into. The result was compared with a page rendered in full: the
+The HTML is kept with the first and the third of these and renumbered for the
+response it goes into. The component still runs, so its stylesheets and the API's
+answers are there anyway, and a component with a `@defer` block in it that has a `hydrate`
+trigger is not kept. The prototype's result was compared with a page rendered in full: the
 two are the same document, apart from numbering. A small test page was also
 loaded in Chrome with Angular in development mode, which checks every node. With
 kept parts it hydrated the same 55 components and 656 nodes as without, and
-logged nothing. The movie browser was only checked in a production build.
+logged nothing. The package is checked the same way in CI, in production and
+development builds, on every Angular version it supports.
 
 One obstacle has gone since. Hydration data also names templates, and Angular's
 names differ from one server process to the next, which tied a kept part to the
@@ -33,7 +36,7 @@ that several servers share should be possible with that. It has not been tried.
 ## What makes two requests the same
 
 Everything depends on the key: what has to be equal for a kept part to be
-reused. Three were built.
+reused. Three were built, and the first is in the package.
 
 | Key                                   | Known                 | The API is asked | Can be out of date | Who writes it      |
 | ------------------------------------- | --------------------- | ---------------- | ------------------ | ------------------ |
@@ -51,7 +54,7 @@ The key says what the list shows, its ids and ratings for instance. It cannot be
 out of date, because other data makes another key. But the data has to be there
 first, so this saves rendering and no waiting.
 
-### A route, by its URL and an age
+### A route, by its URL and an age (prototype)
 
 ```ts
 {
@@ -66,7 +69,7 @@ later request starts with those answers in place, so the app's services make
 their usual calls and nothing reaches the network. This is the one that takes
 the wait away, and the one that can be out of date.
 
-### A route, by what it resolved
+### A route, by what it resolved (prototype)
 
 If a page takes all its data from its route's resolvers, equal data means an
 equal page. Nobody writes a key, and nothing can be out of date. The price is
@@ -87,8 +90,8 @@ that builds nothing:
   per second on a page of 200 and 1000 kept cards, where leaving them out gave 4.5
   and 10.
 
-The prototype in the movie browser does the second. It breaks less, and needs
-less knowledge of Angular's internals.
+The package does the second. It breaks less, and needs less knowledge of
+Angular's internals.
 
 ## What a kept part has to promise
 
@@ -97,16 +100,34 @@ promise shows one visitor what was made for another, and no error says so.
 Anything the part reads that is not in the key breaks it: the visitor, the
 locale, the clock, a random id.
 
-Two checks are designed for it, and neither is built:
+Two checks were designed for it:
 
+- **Render anyway, and compare.** Always in development, and for as many requests
+  in production as you say. It reports the first place where the kept part and the
+  fresh one differ. This is [`checkRate`](limits.md#the-check).
 - **Make the request unreachable.** Inside a kept part, reading the request or its
   cookies throws, so a part that is not shareable fails the first time it
-  renders.
-- **Render anyway, and compare.** Always in development and in tests, for a few
-  requests in production. It reports the first place where the kept part and the
-  fresh one differ.
+  renders. Not built.
 
 ## Measurements
+
+### The package
+
+Its [demo](https://github.com/push-based/ngstream/tree/main/apps/demos/ssr-cache):
+a list of 48 cards and a short note, both kept, next to a part that is the visitor's own. A production build in
+one workerd process on an Apple M4 Max, with the API's delay taken out, at eight
+connections, three runs of five seconds each:
+
+| What the server does                           | Requests per second |
+| ---------------------------------------------- | ------------------- |
+| Renders everything, without the package        | 312 to 318          |
+| Reuses both parts                              | 424 to 502          |
+| Renders both and compares them, `checkRate: 1` | 236 to 277          |
+
+The response was 29,638 bytes in all three. Of 9,527 parts compared, none was
+different.
+
+### The prototype
 
 One Node 26 process on an Apple M4 Max, with the load generator on the same
 machine, a production build, and the movie API answered from memory. The page is
@@ -148,5 +169,5 @@ for everyone, and a `@defer` block is where the rest goes. Three steps are left:
    first byte to almost nothing. Angular still starts, for the blocks.
 2. Let a kept part have a hole in it, for a `@defer` block that is rendered for
    each request.
-3. The two checks above, before any page with something personal on it uses
+3. The second check above, before a whole page with something personal on it uses
    either.

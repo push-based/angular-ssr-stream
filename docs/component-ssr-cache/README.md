@@ -1,6 +1,8 @@
 # Caching part of a server render
 
-> **Research and a spike, 2026-12-02.** Nothing in `packages/` does this. Read against
+> **Research and a spike, 2026-12-02.** What came of it is `packages/ssr-cache`,
+> made new on 2026-12-17: a component kept by a key. The route caches below are
+> not in it, and the text is left as it was written. Read against
 > Angular 22.3.0-rc.0, the version this workspace pins; line numbers are those of its
 > published bundles in `node_modules`. The spike is in [`spike/`](spike/) and runs
 > against the workspace's Angular. What other frameworks have done is in

@@ -105,9 +105,9 @@ export const DOCS: DocSection[] = [
   },
   {
     id: 'streaming',
-    title: 'Streaming',
+    title: 'Out-of-order streaming',
     description:
-      'The first load: the page goes out at once, and its slow parts follow in the same response.',
+      'The first load: the page goes out at once, and its slow parts follow in the same response, each as soon as it is ready.',
     groups: [
       {
         pages: [
@@ -115,7 +115,7 @@ export const DOCS: DocSection[] = [
             dir: 'streaming',
             slug: 'overview',
             title: 'How streaming works',
-            headline: 'Streaming a server-rendered Angular page',
+            headline: 'Out-of-order streaming for Angular',
             description:
               'One response, sent in pieces and hydrated while it is still arriving: what you write, what it changes, and what it does not.',
             load: () => import('../../content/streaming/overview.md'),

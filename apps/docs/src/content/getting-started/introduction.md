@@ -3,20 +3,21 @@ Angular can render a page on the server and hydrate it in the browser, but it
 does so once, for the first page a visitor opens, and it sends that page whole.
 The toolkit works on the parts of a page instead, at three moments:
 
-| When                 | Angular on its own                                                       | With these packages                                                                                             | Where it stands                                              |
-| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| **The first load**   | The server waits for every request the page makes, then sends the page   | [Streaming](#streaming): the page goes out at once, and each slow part follows in the same response             | Works on Angular 19.2 to 22, checked in CI. No release yet   |
-| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Fragment navigation](#fragment-navigation): the server renders the new page alone, and the browser hydrates it | Experimental, and not streamed. Angular 21.2 and 22          |
-| **The next visitor** | The server renders the same page again, from nothing                     | [Render caching](#render-caching): the parts that are the same for everyone are kept and reused                 | In development: a prototype was measured, nothing to install |
+| When                 | Angular on its own                                                       | With these packages                                                                                                           | Where it stands                                              |
+| -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **The first load**   | The server waits for every request the page makes, then sends the page   | [Out-of-order streaming](#out-of-order-streaming): the page goes out at once, and each slow part follows in the same response | Works on Angular 19.2 to 22, checked in CI. No release yet   |
+| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Fragment navigation](#fragment-navigation): the server renders the new page alone, and the browser hydrates it               | Experimental, and not streamed. Angular 21.2 and 22          |
+| **The next visitor** | The server renders the same page again, from nothing                     | [Render caching](#render-caching): the parts that are the same for everyone are kept and reused                               | In development: a prototype was measured, nothing to install |
 
 Each one works without the next. Streaming is where to start, and the other two
 are built on its renderer.
 
-## Streaming
+## Out-of-order streaming
 
 A page is as slow as its slowest request when it is sent whole. Streamed, the
 server sends everything that does not wait for data, keeps the response open,
-and adds each slow part when its data is there. The browser hydrates the first
+and adds each slow part when its data is there, whatever its place on the page:
+a fast part does not wait for a slow one above it. The browser hydrates the first
 piece while the rest is still on its way.
 
 A slow part is a `@defer` block with a `hydrate` trigger, which Angular already
@@ -86,10 +87,10 @@ do in the meantime.
 
 Two packages hold the features:
 
-| Package                                                       | What it is                                                                                                |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [`@push-based/ngstream-core`](../reference/core.md)           | Streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
-| [`@push-based/ngstream-fragments`](../reference/fragments.md) | Fragment navigation: `fragmentRoutes()`, `<fragment-outlet />` and `createFragmentHandler()`.             |
+| Package                                                       | What it is                                                                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`@push-based/ngstream-core`](../reference/core.md)           | Out-of-order streaming: the renderer, its inline runtime and the client. Speaks web `Request`, `Response` and streams. |
+| [`@push-based/ngstream-fragments`](../reference/fragments.md) | Fragment navigation: `fragmentRoutes()`, `<fragment-outlet />` and `createFragmentHandler()`.                          |
 
 The rest are adapters, for servers that need more than a web `Request` and
 `Response`:

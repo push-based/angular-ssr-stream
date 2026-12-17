@@ -390,7 +390,7 @@ every `hydrate` trigger behaves as it does on a page that was not streamed.
 
 Here a block's markup is replaced after Angular has started, and that has
 edges, listed under
-[Caveats and limitations](../reference/limitations.md#streaming): a
+[Caveats and limitations](../reference/limitations.md#out-of-order-streaming): a
 `hydrate on viewport` block only takes markup that arrives before Angular
 starts or after its trigger has fired, and `hydrate when` is rendered by hand
 on the server.

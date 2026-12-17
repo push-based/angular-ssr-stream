@@ -142,8 +142,8 @@ import { DocsSearch } from './search/search';
             NgStream
           </a>
           <p>
-            The performance toolkit for Angular SSR: streaming, fragment navigation, and render
-            caching on the way.
+            The performance toolkit for Angular SSR: out-of-order streaming, fragment navigation,
+            and render caching on the way.
           </p>
         </div>
         <nav class="bottom-nav" aria-label="Footer">
@@ -162,7 +162,7 @@ import { DocsSearch } from './search/search';
           <div class="bottom-live">
             <p class="bottom-title text-subtitle" id="footer-live">See it run</p>
             <ul aria-labelledby="footer-live">
-              <li><a [href]="demo">Streaming</a></li>
+              <li><a [href]="demo">Out-of-order streaming</a></li>
               <li><a [href]="fragmentsDemo">Fragment navigation</a></li>
               <li><a [href]="movies">Angular Movies</a></li>
             </ul>

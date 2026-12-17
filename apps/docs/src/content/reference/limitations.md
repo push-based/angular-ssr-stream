@@ -2,7 +2,7 @@ What does not work, by the part of the project it belongs to. The packages have
 no release yet, and [fragment navigation](#fragment-navigation) is experimental
 on top of that.
 
-## Streaming
+## Out-of-order streaming
 
 - **It leans on Angular internals**: the layout of serialized hydration data,
   `ɵannotateForHydration`, the dehydrated block registry,

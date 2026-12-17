@@ -144,7 +144,7 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
   selector: 'docs-home',
   template: `
     <header class="home-hero">
-      <p class="text-subtitle eyebrow">Streaming, fragments and caching for Angular</p>
+      <p class="text-subtitle eyebrow">Out-of-order streaming, fragments and caching for Angular</p>
       <h1 class="text-hero-title">The performance toolkit for Angular SSR</h1>
       <p class="text-lead lede">
         NgStream is built to make a server-rendered Angular app as fast as possible: on the first
@@ -163,13 +163,13 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
     <section class="home-section" id="streaming" aria-labelledby="home-streaming">
       <p class="text-subtitle eyebrow">The first load</p>
       <h2 class="text-section-title" id="home-streaming">
-        Streaming: nothing waits for the slowest request
+        Out-of-order streaming: nothing waits for the slowest request
       </h2>
       <p class="home-text">
         A page sent whole is blank until its last request has answered. Streamed, everything that
         waits for no data goes out at once, and the browser starts hydrating it. Each slow part
-        follows in the same response when its data is there. A slow request takes as long as before,
-        but nothing else waits for it.
+        follows in the same response when its data is there, whatever its place on the page. A slow
+        request takes as long as before, but nothing else waits for it.
       </p>
       <div class="home-pair">
         <docs-home-race />

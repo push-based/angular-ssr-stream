@@ -144,7 +144,9 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
   selector: 'docs-home',
   template: `
     <header class="home-hero">
-      <p class="text-subtitle eyebrow">Out-of-order streaming, fragments and caching for Angular</p>
+      <p class="text-subtitle eyebrow">
+        Out-of-order streaming, fragments and a server render cache for Angular
+      </p>
       <h1 class="text-hero-title">The performance toolkit for Angular SSR</h1>
       <p class="text-lead lede">
         NgStream is built to make a server-rendered Angular app as fast as possible: on the first
@@ -235,12 +237,12 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
         }
       </p>
       <h2 class="text-section-title" id="home-caching">
-        Render caching: shared parts are rendered once
+        Server render cache: shared parts are rendered once
       </h2>
       <p class="home-text">
         A page that is the same for everyone can be cached whole. Most pages are not quite that: one
-        part is the visitor's own, so the server renders all of it for each of them. Render caching
-        keeps the parts they share, with what hydration needs, and renders the rest.
+        part is the visitor's own, so the server renders all of it for each of them. The server
+        render cache keeps the parts they share, with what hydration needs, and renders the rest.
       </p>
       <div class="home-pair">
         <div class="compare">

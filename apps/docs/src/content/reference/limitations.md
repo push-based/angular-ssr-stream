@@ -57,7 +57,7 @@ ones that decide whether to use it:
 - **The Angular CLI setup has no build id**, so a tab from before a deployment
   hydrates the new build's HTML.
 
-## Render caching
+## Server render cache
 
 Not available: there is a prototype and no package. See
 [Where it stands](../caching/overview.md#where-it-stands).

@@ -28,7 +28,7 @@ const MOMENTS: readonly Moment[] = [
   {
     id: 'caching',
     when: 'The next visitor',
-    title: 'Render caching',
+    title: 'Server render cache',
     text: 'Reuse the parts that stay the same.',
     status: SECTION_STATUS['caching'],
   },

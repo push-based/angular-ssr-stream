@@ -7,7 +7,7 @@ The toolkit works on the parts of a page instead, at three moments:
 | -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | **The first load**   | The server waits for every request the page makes, then sends the page   | [Out-of-order streaming](#out-of-order-streaming): the page goes out at once, and each slow part follows in the same response | Works on Angular 19.2 to 22, checked in CI. No release yet   |
 | **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Fragment navigation](#fragment-navigation): the server renders the new page alone, and the browser hydrates it               | Experimental, and not streamed. Angular 21.2 and 22          |
-| **The next visitor** | The server renders the same page again, from nothing                     | [Render caching](#render-caching): the parts that are the same for everyone are kept and reused                               | In development: a prototype was measured, nothing to install |
+| **The next visitor** | The server renders the same page again, from nothing                     | [Server render cache](#server-render-cache): the parts that are the same for everyone are kept and reused                     | In development: a prototype was measured, nothing to install |
 
 Each one works without the next. Streaming is where to start, and the other two
 are built on its renderer.
@@ -60,10 +60,10 @@ costs, and
 [the fragments demo](https://ngstream-fragments-demo.chris-holder.workers.dev/)
 logs what each navigation did.
 
-## Render caching
+## Server render cache
 
 Most of a page is the same for every visitor, and a server renders all of it
-for each of them. Render caching keeps a part the server has rendered, with what
+for each of them. The server render cache keeps a part the server has rendered, with what
 the browser needs to hydrate it, and writes it out again for the next request.
 The browser cannot tell the difference.
 

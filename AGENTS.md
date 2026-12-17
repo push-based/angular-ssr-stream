@@ -103,7 +103,7 @@ together; the short version:
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and the
   docs true when the package changes: the four pages in
   `apps/docs/src/content/fragments/`, and the API in `reference/fragments.md`.
-- **Render caching (in development)**: research and a prototype in
+- **Server render cache (in development)**: research and a prototype in
   `docs/component-ssr-cache/`, no package. The docs describe it as that
   (`apps/docs/src/content/caching/`): what was measured, what is designed and
   not built, and nothing to install. Do not write there as if it could be used,
@@ -197,7 +197,7 @@ together; the short version:
   sources; do not reword them.
 - **Docs vs demo**: the demo shows (live streams, and what can only be seen in
   one); the docs explain. Their contents follow the features: streaming,
-  fragment navigation and render caching have a section each, then come the
+  fragment navigation and the server render cache have a section each, then come the
   runtimes, going live, background and the API. A section whose feature is not
   ready has a `status` in `nav.ts`, shown next to its name; change it there when
   that changes. Written explanation goes in `apps/docs/src/content/`, not in the demo
@@ -227,13 +227,16 @@ together; the short version:
   is the hook. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and how it
   gets there: Angular works in whole pages and the toolkit in parts, at three
   moments: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (fragments) and the next
-  visitor (caching). The README, the introduction, the footer, `page-head.ts` and
+  visitor (server render cache, likewise its name; "caching" stays in the URLs). The README, the introduction, the footer, `page-head.ts` and
   `llms.ts` say the same; change them together. The first screen says it,
   with the two ways on (get started, the live demo), and shows the three next to
   each other, each with a mark of its own, `src/app/home-moments.ts`: crossing
-  strands, a piece that fits into a page, a stack whose lower layers stay. The
-  strands' parts go through the three states of a streamed part (empty, HTML,
-  hydrated) and arrive out of order: top, bottom, middle. The
+  strands, one strand that answers a click, a component tree with a branch that is reused. The
+  first one's parts go through the three states of a streamed part (empty, HTML,
+  hydrated) and arrive out of order: top, bottom, middle. In the
+  second the old page stays until the new one is there, with no empty state in
+  between. In the third a shape on its way down is an input: the branch kept with
+  the same one is reused whole, the other is rendered again. The
   marks are symbols: no words in them, the logo's gradient for what the feature
   is about and grey for the rest, played once and again when pointed at. What
   happens in detail is drawn in the sections. Then each has a section in the same order:

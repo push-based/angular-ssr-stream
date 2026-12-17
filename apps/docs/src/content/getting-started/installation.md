@@ -4,7 +4,7 @@ Three questions decide what to install:
 2. **Where does it run?** That picks the adapter, if it needs one, and the
    setup page to follow.
 3. **What do you want from it?** Streaming is in the core. Fragment navigation
-   is one package more, for later. [Render caching](../caching/overview.md) is
+   is one package more, for later. The [server render cache](../caching/overview.md) is
    in development and has nothing to install.
 
 ## Requirements

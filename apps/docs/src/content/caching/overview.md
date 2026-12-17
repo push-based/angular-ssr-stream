@@ -8,7 +8,7 @@ router navigates, every component is created and its HTML written out, and then
 all of it is thrown away. The next visitor gets the same header, the same menu
 and the same list of popular movies, rendered again.
 
-Render caching keeps a part the server has rendered and writes it into the next
+The server render cache keeps a part the server has rendered and writes it into the next
 response. The part is kept with everything hydration needs, so the browser gets
 the page it would have had, hydrates all of it, and cannot tell.
 
@@ -22,7 +22,7 @@ the page it would have had, hydrates all of it, and cannot tell.
   only right for a page that is the same for everyone: one name in the header
   rules it out.
 
-Render caching is for the pages in between, where most is shared and some of it
+The server render cache is for the pages in between, where most is shared and some of it
 is the visitor's own. The shared parts are reused, the rest is rendered, and it
 is one response.
 

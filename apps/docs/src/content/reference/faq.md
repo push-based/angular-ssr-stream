@@ -4,7 +4,7 @@ Short answers, each with the page that has the long one.
 
 Three things around server rendering: [streaming](../streaming/overview.md) for
 the first load, [fragment navigation](../fragments/overview.md) for the clicks
-after it, and [render caching](../caching/overview.md) for the next visitor. The
+after it, and the [server render cache](../caching/overview.md) for the next visitor. The
 first works, the second is experimental, and the third is a prototype with
 nothing to install. See the [Introduction](../getting-started/introduction.md).
 
@@ -64,8 +64,8 @@ Titles and meta tags have to be set before the shell goes out. See
 Not as it stands: streamed responses are sent with `Cache-Control: no-store`.
 Cache the data the page waits for instead, and the browser build as usual. See
 [Caching](../guides/production.md#caching). Keeping rendered parts of a page on
-the server is in development; see
-[Render caching](../caching/overview.md).
+the server is in development; see the
+[server render cache](../caching/overview.md).
 
 ## Do pages stream when I click a link?
 

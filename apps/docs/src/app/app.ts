@@ -143,7 +143,7 @@ import { DocsSearch } from './search/search';
           </a>
           <p>
             The performance toolkit for Angular SSR: out-of-order streaming, fragment navigation,
-            and render caching on the way.
+            and a server render cache on the way.
           </p>
         </div>
         <nav class="bottom-nav" aria-label="Footer">

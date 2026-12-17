@@ -79,7 +79,7 @@ the rules, and [Data and failures](data.md) what counts as data.
   [a fragment](../fragments/overview.md).
 - **A streamed page is rendered for every request.** It is sent with
   `Cache-Control: no-store`. Keeping rendered parts between requests is what
-  [render caching](../caching/overview.md) is for.
+  the [server render cache](../caching/overview.md) is for.
 
 ## How it gets into the page
 

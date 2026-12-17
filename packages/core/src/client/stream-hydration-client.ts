@@ -1,5 +1,7 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   InjectionToken,
+  PLATFORM_ID,
   type PendingTasks,
   TransferState,
   inject,
@@ -63,8 +65,9 @@ import type {
  * data the stream delivered, and the markup for that data came in the same
  * chunk, so it hydrates as early as it correctly can.
  *
- * Without a runtime on the page — the buffered fallback, the server itself —
- * all of it is inert.
+ * Without a runtime on the page — the buffered fallback, a page Angular
+ * rendered itself — all of that is inert. What still works there is `join`:
+ * markup that came after the page, a fragment's, can have a stream of its own.
  *
  * It carries no decorator, so the package needs no Angular compilation: it is
  * reached through `STREAM_HYDRATION_CLIENT`, a root-provided token.
@@ -80,11 +83,15 @@ export class StreamHydrationClient implements StreamSink {
       : inject(TRANSFER_CACHE_OPTIONS, { optional: true });
   private readonly runtime: StreamRuntime | null =
     (globalThis as { __ngs?: StreamRuntime }).__ngs ?? null;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  /** Whether the application has `provideStreamHydration()`, which is what calls `attach`. */
+  private provided = false;
   /** From when this attaches until every held request has been let through. */
   private streaming = false;
 
+  /** Angular's own list and record, once they have been asked for: see `hydrationData`. */
   private nghData: SerializedView[] | null = null;
-  private deferData: Record<string, SerializedDeferBlock> = {};
+  private deferData: Record<string, SerializedDeferBlock> | null = null;
   /** Every block's view, by id, wherever it sits in the hydration data. */
   private readonly views = new Map<string, SerializedView>();
 
@@ -92,6 +99,8 @@ export class StreamHydrationClient implements StreamSink {
   private readonly blocks = new Map<string, DehydratedBlock>();
   /** Blocks whose registration is being withheld. */
   private readonly held = new Set<string>();
+  /** Those of them that a stream which joined holds, and lets go of itself. */
+  private readonly heldByJoined = new Set<string>();
   /** Blocks that were hydrated or destroyed: their markup is Angular's now. */
   private readonly gone = new Set<string>();
   private readonly registered = new Set<string>();
@@ -99,7 +108,10 @@ export class StreamHydrationClient implements StreamSink {
   /** Blocks Angular has started hydrating, or will as soon as it can. */
   private triggered: { has(blockId: string): boolean } | null = null;
 
-  private readonly pending = new Set<string>();
+  /** Requests the server of the page's own stream is still making. */
+  private readonly pagePending = new Set<string>();
+  /** The same for every open stream: the page's, and those that joined it. */
+  private readonly pending = new Set<Set<string>>([this.pagePending]);
   private readonly waiters = new Map<string, Set<() => void>>();
   /** Whether this counts HTTP requests towards stability, in Angular's place. */
   private countsRequests = false;
@@ -108,27 +120,24 @@ export class StreamHydrationClient implements StreamSink {
 
   /** Takes over from the inline runtime. Runs before anything hydrates. */
   attach(): void {
+    this.provided = true;
     const runtime = this.runtime;
     if (runtime === null) {
       return;
     }
 
-    this.nghData = this.transferState.get(NGH_DATA_KEY, null);
-    for (const view of this.nghData ?? []) {
+    for (const view of this.hydrationData() ?? []) {
       indexViews(view, this.views);
     }
-    this.deferData = this.transferState.get(NGH_DEFER_KEY, null) ?? {};
-    this.transferState.set(NGH_DEFER_KEY, this.deferData);
-
-    this.adopt(this.deferData);
+    this.adopt(this.blockData(), true);
     for (const key of runtime.p) {
-      this.pending.add(key);
+      this.pagePending.add(key);
     }
 
     // Chunks that beat the app here already have their markup in place; only
     // the data is outstanding.
     for (const entry of runtime.log.splice(0)) {
-      this.absorb(entry);
+      this.absorb(entry, this.pagePending, true);
     }
     if (runtime.done) {
       this.held.clear();
@@ -141,8 +150,13 @@ export class StreamHydrationClient implements StreamSink {
   }
 
   rootNodes(block: StreamBlock): number | null {
+    return this.canFollowViewport(block) ? this.dehydratedRootNodes(block) : null;
+  }
+
+  /** How many root nodes a block has while it is still server markup, and null once it is not. */
+  private dehydratedRootNodes(block: StreamBlock): number | null {
     const view = this.views.get(block.id);
-    if (this.nghData === null || view === undefined || !this.canFollowViewport(block)) {
+    if (this.hydrationData() === null || view === undefined) {
       return null;
     }
 
@@ -160,12 +174,136 @@ export class StreamHydrationClient implements StreamSink {
   }
 
   apply(entry: StreamLogEntry): void {
-    this.absorb(entry);
+    this.absorb(entry, this.pagePending, true);
     if (entry.chunk.done) {
       // A task later, so the requests released above have reached component
       // state before any block renders from it.
       setTimeout(() => this.release(), 0);
     }
+  }
+
+  /**
+   * Opens a stream beside the page's own, for markup that came after the page
+   * and whose `@defer` blocks its server is still rendering: a fragment's.
+   *
+   * `views` is that markup's hydration data, which the caller has put on the
+   * end of Angular's list, and `pending` the requests its server is still
+   * making. A request the application makes with one of those keys is held
+   * back from here on, as it is for the page's own stream.
+   *
+   * The caller is to these chunks what the inline runtime is to the page's.
+   * For each block it asks the returned stream for `rootNodes`, replaces that
+   * many nodes in front of the block's anchor with the chunk's markup, moved
+   * up by the length of Angular's list as it was, and hands the result to
+   * `apply`. A chunk with `done` ends the stream; one has to come, with
+   * `aborted` when the server's did not, or the requests stay held. `leave`
+   * is for when the markup itself is gone.
+   *
+   * Every block of the markup is held back until a chunk brings it, or the
+   * stream ends, whatever its trigger. A page load starts with nothing, so a
+   * `hydrate when` there turns true off what the stream delivers. This markup
+   * comes to an application that is running: a store can still have what the
+   * last page left in it, the condition is true at once, and Angular would
+   * hydrate what the block shows meanwhile and render the rest itself.
+   *
+   * Block ids are the caller's to keep apart from the page's.
+   *
+   * Returns null where chunks cannot be followed: on the server, and in an
+   * application without `provideStreamHydration()`.
+   */
+  join(views: readonly SerializedView[], pending: readonly string[]): JoinedStream | null {
+    // Not by whether Angular's registry has gone through `gate`: Angular
+    // creates it once a template with a `hydrate` trigger has run, which on a
+    // page without one is when this markup's component is created, after this.
+    if (!this.provided || !this.isBrowser) {
+      return null;
+    }
+
+    const requests = new Set(pending);
+    this.pending.add(requests);
+    /** Every block the stream has brought, and those of them it still holds. */
+    const known = new Set<string>();
+    const own = new Set<string>();
+    const hold = (blockId: string): void => {
+      if (!known.has(blockId)) {
+        known.add(blockId);
+        own.add(blockId);
+        this.held.add(blockId);
+        this.heldByJoined.add(blockId);
+      }
+    };
+    const index = new Map<string, SerializedView>();
+    for (const view of views) {
+      indexViews(view, index);
+    }
+    for (const [blockId, view] of index) {
+      this.views.set(blockId, view);
+      hold(blockId);
+    }
+    const end = (): boolean => this.pending.delete(requests);
+
+    return {
+      rootNodes: (block) => this.dehydratedRootNodes(block),
+      apply: (entry) => {
+        if (!this.pending.has(requests)) {
+          return;
+        }
+        const { chunk } = entry;
+        const brought: string[] = [];
+        for (const block of chunk.b) {
+          // The page's runtime counts Angular's list too, for its own chunks.
+          if (this.runtime !== null) {
+            this.runtime.n += block.n.length;
+          }
+          // What is nested in the block may be waiting for a chunk of its own.
+          for (const blockId of Object.keys(block.d)) {
+            hold(blockId);
+          }
+          brought.push(block.id);
+        }
+        if (chunk.done) {
+          end();
+        }
+        this.absorb(entry, requests, false);
+
+        // A task later, so the requests let through above have reached
+        // component state before a block renders from it.
+        const free = chunk.done ? [...own] : brought;
+        for (const blockId of free) {
+          own.delete(blockId);
+        }
+        setTimeout(() => this.letGo(free), 0);
+      },
+      leave: () => {
+        if (!end()) {
+          return;
+        }
+        // Its blocks went with the markup: there is nothing to hand to Angular.
+        for (const blockId of own) {
+          this.held.delete(blockId);
+          this.heldByJoined.delete(blockId);
+          this.blocks.delete(blockId);
+        }
+        own.clear();
+        this.resumeReleased();
+        this.retireEventContractIfDone();
+      },
+    };
+  }
+
+  /** Angular's list of serialized views, which positions in markup refer to; null without hydration. */
+  private hydrationData(): SerializedView[] | null {
+    this.nghData ??= this.transferState.get(NGH_DATA_KEY, null);
+    return this.nghData;
+  }
+
+  /** Angular's record of `@defer` blocks, by id. It reads the same object. */
+  private blockData(): Record<string, SerializedDeferBlock> {
+    if (this.deferData === null) {
+      this.deferData = this.transferState.get(NGH_DEFER_KEY, null) ?? {};
+      this.transferState.set(NGH_DEFER_KEY, this.deferData);
+    }
+    return this.deferData;
   }
 
   /**
@@ -230,7 +368,7 @@ export class StreamHydrationClient implements StreamSink {
    * when the server is not making that request.
    */
   released(key: string): Observable<void> | null {
-    if (!this.pending.has(key)) {
+    if (!this.isPending(key)) {
       return null;
     }
 
@@ -253,9 +391,12 @@ export class StreamHydrationClient implements StreamSink {
    * parent has not hydrated yet: a trigger for it parks a callback that runs
    * when the block is added. Holding a block is leaving it out, and releasing
    * it is adding it.
+   *
+   * On a page without a runtime nothing is ever held, and all this does is
+   * keep track of the blocks, for a stream that joins later.
    */
   gate<T>(registry: T): T {
-    if (registry === null || this.runtime === null) {
+    if (registry === null || !this.isBrowser) {
       return registry;
     }
 
@@ -281,7 +422,7 @@ export class StreamHydrationClient implements StreamSink {
       // one that is still marked as hydrating — which a parent stays until
       // the application is next stable. This block's parent has rendered, or
       // the block would not be here, so the walk can stop at the block.
-      delete this.deferData[blockId]?.[NGH.parentBlockId];
+      delete this.blockData()[blockId]?.[NGH.parentBlockId];
     };
     target.get = (blockId) => {
       // Angular only looks a block up when it is about to hydrate it, for
@@ -324,8 +465,12 @@ export class StreamHydrationClient implements StreamSink {
     return registry;
   }
 
-  /** Folds a chunk's data into what Angular will hydrate from. */
-  private absorb({ chunk, swapped }: StreamLogEntry): void {
+  /**
+   * Folds a chunk's data into what Angular will hydrate from. `pending` is the
+   * requests of the stream the chunk is from, and `hold` whether its blocks'
+   * own triggers are held back: see `adopt`.
+   */
+  private absorb({ chunk, swapped }: StreamLogEntry, pending: Set<string>, hold: boolean): void {
     // Before Angular has taken the page's events over there is no instance,
     // and the inline runtime has added the types to the early contract, which
     // Angular reads them from. Angular skips a type it listens for already.
@@ -337,7 +482,7 @@ export class StreamHydrationClient implements StreamSink {
     for (const block of chunk.b) {
       // Always appended, even for a block that was not replaced: positions in
       // this list are what later chunks' markup refers to.
-      this.nghData?.push(...block.n);
+      this.hydrationData()?.push(...block.n);
 
       const swap = swapped[block.id];
       const view = this.views.get(block.id);
@@ -355,7 +500,7 @@ export class StreamHydrationClient implements StreamSink {
       for (const entry of block.n) {
         indexViews(entry, this.views);
       }
-      this.adopt(block.d);
+      this.adopt(block.d, hold);
 
       const info = this.blocks.get(block.id);
       const target = info && asDehydratedViews(info).find((candidate) => candidate.data === view);
@@ -368,12 +513,17 @@ export class StreamHydrationClient implements StreamSink {
       this.transferState.set(makeStateKey<unknown>(key), value);
     }
 
-    this.pending.clear();
+    pending.clear();
     for (const key of chunk.p) {
-      this.pending.add(key);
+      pending.add(key);
     }
+    this.resumeReleased();
+  }
+
+  /** Lets through every request that no open stream's server is making any more. */
+  private resumeReleased(): void {
     for (const [key, waiting] of this.waiters) {
-      if (!this.pending.has(key)) {
+      if (!this.isPending(key)) {
         this.waiters.delete(key);
         for (const resume of waiting) {
           resume();
@@ -385,11 +535,13 @@ export class StreamHydrationClient implements StreamSink {
   /**
    * Takes in defer info for blocks the document has just gained, and withholds
    * the ones whose triggers fire on their own schedule. Those are exactly the
-   * triggers Angular serializes: idle, immediate, viewport and timer.
+   * triggers Angular serializes: idle, immediate, viewport and timer. Without
+   * `hold` none is withheld.
    */
-  private adopt(blocks: Record<string, SerializedDeferBlock>): void {
+  private adopt(blocks: Record<string, SerializedDeferBlock>, hold: boolean): void {
+    const deferData = this.blockData();
     for (const [blockId, info] of Object.entries(blocks)) {
-      this.deferData[blockId] = info;
+      deferData[blockId] = info;
 
       if (this.blocks.has(blockId)) {
         // Already rendered into by its parent; see `gate`.
@@ -398,31 +550,50 @@ export class StreamHydrationClient implements StreamSink {
       }
 
       const triggers = info[NGH.hydrateTriggers];
-      if (!this.runtime?.done && Array.isArray(triggers) && triggers.length > 0) {
+      if (hold && !this.runtime?.done && Array.isArray(triggers) && triggers.length > 0) {
         this.held.add(blockId);
       }
     }
   }
 
-  /** The stream is over: hand every held block to Angular. */
+  /** Whether the server of any open stream is still making the request. */
+  private isPending(key: string): boolean {
+    for (const requests of this.pending) {
+      if (requests.has(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The page's stream is over: hand every block it held to Angular. */
   private release(): void {
     // Every held request was let through with the last chunk, a task ago.
     this.streaming = false;
+    this.letGo([...this.held].filter((blockId) => !this.heldByJoined.has(blockId)));
+  }
 
-    const held = [...this.held];
-    this.held.clear();
-
-    for (const blockId of held) {
+  /** Hands held blocks to Angular: those of them it has created a container for. */
+  private letGo(blockIds: readonly string[]): void {
+    for (const blockId of blockIds) {
+      this.heldByJoined.delete(blockId);
       const info = this.blocks.get(blockId);
-      if (info !== undefined && !this.registered.has(blockId)) {
+      if (this.held.delete(blockId) && info !== undefined && !this.registered.has(blockId)) {
         this.register?.(blockId, info);
       }
     }
+    this.retireEventContractIfDone();
+  }
 
-    // Kept from ending while blocks were held; see `gate`. If none of them
-    // made it into the registry, nothing else will end it.
-    this.retireEventContract?.();
-    this.retireEventContract = null;
+  /**
+   * Event replay was kept from ending while blocks were held; see `gate`. If
+   * none of them made it into the registry, nothing else will end it.
+   */
+  private retireEventContractIfDone(): void {
+    if (this.held.size === 0) {
+      this.retireEventContract?.();
+      this.retireEventContract = null;
+    }
   }
 
   /**
@@ -438,6 +609,15 @@ export class StreamHydrationClient implements StreamSink {
         (blockId === block.id && this.triggered?.has(blockId) === true),
     );
   }
+}
+
+/** A stream beside the page's own; see `StreamHydrationClient.join`. */
+export interface JoinedStream extends StreamSink {
+  /**
+   * Ends the stream because its markup is gone: the component it belonged to
+   * was destroyed. Its requests are let through, and its blocks forgotten.
+   */
+  leave(): void;
 }
 
 /** The application's one `StreamHydrationClient`. */

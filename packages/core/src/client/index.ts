@@ -6,5 +6,9 @@ export {
 } from '../shared/server-request-tracker';
 export * from '../shared/stream-protocol';
 export { provideStreamHydration } from './provide-stream-hydration';
-export { STREAM_HYDRATION_CLIENT, StreamHydrationClient } from './stream-hydration-client';
+export {
+  type JoinedStream,
+  STREAM_HYDRATION_CLIENT,
+  StreamHydrationClient,
+} from './stream-hydration-client';
 export { streamHttpInterceptor } from './stream-http-interceptor';

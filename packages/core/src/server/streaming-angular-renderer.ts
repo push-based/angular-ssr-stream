@@ -331,7 +331,7 @@ export async function renderStreamingAngular(
  * does with it — a state update, another request — may take a hop or two to
  * show, and near-simultaneous responses are better sent as one flush.
  */
-async function whenRendered(applicationRef: ApplicationRef): Promise<void> {
+export async function whenRendered(applicationRef: ApplicationRef): Promise<void> {
   await applicationRef.whenStable();
   await new Promise((resolve) => setTimeout(resolve, 0));
   await applicationRef.whenStable();

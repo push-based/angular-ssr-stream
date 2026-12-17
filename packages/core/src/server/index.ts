@@ -11,7 +11,10 @@ export {
   type StreamingBootstrapFunction,
   type StreamingRootComponent,
   renderStreamingAngular,
+  whenRendered,
 } from './streaming-angular-renderer';
+export { ChunkRenderer, type StreamFlush } from './chunk-renderer';
+export { RequestTracker } from './request-tracker';
 export { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
 export { nameTemplates } from '../angular/template-ids';
 

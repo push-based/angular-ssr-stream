@@ -189,7 +189,7 @@
     animation-delay: 0.6s;
   }
 
-  /* The slow one: the page is there without it. */
+  /* The slow one, in the middle: what is above and below does not wait for it. */
   .strands .last {
     animation-delay: 1.9s;
   }
@@ -200,11 +200,11 @@
     animation: fill 0.35s 1s ease-out both;
   }
 
-  .part-2 {
+  .part-second {
     animation-delay: 1.3s;
   }
 
-  .part-3 {
+  .part-last {
     animation-delay: 2.6s;
   }
 

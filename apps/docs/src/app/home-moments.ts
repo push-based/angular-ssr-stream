@@ -76,18 +76,21 @@ const MOMENTS: readonly Moment[] = [
                   <rect x="143" y="60" width="70" height="20" rx="4" />
                   <rect x="143" y="92" width="70" height="20" rx="4" />
                 </g>
-                <!-- A strand over another has the panel's colour around it, as in the logo. -->
+                <!--
+                  They arrive out of order: top, bottom, then the middle.
+                  A strand over another has the panel's colour around it, as in the logo.
+                -->
                 <g class="strands" stroke="url(#moment-brand-wide)">
                   <path class="first" pathLength="1" d="M-140 70H28C70 70 88 38 128 38H134" />
-                  <path class="second gap" pathLength="1" d="M-140 102H28C70 102 88 70 128 70" />
-                  <path class="second" pathLength="1" d="M-140 102H28C70 102 88 70 128 70H134" />
-                  <path class="last gap" pathLength="1" d="M-140 38H28C76 38 80 102 128 102" />
-                  <path class="last" pathLength="1" d="M-140 38H28C76 38 80 102 128 102H134" />
+                  <path class="last gap" pathLength="1" d="M-140 102H28C70 102 88 70 128 70" />
+                  <path class="last" pathLength="1" d="M-140 102H28C70 102 88 70 128 70H134" />
+                  <path class="second gap" pathLength="1" d="M-140 38H28C76 38 80 102 128 102" />
+                  <path class="second" pathLength="1" d="M-140 38H28C76 38 80 102 128 102H134" />
                 </g>
                 <g fill="url(#moment-brand-wide)">
-                  <rect class="part part-1" x="142" y="27" width="72" height="22" rx="5" />
-                  <rect class="part part-2" x="142" y="59" width="72" height="22" rx="5" />
-                  <rect class="part part-3" x="142" y="91" width="72" height="22" rx="5" />
+                  <rect class="part" x="142" y="27" width="72" height="22" rx="5" />
+                  <rect class="part part-last" x="142" y="59" width="72" height="22" rx="5" />
+                  <rect class="part part-second" x="142" y="91" width="72" height="22" rx="5" />
                 </g>
               </svg>
             }

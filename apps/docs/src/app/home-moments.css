@@ -222,6 +222,11 @@
   .moment + .moment {
     margin-top: var(--space-5);
   }
+
+  /* A wider card shows more of it. */
+  .strands {
+    --outside: 0.95;
+  }
 }
 
 /*
@@ -312,10 +317,10 @@
   }
 }
 
-/* From where a wide card starts; what is before that is never seen. */
+/* From just outside the card, so a strand comes in without a wait. */
 @keyframes draw {
   from {
-    stroke-dashoffset: 0.6;
+    stroke-dashoffset: var(--outside, 0.6);
   }
   to {
     stroke-dashoffset: 0;

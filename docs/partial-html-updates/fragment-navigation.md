@@ -515,7 +515,8 @@ names and the block renaming to that list.
   runs the routes' own resolvers after it, before the outlet activates
   anything. A request made in a route's resolver therefore goes to the
   network although the server made it too. Read from the code; neither app has
-  a resolver.
+  a resolver. _No longer so since 2026-12-17: the state goes in when the
+  fragment arrives, section 11._
 - **No fragments with `withEnabledBlockingInitialNavigation()`.** That
   feature holds every navigation until a root component is bootstrapped, and a
   fragment render has none. Angular already calls the feature a contradiction
@@ -917,6 +918,60 @@ console empty apart from the one error the check provokes:
 Not run: an Angular version other than 22.3.0-rc.0, a production build, and a
 preloading strategy. The compat matrix still checks one navigation, with
 nothing said.
+
+## 11. The fragment's answers, before resolvers and resources
+
+_2026-12-17, issue 185._
+
+Section 2.4 put the fragment's HTTP answers into the application's transfer
+state in `adopt()`, when the outlet takes the fragment. That is after the
+router has run the routes' own resolvers, and after route resources (Angular
+22.2, `withRouterResources()`), so a request made in either went out twice.
+Measured before the change, in `apps/examples/platform-router` with the trail
+loaded by a resource on its route (`httpResource`), a click from the list:
+
+```
+requests: [ '/_fragment/trail/1', '/api/trails/1' ]
+```
+
+and the navigation waited for both in turn.
+
+**They go in when the fragment arrives**, at the end of `prepare()`. That is
+early enough for both, by the router's own order (22.3.0-rc.0,
+`_router-chunk.mjs`):
+
+- `resolveData` goes through the routes with `concatMap`, each route after its
+  parent. `prepare()` is the resolver of the route `platformRoutes()` puts
+  around all others, so it has finished before any of theirs starts.
+- Resources are set up and run in the step after resolvers
+  (`setupAndRunResources`, next to `loadComponents`).
+
+**Every hold has one release.** What a fragment brought is dropped, and the
+transfer cache turned off again, when the application is next stable: after the
+component was created on the fragment, after a fragment that did not fit was
+refused, or when the navigation ended without the outlet taking the fragment
+(`NavigationEnd`, `NavigationCancel` or `NavigationError` with its id, or the
+next `prepare()`). Angular's router keeps the application unstable for as long
+as a navigation is going on, so "stable" is after it.
+
+### Checks
+
+The example app on `ng serve`, headless Chrome, two rounds, console empty. For
+the run, the list's route had a resolver asking `/api/trails/3` and one that
+waits as long as a global says, and the trail's route the resource above. The
+numbers are what the browser asked for:
+
+| Navigation                                                                                    | Requests                                              |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| To the list (resolver)                                                                        | `/_fragment/`                                         |
+| To a trail (resource)                                                                         | `/_fragment/trail/1`                                  |
+| To the next trail: the router keeps the component                                             | `/api/trails/2`                                       |
+| The first trail again, `renderOn('browser')`, after its fragment had been used                | `/api/trails/1`: nothing was left over                |
+| To the list, replaced by another navigation while a resolver waited, the fragment being there | `/_fragment/`, `/_fragment/trail/2`                   |
+| The list after that, `renderOn('browser')`                                                    | `/api/trails/3`, `/api/trails`: nothing was left over |
+
+Not run: a fragment that arrives and does not fit (`not adopted`), which takes
+the same release.
 
 ## Not verified / open
 

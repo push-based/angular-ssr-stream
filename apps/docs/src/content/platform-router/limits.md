@@ -66,8 +66,11 @@ The status of the `/_fragment/…` response narrows down `no fragment`:
 
 ### Data
 
-- **A request in a route's own resolver goes to the network**, although the
-  server made it too. Resolvers run before the fragment's answers are in.
+- **A request in a guard goes to the network**, although the server made it too.
+  Guards run before the fragment is asked for. Requests in resolvers, in a
+  route's `resources` and in components are answered from the fragment.
+- **Only what goes through `HttpClient` is answered from the fragment.** A
+  `fetch()` of your own runs on the server and again in the browser.
 - **Answers arrive in the same turn as the request.** Code that counts on a
   response coming later can lose it; see
   [Responses that arrive at once](../streaming/data.md#responses-that-arrive-at-once).

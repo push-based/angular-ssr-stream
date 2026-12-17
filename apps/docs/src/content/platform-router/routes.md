@@ -69,12 +69,21 @@ That is for navigations only. The page load is rendered by your page handler, an
 [Going to production](../guides/production.md) says how the request reaches the app
 there.
 
-## Load data in the component
+## Load data
 
-A component's requests are answered from the fragment, so the browser does not
-send them again. A route's `resolve` is different: the router runs resolvers in
-the browser before the fragment is taken in, so a request made in one goes out
-twice, once from each side.
+On a navigation the server renders, the server makes the page's requests, and
+their answers come with the fragment. The browser runs the same code, to hydrate
+the page, and its requests are answered from the fragment instead of the network:
+
+| Where the request is made                                                                                                | Answered from the fragment                            |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| In a component                                                                                                           | Yes                                                   |
+| In a route's `resolve`                                                                                                   | Yes                                                   |
+| In a route's `resources`, with [`withRouterResources()`](https://angular.dev/guide/routing/data-fetching-with-resources) | Yes                                                   |
+| In a guard                                                                                                               | No. Guards run before the fragment is asked for       |
+| Anywhere, without `HttpClient`: `fetch()`, an SDK                                                                        | No. The fragment holds what went through `HttpClient` |
+
+Here the page loads its trail itself, with `httpResource()`:
 
 <!-- code ../../../../examples/platform-router/src/app/pages/trail-page.ts -->
 
@@ -82,6 +91,9 @@ On a navigation, the server makes this request and renders the name into the
 fragment. The browser creates the component too, to hydrate it, and gets the
 answer from the fragment. Going from one trail to the next keeps the component,
 and then it is the browser that makes the request.
+
+The answers are held for that one navigation. Once the page has settled they are
+dropped, so a later request for the same URL goes to the network.
 
 ## What the wrapper adds to the router
 

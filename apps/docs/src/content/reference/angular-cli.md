@@ -2,67 +2,91 @@
 npm install @push-based/ngstream-core@next @push-based/ngstream-angular-cli@next
 ```
 
-The adapter for apps built by the Angular CLI and served by `@angular/ssr`. It
-depends on [`@push-based/ngstream-core`](core.md), whose browser
-providers the app still needs. Besides Angular's own packages, it needs
-`@angular/ssr` and `@angular/router`, of the same Angular version. For the
-whole setup, see [Angular CLI](../getting-started/angular-cli.md).
+The adapter for apps that the Angular CLI builds and `@angular/ssr` serves. The app also
+needs the browser providers of [`@push-based/ngstream-core`](core.md), and `@angular/ssr` and
+`@angular/router` of the same version as the rest of Angular. For the whole setup, see
+[Angular CLI](../getting-started/angular-cli.md).
 
-Two entry points, because they end up in two different server bundles:
-`@push-based/ngstream-angular-cli` in `server.ts`'s, and
-`@push-based/ngstream-angular-cli/renderer` in `main.server.ts`'s.
+| API                                         | Import from                                 | Description                                  | Where it goes                     |
+| ------------------------------------------- | ------------------------------------------- | -------------------------------------------- | --------------------------------- |
+| [`withStreaming()`](#withstreaming)         | `@push-based/ngstream-angular-cli`          | Makes the engine stream the pages it renders | `src/server.ts`                   |
+| [`streamingRenderer()`](#streamingrenderer) | `@push-based/ngstream-angular-cli/renderer` | Renders those pages                          | An export of `src/main.server.ts` |
+
+You need both. The CLI builds the two files into separate bundles, each with its own copy of
+Angular, so each file needs its own half.
 
 ## `withStreaming()`
 
-```ts
+```ts title="Signature"
 function withStreaming<Engine extends AngularEngine>(engine: Engine): Engine;
-
-/** AngularAppEngine from @angular/ssr, or AngularNodeAppEngine from @angular/ssr/node. */
-interface AngularEngine {
-  handle(request: never, requestContext?: unknown): Promise<Response | null>;
-}
 ```
 
-Makes an engine stream the routes it renders on the server, and returns it:
+| Parameter | Type                                         | Description                                                           |
+| --------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| `engine`  | `AngularNodeAppEngine` or `AngularAppEngine` | The engine of your server, from `@angular/ssr/node` or `@angular/ssr` |
+
+It returns the same engine, so nothing else in `server.ts` changes:
 
 ```ts title="src/server.ts"
+import { AngularNodeAppEngine } from '@angular/ssr/node';
+import { withStreaming } from '@push-based/ngstream-angular-cli';
+
 const angularApp = withStreaming(new AngularNodeAppEngine());
 ```
 
-Everything else stays the engine's: the host check, matching the request to a
-server route, redirects, serving prerendered pages, client-rendered routes and
-locales. When the matched route's render mode is `RenderMode.Server`, the page
-is rendered by the core's streaming renderer, with:
+It throws when it is given anything else, or an engine from an `@angular/ssr` version it does
+not support.
 
-- the app bootstrapped by `main.server.ts`'s default export, into
-  `index.server.html` after `@angular/ssr`'s HTML transforms;
-- `REQUEST`, `REQUEST_CONTEXT`, `RESPONSE_INIT` and, for a localized build,
-  `LOCALE_ID` provided on the platform, as `@angular/ssr` does;
-- the route's `status` and `headers`, read once the shell is ready, so changes
-  the app made to `RESPONSE_INIT` until then count. `Cache-Control: no-store`
-  and `X-Accel-Buffering: no` are added, and `Content-Language` for a
-  localized build;
-- a redirect instead of the page when the router ended up at another URL: with
-  the route's status if that is a `3xx`, `302` otherwise. No response at all
-  (`null`, so the next middleware runs) when no navigation succeeded;
-- critical CSS inlined into the shell.
+### Which pages stream
 
-When the stream fails before the first byte, the error is logged and the route
-is rendered by `@angular/ssr` as it would be without streaming. When the
-request is aborted, the render stops. An app bootstrapped from an NgModule is
-rendered by `@angular/ssr` too, unstreamed: the streaming renderer bootstraps
-standalone apps only.
+| Route                                       | What happens                             |
+| ------------------------------------------- | ---------------------------------------- |
+| `RenderMode.Server`                         | The page is streamed                     |
+| `RenderMode.Prerender`, `RenderMode.Client` | As without the adapter                   |
+| An app bootstrapped from an NgModule        | Rendered by `@angular/ssr`, not streamed |
 
-`withStreaming()` throws when it's given anything but one of those two engines,
-or an engine from an `@angular/ssr` version it doesn't support.
+The engine still does everything else: the host check, matching the request to a server
+route, redirects and locales.
 
-It reaches into `@angular/ssr`'s internals (`getAngularServerAppForRequest()`
-on the engine, `handleRendering()` on the server app), so like the core it
-supports a checked range of Angular versions only.
+### What a streamed page keeps
+
+- **The request.** `REQUEST`, `REQUEST_CONTEXT`, `RESPONSE_INIT` and, for a localized build,
+  `LOCALE_ID` can be injected.
+- **The route's `status` and `headers`.** They are read once the first part of the page is
+  ready, so changes the app made to `RESPONSE_INIT` until then count.
+- **Redirects.** When the router ends up at another URL, the answer is a redirect, with the
+  route's status if that is a `3xx` and `302` otherwise.
+- **Critical CSS**, inlined into the first part of the page.
+
+`Cache-Control: no-store` and `X-Accel-Buffering: no` are added, and `Content-Language` for a
+localized build.
+
+### Good to know
+
+- **When streaming fails before the first byte**, the error is logged and `@angular/ssr`
+  renders the page as it would without the adapter.
+- **When no navigation succeeds**, there is no response (`null`), so the next middleware
+  runs.
+- **A request that is aborted stops the render.**
+- **It uses internals of `@angular/ssr`**: `getAngularServerAppForRequest()` on the engine and
+  `handleRendering()` on the server app. Like the core, it supports a checked range of Angular
+  versions only.
 
 ## `streamingRenderer()`
 
-```ts
+You do not call it. Export it, and `withStreaming()` finds it:
+
+```ts title="src/main.server.ts"
+export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';
+```
+
+When the export is missing, the server logs a warning once, and no page is streamed.
+
+It cannot be imported in `server.ts` instead. The app runs on the copy of Angular in
+`main.server.ts`'s bundle, and rendering it with the other copy fails with `NG0201`, because
+neither copy knows the tokens of the other.
+
+```ts title="Signature"
 function streamingRenderer(route: StreamingRouteRender): Promise<Response | null>;
 
 /** One server-rendered route, as withStreaming() hands it over. */
@@ -82,17 +106,3 @@ interface StreamingRouteRender {
   transformDocument?: (document: string) => string | Promise<string>;
 }
 ```
-
-Renders one server-rendered route as a stream. `withStreaming()` calls it; an
-app only exports it from `src/main.server.ts`:
-
-```ts title="src/main.server.ts"
-export { streamingRenderer } from '@push-based/ngstream-angular-cli/renderer';
-```
-
-The Angular CLI bundles `server.ts` and `main.server.ts` separately, each with
-its own copy of Angular, and the app runs on `main.server.ts`'s. Rendering it
-with the other copy fails with `NG0201`, because no token of one copy is
-provided by the other. `withStreaming()` takes the renderer from
-`main.server.ts`'s exports for that reason. When it's missing, the server logs a
-warning once, and every page is rendered without streaming.

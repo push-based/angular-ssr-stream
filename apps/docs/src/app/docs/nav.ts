@@ -707,8 +707,24 @@ export const DOCS: DocSection[] = [
             title: 'ngstream-node',
             headline: '@push-based/ngstream-node API',
             description:
-              'The API of @push-based/ngstream-node: a Node request handler, the pieces it is made of, and a Vite plugin for dev.',
+              'Every API of @push-based/ngstream-node and where it goes, and the pieces an adapter for another Node framework is made of.',
             load: () => import('../../content/reference/node.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'create-node-handler',
+            title: 'createNodeHandler()',
+            description:
+              'Answers requests with streamed pages and serves the files of the browser build, as a node:http listener or as Express middleware.',
+            load: () => import('../../content/api/create-node-handler.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'angular-stream-node',
+            title: 'angularStreamNode()',
+            description:
+              'A Vite plugin: pages stream in dev as they do in production, through the same server entry, and so does your API.',
+            load: () => import('../../content/api/angular-stream-node.md'),
           },
           {
             dir: 'reference',
@@ -716,8 +732,24 @@ export const DOCS: DocSection[] = [
             title: 'ngstream-fastify',
             headline: '@push-based/ngstream-fastify API',
             description:
-              'The API of @push-based/ngstream-fastify: a Fastify plugin that streams every page route.',
+              'Every API of @push-based/ngstream-fastify and where it goes, and how it works with @fastify/static and @fastify/compress.',
             load: () => import('../../content/reference/fastify.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'angular-stream',
+            title: 'angularStream',
+            description:
+              'A Fastify plugin that streams a page for every URL no other route answers, with the hooks, logging and errors of any route.',
+            load: () => import('../../content/api/angular-stream.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'create-fastify-handler',
+            title: 'createFastifyHandler()',
+            description:
+              'The page route of the Fastify plugin as a handler, for a route of your own that decides which requests are pages.',
+            load: () => import('../../content/api/create-fastify-handler.md'),
           },
           {
             dir: 'reference',
@@ -725,8 +757,32 @@ export const DOCS: DocSection[] = [
             title: 'ngstream-nestjs',
             headline: '@push-based/ngstream-nestjs API',
             description:
-              'The API of @push-based/ngstream-nestjs: a Nest module that renders every page route, and a Vite plugin for dev.',
+              'Every API of @push-based/ngstream-nestjs and where it goes, what differs on Fastify, and the ways to serve static files.',
             load: () => import('../../content/reference/nestjs.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'angular-stream-module',
+            title: 'AngularStreamModule',
+            description:
+              'A Nest module that streams a page for every URL no controller answers, on Express or on Fastify.',
+            load: () => import('../../content/api/angular-stream-module.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'create-request-listener',
+            title: 'createRequestListener()',
+            description:
+              'Makes a Nest app something the dev server can call: the default export of the server entry.',
+            load: () => import('../../content/api/create-request-listener.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'angular-stream-nest',
+            title: 'angularStreamNest()',
+            description:
+              'A Vite plugin that runs the whole Nest app in dev: pages stream, and the controllers answer.',
+            load: () => import('../../content/api/angular-stream-nest.md'),
           },
           {
             dir: 'reference',

@@ -67,7 +67,7 @@ browser build in `dist/client`.
 <!-- include ../_shared/event-replay.md -->
 
 Behind a proxy that rewrites the host, see
-[`trustProxy`](../reference/node.md#createnodehandler). A `Host` header that
+[`trustProxy`](../api/create-node-handler.md#behind-a-proxy). A `Host` header that
 can't be parsed at all is answered with `400`, before the check.
 
 `staticDir` serves the browser build's files: scripts, styles, icons. A

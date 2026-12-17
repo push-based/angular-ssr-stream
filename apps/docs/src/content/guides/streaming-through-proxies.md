@@ -52,7 +52,7 @@ it.
 
 - **`compression`** (Express, Connect, `node:http`) adds `res.flush()`, which
   pushes out what it has compressed so far.
-  [`createNodeHandler()`](../reference/node.md#createnodehandler) calls it after
+  [`createNodeHandler()`](../api/create-node-handler.md) calls it after
   every chunk, so `app.use(compression())` in front of the handler streams
   compressed pages with nothing more to do. Without the flush, the same
   response arrives in one piece when the last block is done.

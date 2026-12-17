@@ -129,7 +129,7 @@ is `dist/client`.
 <!-- include ../_shared/event-replay.md -->
 
 Behind a proxy that rewrites the host, see
-[`trustProxy`](../reference/node.md#createnodehandler). A `Host` header that
+[`trustProxy`](../api/create-node-handler.md#behind-a-proxy). A `Host` header that
 can't be parsed at all is a `400`, passed to `next()` before the check.
 
 The module default-exports the Express app, not the handler: in dev, the Vite

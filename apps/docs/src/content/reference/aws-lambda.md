@@ -2,41 +2,43 @@
 npm install @push-based/ngstream-core@next @push-based/ngstream-aws-lambda@next
 ```
 
-The AWS Lambda adapter. It depends on
-[`@push-based/ngstream-core`](core.md), whose browser providers the app
-still needs. It needs neither the AWS SDK nor `@types/aws-lambda`. For the
-whole setup, see [AWS Lambda](../getting-started/aws-lambda.md).
+The adapter for AWS Lambda. The app also needs the browser providers of
+[`@push-based/ngstream-core`](core.md). It needs neither the AWS SDK nor
+`@types/aws-lambda`. For the whole setup, see [AWS Lambda](../getting-started/aws-lambda.md).
+
+| API                                                 | Description                                | Where it goes                        |
+| --------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
+| [`createStreamingLambda()`](#createstreaminglambda) | Answers a Function URL with streamed pages | The `handler` export of the function |
+
+The [types](#types) below it describe what Lambda passes in. Most apps do not need them.
 
 ## `createStreamingLambda()`
 
-```ts
+```ts title="Signature"
 function createStreamingLambda(options: StreamingLambdaOptions): StreamingLambdaHandler;
-
-interface StreamingLambdaOptions extends StreamingAppOptions {
-  /** The built index.html, deployed with the function: a path or a file: URL. */
-  templatePath: string | URL;
-}
-
-interface StreamingAppOptions {
-  /** The application's root component. */
-  rootComponent: Type<unknown>;
-  /** The application's server config, provideServerRendering() included. */
-  config: ApplicationConfig;
-  /** Every hostname the function answers for. */
-  allowedHosts: readonly string[];
-  /** The contents of @angular/core/event-dispatch-contract.min.js, for withEventReplay(). */
-  eventDispatchContract?: string;
-}
 ```
 
-A streaming handler for a Function URL whose invoke mode is `RESPONSE_STREAM`:
-the core's [`createStreamingHandler()`](../api/create-streaming-handler.md),
-wrapped in `awslambda.streamifyResponse()`. Export it as the function's
-handler:
+### Options
+
+| Option                  | Type                | Default  | Description                                                                                                                                  |
+| ----------------------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rootComponent`         | `Type<unknown>`     | Required | The app's root component                                                                                                                     |
+| `config`                | `ApplicationConfig` | Required | The app's server config, with `provideServerRendering()` in it                                                                               |
+| `allowedHosts`          | `readonly string[]` | Required | Every hostname the function answers for                                                                                                      |
+| `templatePath`          | `string \| URL`     | Required | The built `index.html`, deployed with the function: a path or a `file:` URL. Read on the first request, then kept                            |
+| `eventDispatchContract` | `string`            | None     | Angular's script that keeps the clicks made before the page hydrates. [How to pass it](../api/create-streaming-handler.md#keep-early-clicks) |
+
+### Usage
+
+Export it as the function's handler, and set the Function URL's invoke mode to
+`RESPONSE_STREAM`:
 
 ```ts title="src/lambda.ts"
 import { join } from 'node:path';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
+import { createStreamingLambda } from '@push-based/ngstream-aws-lambda';
+import { App } from './app/app';
+import { config } from './app/app.config.server';
 
 export const handler = createStreamingLambda({
   rootComponent: App,
@@ -47,12 +49,25 @@ export const handler = createStreamingLambda({
 });
 ```
 
-Call it at the module's top level. It reads the `awslambda` global, which the
-Lambda Node.js runtime defines before it loads the handler, and throws when the
-global is missing. That happens outside Lambda, or with
-`AWS_LAMBDA_NODEJS_NO_GLOBAL_AWSLAMBDA` set.
+Call it at the top level of the module. It needs the `awslambda` global, which Lambda's Node.js
+runtime defines before it loads the handler. It throws where that is missing: outside Lambda,
+or with `AWS_LAMBDA_NODEJS_NO_GLOBAL_AWSLAMBDA` set.
 
-For each event, the handler:
+### Good to know
+
+- **A client that goes away does not stop the render.** Lambda does not tell the function, so
+  it runs to the end and you pay for all of it. AWS: "streamed responses are not interrupted
+  or stopped when the invoking client connection is broken"
+  ([response streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)).
+- **A render that fails part-way ends the page there.** The handler rejects, and the runtime
+  ends the stream with error trailers. Before the first part, the page is rendered whole
+  instead.
+- **When Lambda's own connection drops**, the handler stops the render and rejects, so the
+  invocation does not run until it times out.
+- **It works for Function URLs, also behind CloudFront.** API Gateway REST APIs send another
+  kind of event, which it does not handle.
+
+### How an event becomes a page
 
 1. Builds a web `Request`. The URL is the `host` header (the Function URL's
    hostname, also behind CloudFront, or `requestContext.domainName` without
@@ -70,23 +85,9 @@ For each event, the handler:
    stream is full. A `HEAD` request gets the prelude only, and the body is
    cancelled. The handler resolves once the stream has finished.
 
-If the render fails after the first chunk, the handler rejects. The runtime
-then ends the stream with error trailers, so the client gets a cut-off page.
-Before the first chunk, the core falls back to a buffered render as usual.
+## Types
 
-If the response stream closes before the response is written, which happens
-when the runtime's connection to the Lambda Runtime API drops, the handler
-stops the render and rejects, so the invocation fails instead of running until
-it times out.
-
-A client that disconnects doesn't close the response stream. AWS: "streamed
-responses are not interrupted or stopped when the invoking client connection
-is broken"
-([response streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html)).
-The function isn't told, so the `Request` has no abort signal: the render runs
-to the end, and the whole invocation is billed.
-
-## `StreamingLambdaHandler`
+### `StreamingLambdaHandler`
 
 ```ts
 type StreamingLambdaHandler<Event = LambdaFunctionUrlEvent> = (
@@ -99,7 +100,7 @@ type StreamingLambdaHandler<Event = LambdaFunctionUrlEvent> = (
 A handler marked by `awslambda.streamifyResponse()`. The runtime passes it a
 response stream instead of waiting for a return value.
 
-## `LambdaFunctionUrlEvent`
+### `LambdaFunctionUrlEvent`
 
 ```ts
 interface LambdaFunctionUrlEvent {
@@ -121,7 +122,7 @@ The part of a Function URL request (payload format 2.0) that the adapter
 reads. API Gateway REST APIs send a different event (payload 1.0), which the
 adapter does not handle.
 
-## `AwsLambdaGlobal`
+### `AwsLambdaGlobal`
 
 ```ts
 interface AwsLambdaGlobal {
@@ -151,7 +152,7 @@ leaves the app's own globals alone.
 write then sends `metadata` as JSON, followed by eight null bytes. The
 Function URL turns that prelude into the response's status line and headers.
 
-## `LambdaResponseStream`
+### `LambdaResponseStream`
 
 ```ts
 interface LambdaResponseStream {

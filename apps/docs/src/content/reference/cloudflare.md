@@ -2,37 +2,39 @@
 npm install @push-based/ngstream-core@next @push-based/ngstream-cloudflare@next
 ```
 
-The Cloudflare Workers adapter. It depends on
-[`@push-based/ngstream-core`](core.md), whose browser providers the app
-still needs. For the whole setup, see
+The adapter for Cloudflare Workers. The app also needs the browser providers of
+[`@push-based/ngstream-core`](core.md). For the whole setup, see
 [Cloudflare Workers](../getting-started/cloudflare-workers.md).
+
+| API                                                 | Description                          | Where it goes                    |
+| --------------------------------------------------- | ------------------------------------ | -------------------------------- |
+| [`createStreamingWorker()`](#createstreamingworker) | Answers requests with streamed pages | The default export of the Worker |
+| [`StreamingWorkerEnv`](#streamingworkerenv)         | The bindings it needs                | A type, for a Worker of your own |
 
 ## `createStreamingWorker()`
 
-```ts
+```ts title="Signature"
 function createStreamingWorker(options: StreamingAppOptions): {
   fetch(request: Request, env: StreamingWorkerEnv): Promise<Response>;
 };
-
-interface StreamingAppOptions {
-  /** The application's root component. */
-  rootComponent: Type<unknown>;
-  /** The application's server config, provideServerRendering() included. */
-  config: ApplicationConfig;
-  /** Every hostname the Worker answers for. */
-  allowedHosts: readonly string[];
-  /** The contents of @angular/core/event-dispatch-contract.min.js, for withEventReplay(). */
-  eventDispatchContract?: string;
-}
 ```
 
-A Worker `fetch` handler that streams the application: the core's
-[`createStreamingHandler()`](../api/create-streaming-handler.md), with the template
-fetched as `/index.html` through the `ASSETS` binding. Export it as the
-Worker's default export:
+### Options
+
+| Option                  | Type                | Default  | Description                                                                                                                                  |
+| ----------------------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rootComponent`         | `Type<unknown>`     | Required | The app's root component                                                                                                                     |
+| `config`                | `ApplicationConfig` | Required | The app's server config, with `provideServerRendering()` in it                                                                               |
+| `allowedHosts`          | `readonly string[]` | Required | Every hostname the Worker answers for                                                                                                        |
+| `eventDispatchContract` | `string`            | None     | Angular's script that keeps the clicks made before the page hydrates. [How to pass it](../api/create-streaming-handler.md#keep-early-clicks) |
+
+### Usage
 
 ```ts title="src/worker.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
+import { App } from './app/app';
+import { config } from './app/app.config.server';
 
 export default createStreamingWorker({
   rootComponent: App,
@@ -42,14 +44,25 @@ export default createStreamingWorker({
 }) satisfies ExportedHandler<Env>;
 ```
 
-The built `index.html` has no event dispatch contract, so pass
-`eventDispatchContract` for `withEventReplay()`; see
-[`createStreamingHandler()`](../api/create-streaming-handler.md).
+It reads the template through a binding that has to be named `ASSETS`. Set `html_handling` to
+`"none"`, or Cloudflare answers `/` with the unrendered template:
 
-Set `assets.html_handling` to `"none"` in `wrangler.jsonc`, so that static
-assets are served before a request reaches the Worker and every navigation
-falls through to it. In `vite dev` the binding is backed by the Vite dev
-server, so the template already carries Vite's dev transforms.
+```jsonc title="wrangler.jsonc"
+"assets": {
+  "binding": "ASSETS",
+  "html_handling": "none",
+},
+```
+
+### Good to know
+
+- **Files are served before the Worker runs.** Every other request reaches it, and becomes a
+  page.
+- **In `vite dev`, the binding is Vite's dev server**, so the template is the one Vite
+  transforms.
+- **It is the core's [`createStreamingHandler()`](../api/create-streaming-handler.md)**, with
+  the template fetched as `/index.html` from `ASSETS`. Use that one for a Worker that does
+  more than pages.
 
 ## `StreamingWorkerEnv`
 

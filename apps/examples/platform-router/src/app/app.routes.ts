@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { renderOn } from '@push-based/ngstream-platform-router';
 import { TrailList } from './pages/trail-list';
 
 export const routes: Routes = [
@@ -22,5 +23,7 @@ export const routes: Routes = [
     path: 'packing-list',
     loadComponent: () => import('./pages/packing-list').then((m) => m.PackingList),
     title: 'Packing list',
+    // It has no data to load, so the browser renders it as fast as the server would.
+    data: renderOn('browser'),
   },
 ];

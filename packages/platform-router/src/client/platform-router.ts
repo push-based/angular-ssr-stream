@@ -2,6 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { ɵwithHttpTransferCache } from '@angular/common/http';
 import {
   ApplicationRef,
+  DestroyRef,
   EnvironmentInjector,
   InjectionToken,
   PLATFORM_ID,
@@ -18,6 +19,8 @@ import {
 import {
   type ActivatedRouteSnapshot,
   PRIMARY_OUTLET,
+  type Route,
+  RouteConfigLoadEnd,
   RouteReuseStrategy,
   Router,
   type RouterStateSnapshot,
@@ -30,7 +33,14 @@ import {
   NGH,
   fragmentUrl,
 } from '../shared/protocol';
-import { type RenderOn, renderOnOf } from './render-on';
+import { PLATFORM_ROUTER_OPTIONS } from './provide-platform-router';
+import {
+  type RenderOn,
+  type RenderOnChoice,
+  type RenderOnNavigation,
+  type RenderOnSource,
+  renderOnOf,
+} from './render-on';
 
 /** Set by Angular: true on a server, and `false` or nothing in a browser bundle. */
 declare const ngServerMode: boolean | undefined;
@@ -144,6 +154,12 @@ export interface NavigationReport {
     | 'browser asked for'
     | 'no fragment'
     | 'not adopted';
+  /**
+   * Who said that the server or the browser renders the page: the navigation,
+   * the route, the outlet, `platformRoutes()`, the app's providers, or nobody
+   * (`default`). Not there when the navigation never got to that question.
+   */
+  decidedBy?: RenderOnSource;
   /** How long the fragment took to arrive, in milliseconds. */
   loadMs?: number;
   /** The size of the fragment's markup, in characters. */
@@ -163,7 +179,11 @@ interface StagedFragment {
   url: string;
   payload: FragmentPayload;
   loadMs: number;
+  decidedBy: RenderOnSource;
 }
+
+/** Reads what the root outlet's `renderOn` says now. */
+type OutletChoice = () => RenderOnChoice | null | undefined;
 
 /**
  * On the server, gives the page's templates ids a fragment rendered later has
@@ -220,6 +240,7 @@ export class PlatformRouter {
   private readonly injector = inject(EnvironmentInjector);
   private readonly document = inject(DOCUMENT);
   private readonly load = inject(FRAGMENT_LOADER);
+  private readonly options = inject(PLATFORM_ROUTER_OPTIONS);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly eventContract: EventContractDetails | null = inject(ɵJSACTION_EVENT_CONTRACT, {
     optional: true,
@@ -242,6 +263,13 @@ export class PlatformRouter {
   private cacheKeptOn = false;
   /** Transfer state a fragment brought, to drop once nothing can ask for it. */
   private readonly broughtState = new Set<string>();
+  /** The root outlet's `renderOn`, while there is a root outlet. */
+  private outletChoice: OutletChoice | null = null;
+  /**
+   * The lazy routes whose code the router has loaded, each with the navigation
+   * it was loaded in: 0 for one loaded outside of any, by a preloader.
+   */
+  private readonly loadedIn = new WeakMap<Route, number>();
 
   private readonly lastReport = signal<NavigationReport | null>(null);
   /** What became of the latest navigation; null before the first one that is not the page load. */
@@ -250,15 +278,37 @@ export class PlatformRouter {
   constructor() {
     if (typeof ngServerMode !== 'undefined' && ngServerMode) {
       nameTemplatesOfPage(this.appRef);
+    } else if (this.isBrowser) {
+      // The router says so for `loadChildren` and for `loadComponent`, and for
+      // what a preloading strategy loads as well.
+      const loads = this.router.events.subscribe((event) => {
+        if (event instanceof RouteConfigLoadEnd) {
+          this.loadedIn.set(event.route, this.router.currentNavigation()?.id ?? 0);
+        }
+      });
+      inject(DestroyRef).onDestroy(() => loads.unsubscribe());
     }
+  }
+
+  /**
+   * The root outlet says here what its `renderOn` reads from, and takes it
+   * back when it is destroyed.
+   */
+  outletRenderOn(choice: OutletChoice): () => void {
+    this.outletChoice = choice;
+    return () => {
+      if (this.outletChoice === choice) {
+        this.outletChoice = null;
+      }
+    };
   }
 
   /**
    * Fetches the fragment for the navigation in progress, if it needs one.
    * Resolves once it is here, or once it is clear there will be none.
-   * `byDefault` is who renders the page when the navigation does not say.
+   * `ofRoutes` is what `platformRoutes()` was told about who renders a page.
    */
-  async prepare(state: RouterStateSnapshot, byDefault: RenderOn = 'server'): Promise<boolean> {
+  async prepare(state: RouterStateSnapshot, ofRoutes?: RenderOnChoice): Promise<boolean> {
     this.staged = null;
     // Whatever was being fetched was for a navigation this one replaces.
     this.fetching?.abort();
@@ -286,8 +336,13 @@ export class PlatformRouter {
     if (!this.changesPage(state.root, this.router.routerState.snapshot.root)) {
       return this.rendersItself(url, 'route reused');
     }
-    if ((renderOnOf(navigation.extras.info) ?? byDefault) === 'browser') {
-      return this.rendersItself(url, 'browser asked for');
+    const { where, decidedBy } = this.whoRenders(navigation.extras.info, state, ofRoutes, {
+      url,
+      route: lastPrimary(state.root),
+      loaded: this.isLoaded(state.root, navigation.id),
+    });
+    if (where === 'browser') {
+      return this.rendersItself(url, 'browser asked for', decidedBy);
     }
 
     // The router loads a lazy route's component after its resolvers, which is
@@ -314,11 +369,84 @@ export class PlatformRouter {
       // The last of these: the server's router ended up somewhere else, after
       // a guard or a redirect that went another way there. Its component can
       // have the same selector as this one, and would hydrate as if it fitted.
-      return this.rendersItself(url, 'no fragment');
+      return this.rendersItself(url, 'no fragment', decidedBy);
     }
 
-    this.staged = { navigation: navigation.id, url, payload, loadMs: performance.now() - started };
+    this.staged = {
+      navigation: navigation.id,
+      url,
+      payload,
+      loadMs: performance.now() - started,
+      decidedBy,
+    };
     return true;
+  }
+
+  /**
+   * Who renders the page: the first to answer of the navigation, the routes it
+   * leads to from the last one up, the outlet, `platformRoutes()` and the
+   * app's providers. The server, when none does.
+   */
+  private whoRenders(
+    info: unknown,
+    state: RouterStateSnapshot,
+    ofRoutes: RenderOnChoice | undefined,
+    navigation: RenderOnNavigation,
+  ): { where: RenderOn; decidedBy: RenderOnSource } {
+    const asked: Array<[RenderOnSource, RenderOnChoice | null | undefined]> = [
+      ['navigation', renderOnOf(info)],
+    ];
+    for (const route of [...navigation.route.pathFromRoot].reverse()) {
+      // The route's own, not what it inherited: each is asked in its turn.
+      asked.push(['route', renderOnOf(route.routeConfig?.data)]);
+    }
+    asked.push(
+      ['outlet', this.outletChoice?.()],
+      ['routes', ofRoutes],
+      ['app', this.options.renderOn],
+    );
+
+    for (const [decidedBy, choice] of asked) {
+      const where = this.answerOf(choice, navigation);
+      if (where !== null) {
+        return { where, decidedBy };
+      }
+    }
+    return { where: 'server', decidedBy: 'default' };
+  }
+
+  /** What a choice comes to for this navigation; null when it leaves it open. */
+  private answerOf(
+    choice: RenderOnChoice | null | undefined,
+    navigation: RenderOnNavigation,
+  ): RenderOn | null {
+    let where: unknown = choice;
+    if (typeof choice === 'function') {
+      try {
+        where = runInInjectionContext(this.injector, () => choice(navigation));
+      } catch (error) {
+        // A rule is not worth a failed navigation: the next in line decides.
+        console.error('[platform-router] a renderOn rule threw, and is skipped', error);
+        return null;
+      }
+    }
+    return where === 'server' || where === 'browser' ? where : null;
+  }
+
+  /**
+   * Whether the router had loaded every lazy route the navigation leads to
+   * before it began. What this navigation loaded itself does not count: the
+   * children of a `loadChildren` route are in by the time resolvers run.
+   */
+  private isLoaded(route: ActivatedRouteSnapshot, navigation: number): boolean {
+    const config = route.routeConfig;
+    if (config !== null && (config.loadComponent ?? config.loadChildren) !== undefined) {
+      const loadedIn = this.loadedIn.get(config);
+      if (loadedIn === undefined || loadedIn === navigation) {
+        return false;
+      }
+    }
+    return route.children.every((child) => this.isLoaded(child, navigation));
   }
 
   /** The fragment fetched for the navigation in progress, once. */
@@ -345,10 +473,17 @@ export class PlatformRouter {
           ? {
               url: staged.url,
               source: 'fragment',
+              decidedBy: staged.decidedBy,
               loadMs: staged.loadMs,
               markupLength: payload.markup.length,
             }
-          : { url: staged.url, source: 'client', reason: 'not adopted', loadMs: staged.loadMs },
+          : {
+              url: staged.url,
+              source: 'client',
+              reason: 'not adopted',
+              decidedBy: staged.decidedBy,
+              loadMs: staged.loadMs,
+            },
       );
     };
 
@@ -475,8 +610,17 @@ export class PlatformRouter {
     }
   }
 
-  private rendersItself(url: string, reason: NavigationReport['reason']): false {
-    this.lastReport.set({ url, source: 'client', reason });
+  private rendersItself(
+    url: string,
+    reason: NavigationReport['reason'],
+    decidedBy?: RenderOnSource,
+  ): false {
+    this.lastReport.set({
+      url,
+      source: 'client',
+      reason,
+      ...(decidedBy === undefined ? {} : { decidedBy }),
+    });
     return false;
   }
 
@@ -655,6 +799,17 @@ function stylesheetKey(sheet: Element): string {
 
 function primaryChild(route: ActivatedRouteSnapshot | null): ActivatedRouteSnapshot | null {
   return route?.children.find((child) => child.outlet === PRIMARY_OUTLET) ?? null;
+}
+
+/** The last route in the primary outlet, from `route` down. */
+function lastPrimary(route: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
+  for (let last = route; ;) {
+    const next = primaryChild(last);
+    if (next === null) {
+      return last;
+    }
+    last = next;
+  }
 }
 
 /** A lazy component is not loaded yet when resolvers run; its route says it will be. */

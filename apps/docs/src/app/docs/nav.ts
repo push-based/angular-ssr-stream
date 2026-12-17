@@ -343,7 +343,7 @@ export const DOCS: DocSection[] = [
             title: 'Navigate between pages',
             headline: 'Navigating with the platform router',
             description:
-              'Choose who renders a page, link by link or from code, show that one is loading, and fetch one ahead of the click.',
+              'Choose who renders a page, for a link, a route, the outlet or the whole app, or by a rule. Show that a page is loading, and fetch one ahead of the click.',
             load: () => import('../../content/platform-router/navigation.md'),
           },
           {
@@ -397,6 +397,22 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'api',
+            slug: 'provide-platform-router',
+            title: 'providePlatformRouter()',
+            description:
+              'Configures the platform router for the whole app: who renders a page when nothing more specific says.',
+            load: () => import('../../content/api/provide-platform-router.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'render-on',
+            title: 'renderOn()',
+            description:
+              'Says whether the server or the browser renders a page: for a route, in its data, or for one navigation started in code.',
+            load: () => import('../../content/api/render-on.md'),
+          },
+          {
+            dir: 'api',
             slug: 'render-on-link',
             title: 'RenderOnLink',
             description:
@@ -405,11 +421,19 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'api',
-            slug: 'render-on',
-            title: 'renderOn()',
+            slug: 'render-on-rule',
+            title: 'RenderOnRule',
             description:
-              'Says whether the server or the browser renders the next page, for a navigation started in code.',
-            load: () => import('../../content/api/render-on.md'),
+              'A function that decides, when a navigation starts, whether the server or the browser renders the page: what it is told and what it may answer.',
+            load: () => import('../../content/api/render-on-rule.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'server-until-loaded',
+            title: 'serverUntilLoaded',
+            description:
+              "A rule for renderOn: the server renders a page until the browser has loaded its route's code, and the browser from then on.",
+            load: () => import('../../content/api/server-until-loaded.md'),
           },
           {
             dir: 'api',

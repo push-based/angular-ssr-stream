@@ -1,19 +1,20 @@
 import { inject } from '@angular/core';
 import type { ResolveFn, Routes } from '@angular/router';
 import { PLATFORM_ROUTER } from './platform-router';
-import type { RenderOn } from './render-on';
+import type { RenderOnChoice } from './render-on';
 
 /** Under a symbol, so it is in nobody's way in the routes' `data`. */
 const FRAGMENT = Symbol('fragment');
 
 export interface PlatformRoutesOptions {
   /**
-   * Who renders the next page when the navigation does not say. Default:
-   * `server`, a fragment for every navigation. With `browser`, only those
-   * that ask for one get it: a link with `renderOn="server"`, or a navigation
-   * in code with `info: renderOn('server')`.
+   * Who renders the next page when the navigation, the route and the outlet do
+   * not say: an answer, or a rule that gives one. Without it,
+   * `providePlatformRouter()` decides, and the server where that is not there
+   * either. With `browser`, only what asks for a fragment gets one: a link
+   * with `renderOn="server"`, say, or a route with `data: renderOn('server')`.
    */
-  renderOn?: RenderOn;
+  renderOn?: RenderOnChoice;
 }
 
 /**

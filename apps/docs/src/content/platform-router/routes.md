@@ -24,6 +24,10 @@ whether a navigation puts a new one there:
 | Another child of the layout on the page   | The browser. The layout stays, and only its [inner outlet](outlet.md#nested-routes) changes              |
 | The same route with other parameters      | The browser. The router keeps the component, as from `/trail/3` to `/trail/4`, and it loads its new data |
 
+That is the default. A route can say otherwise in its `data`, as the packing list
+above does with `renderOn('browser')`; see
+[Choose who renders a page](navigation.md#for-one-route).
+
 ## Guards run on both sides
 
 The browser runs a route's guards first. If they let the navigation through, it

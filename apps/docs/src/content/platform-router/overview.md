@@ -87,8 +87,10 @@ result, a list. It gains little on a page with no data, where the browser has
 everything once the code is loaded, and it is the wrong choice today for a page
 that waits long for one slow part.
 
-The routes are wrapped once, for the whole app, and each link can then
-[say who renders its page](navigation.md#choose-who-renders-a-page), the server or the browser. A
+The routes are wrapped once, for the whole app. A link, a route, the outlet or the
+app's config can then
+[say who renders a page](navigation.md#choose-who-renders-a-page), the server or the
+browser, or give a rule that decides at each click. A
 route for which the server has no fragment is rendered by the browser, as it
 would be without the package, so nothing breaks where it does not apply; see
 [When the browser renders instead](limits.md#when-the-browser-renders-instead).

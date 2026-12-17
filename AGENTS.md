@@ -90,8 +90,11 @@ together; the short version:
 - **Platform router (experimental)**: `packages/platform-router`
   (`@push-based/ngstream-platform-router`) renders the routed component alone on a
   client-side navigation and hydrates it: `platformRoutes()`, `<platform-router-outlet />`
-  and `createPlatformRouterHandler()`. `renderOn` on a `routerLink` chooses, per
-  link, between that and a render in the browser. `apps/demos/movies` uses it, and
+  and `createPlatformRouterHandler()`. `renderOn` chooses between that and a
+  render in the browser: a value or a rule (a function asked at each
+  navigation), on a `routerLink`, in a route's `data`, on the outlet, in
+  `platformRoutes()` and in `providePlatformRouter()`, asked in that order.
+  `apps/demos/movies` uses it, and
   `apps/demos/platform-router` (`pnpm dev:platform-router`, deployed by CI like the other
   demos) shows it with an in-process fake API.
   Both build with `platformRouterBuild()` in their `vite.config.ts`, which gives the

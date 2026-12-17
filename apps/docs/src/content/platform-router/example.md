@@ -6,12 +6,12 @@ change.
 
 ## What happens in it
 
-| You click                    | Who renders it | Why                                                                  |
-| ---------------------------- | -------------- | -------------------------------------------------------------------- |
-| Larch Saddle, in the list    | The server     | A new page in the root outlet. One request, and none to the API      |
-| Reviews, on the trail's page | The browser    | The page stays, and only its inner outlet changes                    |
-| Trails, in the header        | The server     | A new page in the root outlet again                                  |
-| Packing list, in the header  | The browser    | Its link says `renderOn="browser"`: the page has no data to wait for |
+| You click                    | Who renders it | Why                                                                    |
+| ---------------------------- | -------------- | ---------------------------------------------------------------------- |
+| Larch Saddle, in the list    | The server     | A new page in the root outlet. One request, and none to the API        |
+| Reviews, on the trail's page | The browser    | The page stays, and only its inner outlet changes                      |
+| Trails, in the header        | The server     | A new page in the root outlet again                                    |
+| Packing list, in the header  | The browser    | Its route says `renderOn('browser')`: the page has no data to wait for |
 
 The line at the bottom of the app says the same after every click.
 
@@ -28,7 +28,8 @@ Then open `http://localhost:4200`.
 
 ## The app
 
-The routes are ordinary Angular routes:
+The routes are ordinary Angular routes. The packing list's says that the browser
+renders it:
 
 <!-- code ../../../../examples/platform-router/src/app/app.routes.ts -->
 
@@ -37,7 +38,7 @@ inputs, so `withComponentInputBinding()` is there too:
 
 <!-- code ../../../../examples/platform-router/src/app/app.config.ts -->
 
-The root component has the outlet, and one link that leaves its page to the browser:
+The root component has the outlet, and says while a navigation is going on:
 
 <!-- code ../../../../examples/platform-router/src/app/app.ts -->
 

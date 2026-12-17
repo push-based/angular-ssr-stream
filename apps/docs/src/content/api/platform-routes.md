@@ -6,16 +6,16 @@ import { platformRoutes } from '@push-based/ngstream-platform-router';
 function platformRoutes(routes: Routes, options?: PlatformRoutesOptions): Routes;
 
 interface PlatformRoutesOptions {
-  renderOn?: 'server' | 'browser';
+  renderOn?: 'server' | 'browser' | RenderOnRule;
 }
 ```
 
 ## Parameters
 
-| Parameter          | Type                    | Default    | Description                                                          |
-| ------------------ | ----------------------- | ---------- | -------------------------------------------------------------------- |
-| `routes`           | `Routes`                | Required   | All of the app's routes                                              |
-| `options.renderOn` | `'server' \| 'browser'` | `'server'` | Who renders the next page when neither the link nor the code says so |
+| Parameter          | Type                                                           | Default                                                           | Description                                                                        |
+| ------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `routes`           | `Routes`                                                       | Required                                                          | All of the app's routes                                                            |
+| `options.renderOn` | `'server' \| 'browser' \|` [`RenderOnRule`](render-on-rule.md) | What [`providePlatformRouter()`](provide-platform-router.md) says | Who renders the next page when the navigation, the route and the outlet do not say |
 
 ## Returns
 
@@ -35,10 +35,10 @@ server share:
 Wrap the whole list once. Children, and routes from `loadChildren`, are covered by
 that.
 
-### Let links opt in
+### Say who renders these routes
 
-By default the server renders every page. Turn that around, and only the links that
-ask for it use the server:
+By default the server renders every page. `renderOn` turns that around for the
+routes in the list, and only what asks for a fragment gets one:
 
 ```ts title="src/app/app.config.ts"
 provideRouter(platformRoutes(routes, { renderOn: 'browser' }));
@@ -47,6 +47,10 @@ provideRouter(platformRoutes(routes, { renderOn: 'browser' }));
 ```html
 <a routerLink="/trail/1" renderOn="server">Larch Saddle</a>
 ```
+
+[`providePlatformRouter()`](provide-platform-router.md) sets the same for the
+app. Use this option when it belongs to the list: for routes you swap in with
+`resetConfig()`, say. It is asked before the provider.
 
 ### Replace the routes while the app runs
 
@@ -73,4 +77,5 @@ Without it, the browser renders every page from then on, and nothing is logged.
 - [Define routes](../platform-router/routes.md): which routes get a fragment, and how
   guards and resolvers run.
 - [`PlatformRouterOutlet`](platform-router-outlet.md)
+- [`providePlatformRouter()`](provide-platform-router.md)
 - [`RenderOnLink`](render-on-link.md) and [`renderOn()`](render-on.md)

@@ -49,6 +49,7 @@ Most of what you do with the root `<router-outlet />` works the same here:
 | `withComponentInputBinding()`                        | Yes                 | Yes, on the server too. [Read route parameters](#read-route-parameters)          |
 | `(activate)`, `(deactivate)`, `(attach)`, `(detach)` | Yes                 | Yes. [React to a new page](#react-to-a-new-page)                                 |
 | A `RouteReuseStrategy` that stores pages             | Yes                 | Yes. A page that is put back is the stored one, so no fragment is fetched for it |
+| `[renderOn]`                                         | No                  | Yes. [Choose who renders its pages](#choose-who-renders-its-pages)               |
 | `name`, for named outlets                            | Yes                 | No. It is always the primary outlet, and a `name` attribute is ignored           |
 | `[routerOutletData]`                                 | Yes                 | No: the template does not compile (NG8002)                                       |
 | `#outlet="outlet"`                                   | Yes                 | No: the template does not compile (NG8003). [Use a query](#get-hold-of-the-page) |
@@ -150,6 +151,19 @@ export class App {
   a fragment: that has no root component, and so no outlet.
 - None of them runs when the router keeps the component and only a parameter
   changed. Listen to the router's `NavigationEnd` event for those.
+
+## Choose who renders its pages
+
+The outlet takes `renderOn`: `'server'`, `'browser'` or a rule. Bind it to switch
+for every page it shows, from a setting for instance:
+
+```html
+<platform-router-outlet [renderOn]="saveData() ? 'browser' : null" />
+```
+
+A link or a route that says something itself is asked first.
+[Choose who renders a page](navigation.md#choose-who-renders-a-page) has every
+place it can be said, and the order.
 
 ## What a page cannot use
 

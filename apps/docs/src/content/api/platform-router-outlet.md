@@ -5,6 +5,9 @@ import { PlatformRouterOutlet } from '@push-based/ngstream-platform-router';
 ```ts title="Signature"
 @Directive({ selector: 'platform-router-outlet' })
 class PlatformRouterOutlet implements RouterOutletContract {
+  // Inputs
+  readonly renderOn: InputSignal<'server' | 'browser' | RenderOnRule | null | undefined>;
+
   // Outputs
   readonly activateEvents: EventEmitter<unknown>; // (activate)
   readonly deactivateEvents: EventEmitter<unknown>; // (deactivate)
@@ -19,6 +22,12 @@ class PlatformRouterOutlet implements RouterOutletContract {
   readonly activatedRouteData: Data;
 }
 ```
+
+## Inputs
+
+| Input      | Type                                                                                  | Description                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `renderOn` | `'server' \| 'browser' \|` [`RenderOnRule`](render-on-rule.md) `\| null \| undefined` | Who renders the pages the outlet shows, when the navigation and the route do not say. Optional. `null` and `undefined` leave it to the app |
 
 ## Outputs
 
@@ -75,6 +84,31 @@ export class App {
 }
 ```
 
+### Switch for every page
+
+Bind `renderOn` to decide for everything the outlet shows. Here a setting leaves
+all pages to the browser:
+
+```ts title="src/app/app.ts"
+@Component({
+  selector: 'app-root',
+  imports: [PlatformRouterOutlet],
+  template: `
+    <label>
+      <input type="checkbox" [checked]="saveData()" (change)="saveData.set(!saveData())" />
+      Use less data
+    </label>
+    <main><platform-router-outlet [renderOn]="saveData() ? 'browser' : null" /></main>
+  `,
+})
+export class App {
+  protected readonly saveData = signal(false);
+}
+```
+
+A link or a route with a `renderOn` of its own is asked first, so one that says
+`'server'` still gets a fragment.
+
 ### Get hold of the current page
 
 Query the outlet by its class. There is no `exportAs`, so `#outlet="outlet"` does not
@@ -94,8 +128,8 @@ export class App {
 
 - **Input binding works.** With `withComponentInputBinding()`, a page's inputs are
   set before it is first rendered, in the browser and on the server.
-- **It has no inputs.** Named outlets and `[routerOutletData]` are not supported here.
-  They are in the `<router-outlet />` of a page.
+- **`renderOn` is its only input.** Named outlets and `[routerOutletData]` are not
+  supported here. They are in the `<router-outlet />` of a page.
 - **It is not a `RouterOutlet`.** It implements the router's
   [`RouterOutletContract`](https://angular.dev/api/router/RouterOutletContract), so a
   query for `RouterOutlet` does not find it.

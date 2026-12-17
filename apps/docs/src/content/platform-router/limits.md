@@ -12,7 +12,7 @@ can see it while you develop:
 import { PLATFORM_ROUTER } from '@push-based/ngstream-platform-router';
 
 readonly navigation = inject(PLATFORM_ROUTER).last;
-// { url: '/movie/7', source: 'fragment', loadMs: 31, markupLength: 40120 }
+// { url: '/movie/7', source: 'fragment', decidedBy: 'default', loadMs: 31, markupLength: 40120 }
 // { url: '/movie/8', source: 'client', reason: 'route reused' }
 ```
 
@@ -20,7 +20,7 @@ readonly navigation = inject(PLATFORM_ROUTER).last;
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `first navigation`    | It was the page load. Its own HTML was hydrated                                                                                | Nothing                                                                                                                                                |
 | `route reused`        | The router kept the component, as from `/movie/7` to `/movie/8`, or a `RouteReuseStrategy` put back one it had stored          | Nothing: there is no new component to render                                                                                                           |
-| `browser asked for`   | The link, or the app's default, says `renderOn: 'browser'`                                                                     | Nothing, if that was meant; see [Choose who renders a page](navigation.md#choose-who-renders-a-page)                                                   |
+| `browser asked for`   | A `renderOn` says `'browser'`: the link, the route, the outlet or the app. The report's `decidedBy` says which                 | Nothing, if that was meant; see [Choose who renders a page](navigation.md#choose-who-renders-a-page)                                                   |
 | `hydration is off`    | Angular is not hydrating this page                                                                                             | Add `provideClientHydration()`, and check that the server rendered the page                                                                            |
 | `templates not named` | The server could not give the page's templates [names that fit a fragment's](how-it-works.md#why-it-needs-names-for-templates) | Check that the server that rendered the page has `<platform-router-outlet />` too, and look in its log for `templates keep the ids Angular gives them` |
 | `no fragment`         | The server had none, is of another build, ended up at another URL, failed, or took longer than ten seconds                     | Open the `/_fragment/…` request: see the table below                                                                                                   |

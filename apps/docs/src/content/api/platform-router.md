@@ -13,6 +13,7 @@ interface NavigationReport {
   url: string;
   source: 'fragment' | 'client';
   reason?: string; // one of the reasons below
+  decidedBy?: 'navigation' | 'route' | 'outlet' | 'routes' | 'app' | 'default';
   loadMs?: number;
   markupLength?: number;
 }
@@ -29,6 +30,7 @@ It is provided in root: inject it, and provide nothing.
 | `url`          | `string`                 | The URL navigated to                                                            |
 | `source`       | `'fragment' \| 'client'` | `'fragment'` when the server rendered the page, `'client'` when the browser did |
 | `reason`       | `string`                 | With `'client'`: why there was no fragment                                      |
+| `decidedBy`    | `string`                 | Which `renderOn` the navigation went by; see below                              |
 | `loadMs`       | `number`                 | How long the fragment took to arrive, in milliseconds                           |
 | `markupLength` | `number`                 | The size of its markup, in characters                                           |
 
@@ -38,7 +40,7 @@ It is provided in root: inject it, and provide nothing.
 | ----------------------- | -------------------------------------------------------------------------------- |
 | `'first navigation'`    | It was the page load                                                             |
 | `'route reused'`        | The router kept the component, or put back one a `RouteReuseStrategy` had stored |
-| `'browser asked for'`   | The link, the code or the default says `'browser'`                               |
+| `'browser asked for'`   | A `renderOn` says `'browser'`. `decidedBy` says which one                        |
 | `'no fragment'`         | The server had none, or failed                                                   |
 | `'hydration is off'`    | The page was not rendered on the server, or not hydrated                         |
 | `'templates not named'` | The page's templates do not have the ids a fragment needs                        |
@@ -46,6 +48,21 @@ It is provided in root: inject it, and provide nothing.
 
 [When the browser renders instead](../platform-router/limits.md#when-the-browser-renders-instead)
 says what to do about each.
+
+## Who decided
+
+`decidedBy` names the place whose `renderOn` answered first. It is not there when
+the navigation never got to that question: the page load, a route the router
+reused.
+
+| `decidedBy`    | The answer came from                                              |
+| -------------- | ----------------------------------------------------------------- |
+| `'navigation'` | The link's `renderOn`, or `renderOn()` in the navigation's `info` |
+| `'route'`      | `renderOn()` in the `data` of a route the navigation leads to     |
+| `'outlet'`     | `[renderOn]` on `<platform-router-outlet />`                      |
+| `'routes'`     | The option of [`platformRoutes()`](platform-routes.md)            |
+| `'app'`        | [`providePlatformRouter()`](provide-platform-router.md)           |
+| `'default'`    | Nobody said anything, so the server was asked                     |
 
 ## Usage
 

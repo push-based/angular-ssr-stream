@@ -36,8 +36,8 @@ const MOMENTS: readonly Moment[] = [
 
 /**
  * The three features, each with a mark of its own: strands that cross on their
- * way into a page, a click that one strand answers, and a stack whose lower
- * layers stay. The marks are symbols, not figures: they have no words in them, and the
+ * way into a page, a click that one strand answers, and a component tree
+ * with a branch that is reused. The marks are symbols, not figures: they have no words in them, and the
  * line under each says what it is. What happens in detail is drawn in the three
  * sections below, which the cards link to.
  *
@@ -64,6 +64,7 @@ const MOMENTS: readonly Moment[] = [
         <stop class="stop-b" offset="1" />
       </linearGradient>
       <linearGradient id="moment-brand-wide" href="#moment-brand" x1="10" x2="214" />
+      <linearGradient id="moment-brand-tree" href="#moment-brand" x1="104" x2="206" />
     </svg>
     <ol class="moments">
       @for (moment of moments; track moment.id) {
@@ -166,15 +167,102 @@ const MOMENTS: readonly Moment[] = [
             }
             @case ('caching') {
               <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
-                <g class="layer" fill="url(#moment-brand)" stroke="url(#moment-brand)">
-                  <path d="M120 66 178 92 120 118 62 92Z" />
-                  <path class="gap" d="M120 44 178 70 120 96 62 70Z" />
-                  <path d="M120 44 178 70 120 96 62 70Z" />
+                <!--
+                  A component tree, rendered for two visitors. A shape that goes down a branch is
+                  an input. The first visitor's is rendered level by level, and two branches are
+                  kept, in colour. For the second, the upper one gets the input it was kept with,
+                  and is reused whole. The lower one gets another, and is rendered again. What is
+                  above them has no cache, and is rendered each time.
+                -->
+                <g class="tree tree--empty">
+                  <path d="M70 70C92 70 86 37 108 37" />
+                  <path d="M70 70C92 70 86 103 108 103" />
+                  <path d="M146 37C164 37 160 24 178 24" />
+                  <path d="M146 37C164 37 160 50 178 50" />
+                  <path d="M146 103C164 103 160 90 178 90" />
+                  <path d="M146 103C164 103 160 116 178 116" />
                 </g>
-                <g class="layer top">
-                  <path class="gap" d="M120 22 178 48 120 74 62 48Z" />
-                  <path class="edge" d="M120 22 178 48 120 74 62 48Z" />
-                  <path class="face" d="M120 22 178 48 120 74 62 48Z" />
+                <g class="slots">
+                  <rect x="40" y="59" width="24" height="22" rx="3" />
+                  <rect x="114" y="27" width="26" height="20" rx="3" />
+                  <rect x="114" y="93" width="26" height="20" rx="3" />
+                  <rect x="184" y="16" width="28" height="16" rx="2" />
+                  <rect x="184" y="42" width="28" height="16" rx="2" />
+                  <rect x="184" y="82" width="28" height="16" rx="2" />
+                  <rect x="184" y="108" width="28" height="16" rx="2" />
+                </g>
+                <g class="tree visit">
+                  <g class="level root">
+                    <path d="M-140 70H34" />
+                    <rect x="38" y="57" width="28" height="26" rx="5" />
+                  </g>
+                  <g class="level inputs">
+                    <path d="M70 70C92 70 86 37 108 37" />
+                    <path d="M70 70C92 70 86 103 108 103" />
+                  </g>
+                  <g class="level branch">
+                    <rect x="112" y="25" width="30" height="24" rx="5" />
+                    <rect x="112" y="91" width="30" height="24" rx="5" />
+                    <circle class="input" cx="127" cy="37" r="5" />
+                    <circle class="input" cx="127" cy="103" r="5" />
+                  </g>
+                  <g class="level leaves">
+                    <path d="M146 37C164 37 160 24 178 24" />
+                    <path d="M146 37C164 37 160 50 178 50" />
+                    <path d="M146 103C164 103 160 90 178 90" />
+                    <path d="M146 103C164 103 160 116 178 116" />
+                    <rect x="182" y="14" width="32" height="20" rx="4" />
+                    <rect x="182" y="40" width="32" height="20" rx="4" />
+                    <rect x="182" y="80" width="32" height="20" rx="4" />
+                    <rect x="182" y="106" width="32" height="20" rx="4" />
+                  </g>
+                </g>
+                <g class="tree visit visit--second">
+                  <g class="level root">
+                    <path d="M-140 70H34" />
+                    <rect x="38" y="57" width="28" height="26" rx="5" />
+                  </g>
+                  <g class="level inputs">
+                    <path d="M70 70C92 70 86 37 108 37" />
+                    <path d="M70 70C92 70 86 103 108 103" />
+                  </g>
+                  <g class="level branch">
+                    <rect x="112" y="91" width="30" height="24" rx="5" />
+                    <path class="input" d="M127 96l7 7-7 7-7-7Z" />
+                  </g>
+                  <g class="level leaves">
+                    <path d="M146 103C164 103 160 90 178 90" />
+                    <path d="M146 103C164 103 160 116 178 116" />
+                    <rect x="182" y="80" width="32" height="20" rx="4" />
+                    <rect x="182" y="106" width="32" height="20" rx="4" />
+                  </g>
+                </g>
+                <rect class="reuse" x="107" y="8" width="112" height="58" rx="9" />
+                <g class="tree kept hit">
+                  <path d="M146 37C164 37 160 24 178 24" />
+                  <path d="M146 37C164 37 160 50 178 50" />
+                  <rect x="112" y="25" width="30" height="24" rx="5" />
+                  <circle class="input" cx="127" cy="37" r="5" />
+                  <rect x="182" y="14" width="32" height="20" rx="4" />
+                  <rect x="182" y="40" width="32" height="20" rx="4" />
+                </g>
+                <g class="miss">
+                  <g class="tree kept">
+                    <path d="M146 103C164 103 160 90 178 90" />
+                    <path d="M146 103C164 103 160 116 178 116" />
+                    <rect x="112" y="91" width="30" height="24" rx="5" />
+                    <circle class="input" cx="127" cy="103" r="5" />
+                    <rect x="182" y="80" width="32" height="20" rx="4" />
+                    <rect x="182" y="106" width="32" height="20" rx="4" />
+                  </g>
+                </g>
+                <g class="sends">
+                  <circle class="up" r="5" />
+                  <circle class="down" r="5" />
+                </g>
+                <g class="sends sends--second">
+                  <circle class="up" r="5" />
+                  <path class="down" d="M0-7l7 7-7 7-7-7Z" />
                 </g>
               </svg>
             }

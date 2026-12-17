@@ -211,7 +211,7 @@ export const DOCS: DocSection[] = [
   },
   {
     id: 'caching',
-    title: 'Render caching',
+    title: 'Server render cache',
     status: 'In development',
     description:
       'The next visitor: parts of a page the server has already rendered are not rendered again.',
@@ -222,7 +222,7 @@ export const DOCS: DocSection[] = [
             dir: 'caching',
             slug: 'overview',
             title: 'What it is for',
-            headline: 'Caching parts of a server-rendered Angular page',
+            headline: 'Server render cache for Angular',
             description:
               'Keeping rendered parts of a page on the server and reusing them between requests: the idea, what a prototype measured, and what to do until it ships.',
             load: () => import('../../content/caching/overview.md'),
@@ -231,7 +231,7 @@ export const DOCS: DocSection[] = [
             dir: 'caching',
             slug: 'design',
             title: 'Design and measurements',
-            headline: 'Render caching: the design, and what was measured',
+            headline: 'Server render cache: the design, and what was measured',
             description:
               'What has to be kept besides the HTML, the three kinds of key that were tried, what each one saved, and what is missing before a release.',
             load: () => import('../../content/caching/design.md'),

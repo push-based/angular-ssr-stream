@@ -14,7 +14,7 @@ sends it whole; this works on the parts of a page, at three moments of a visit:
 - **Fragment navigation** (experimental), for the next click. The server
   renders the component the router is about to show, alone, and the browser
   hydrates it.
-- **Render caching** (in development, no package yet), for the next visitor.
+- **Server render cache** (in development, no package yet), for the next visitor.
   The parts of a page that are the same for everyone are kept and reused. The
   research and the prototype are in
   [`docs/component-ssr-cache`](docs/component-ssr-cache/README.md).

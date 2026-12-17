@@ -1,0 +1,195 @@
+diff --git a/apps/examples/platform-router/src/app/app.routes.ts b/apps/examples/platform-router/src/app/app.routes.ts
+index 2d80798..7111180 100644
+--- a/apps/examples/platform-router/src/app/app.routes.ts
++++ b/apps/examples/platform-router/src/app/app.routes.ts
+@@ -1,5 +1,77 @@
+-import { Routes } from '@angular/router';
+-import { renderOn } from '@push-based/ngstream-platform-router';
++import { DOCUMENT } from '@angular/common';
++import { Component, inject, input, resource } from '@angular/core';
++import { type ResourceContext, Routes, nonBlocking } from '@angular/router';
++import { renderOn, transferResources } from '@push-based/ngstream-platform-router';
++
++// The docs' snippets, to see that they compile.
++const loadTips = async (): Promise<string[]> => ['Start early'];
++const loadRegion = async (region: string): Promise<{ name: string }> => ({ name: region });
++@Component({
++  selector: 'app-packing-tips',
++  template: `
++    @for (tip of tips.value(); track tip) {
++      <p>{{ tip }}</p>
++    }
++  `,
++})
++export class PackingTips {
++  protected readonly tips = resource({ id: 'packing-tips', loader: loadTips, defaultValue: [] });
++}
++@Component({ selector: 'app-region', template: `<h1>{{ region().name }}</h1>` })
++class RegionTrails {
++  readonly region = input.required<{ name: string }>();
++}
++export const docsRoutes: Routes = [
++  {
++    path: 'region/:region',
++    resources: transferResources(
++      (ctx: ResourceContext) => ({
++        region: resource({
++          params: () => ctx.params()['region'] as string,
++          loader: ({ params }) => loadRegion(params),
++        }),
++      }),
++      { toServer: true },
++    ),
++    children: [
++      { path: 'trails', component: RegionTrails },
++      { path: 'huts', component: RegionTrails },
++    ],
++  },
++  {
++    path: 'inline/:id',
++    component: PackingTips,
++    resources: transferResources((ctx) => ({
++      conditions: resource({
++        params: () => ctx.params()['id'] as string,
++        loader: ({ params }) => loadRegion(params),
++      }),
++    })),
++  },
++];
++
++const g = globalThis as any;
++const keep = <T>(name: string, made: T): T => ((g.__res = { ...g.__res, [name]: made }), made);
++const load = (origin: string, path: string) => {
++  g.__loads = [...(g.__loads ?? []), path];
++  return fetch(origin + path).then((response) => response.json());
++};
++
++@Component({ selector: 'app-area-a', template: `<h1>Area A: {{ area()?.name }} {{ stamp()?.at }}</h1>` })
++class AreaA {
++  readonly area = input<{ name: string }>();
++  readonly stamp = input<{ at: string }>();
++}
++@Component({ selector: 'app-area-b', template: `<h1>Area B: {{ area()?.name }} {{ stamp()?.at }}</h1>` })
++class AreaB {
++  readonly area = input<{ name: string }>();
++  readonly stamp = input<{ at: string }>();
++}
++@Component({ selector: 'app-solo', template: `<h1>Solo: {{ tip.value()?.name }}</h1>` })
++class Solo {
++  private readonly origin = inject(DOCUMENT).location.origin;
++  readonly tip = resource({ id: 'tip', loader: () => load(this.origin, '/api/trails/3') }) as any;
++}
+ import { TrailList } from './pages/trail-list';
+ import { trailResources } from './trail-resources';
+ 
+@@ -21,6 +93,42 @@ export const routes: Routes = [
+       },
+     ],
+   },
++  {
++    path: 'area/:zone',
++    resources: transferResources(
++      (ctx) => {
++        const origin = inject(DOCUMENT).location.origin;
++        return {
++          area: keep(
++            'area',
++            resource({
++              params: () => ctx.params()['zone'] as string,
++              loader: ({ params }) => load(origin, `/api/trails/${params}`),
++            }),
++          ),
++          // Where it was loaded, and a value JSON cannot carry.
++          stamp: keep(
++            'stamp',
++            resource({ loader: async () => ({ at: typeof window === 'undefined' ? 'server' : 'browser' }) }),
++          ),
++          big: keep('big', resource({ loader: async () => 10n })),
++          later: keep(
++            'later',
++            nonBlocking(
++              resource({ loader: async () => ({ at: typeof window === 'undefined' ? 'server' : 'browser' }) }),
++            ),
++          ),
++        };
++      },
++      { toServer: true },
++    ),
++    children: [
++      { path: 'a', component: AreaA },
++      { path: 'b', component: AreaB },
++    ],
++  },
++  { path: 'solo', component: Solo },
++  ...docsRoutes,
+   {
+     path: 'packing-list',
+     loadComponent: () => import('./pages/packing-list').then((m) => m.PackingList),
+diff --git a/apps/examples/platform-router/src/app/app.ts b/apps/examples/platform-router/src/app/app.ts
+index 3fa5a91..ee24ab6 100644
+--- a/apps/examples/platform-router/src/app/app.ts
++++ b/apps/examples/platform-router/src/app/app.ts
+@@ -1,6 +1,6 @@
+ import { Component, computed, inject } from '@angular/core';
+ import { Router, RouterLink } from '@angular/router';
+-import { PlatformRouterOutlet } from '@push-based/ngstream-platform-router';
++import { PLATFORM_ROUTER, PlatformRouterOutlet, renderOn } from '@push-based/ngstream-platform-router';
+ import { NavigationLog } from './navigation-log';
+ 
+ @Component({
+@@ -21,4 +21,11 @@ export class App {
+   private readonly router = inject(Router);
+ 
+   protected readonly navigating = computed(() => this.router.currentNavigation() !== null);
++
++  constructor() {
++    const g = globalThis as any;
++    g.__router = this.router;
++    g.__renderOn = renderOn;
++    g.__last = inject(PLATFORM_ROUTER).last;
++  }
+ }
+diff --git a/apps/examples/platform-router/src/app/trail-resources.ts b/apps/examples/platform-router/src/app/trail-resources.ts
+index f344c8d..5111ea4 100644
+--- a/apps/examples/platform-router/src/app/trail-resources.ts
++++ b/apps/examples/platform-router/src/app/trail-resources.ts
+@@ -13,10 +13,11 @@ export const trailResources = transferResources((ctx: ResourceContext) => {
+   // On the server `fetch` wants the whole URL. The document has the origin on both sides.
+   const origin = inject(DOCUMENT).location.origin;
+ 
+-  return {
++  const made = {
+     conditions: resource({
+       params: () => ctx.params()['id'] as string,
+       loader: async ({ params: id, abortSignal }) => {
++        (globalThis as any).__loads = [...((globalThis as any).__loads ?? []), id];
+         const response = await fetch(`${origin}/api/trails/${id}/conditions`, {
+           signal: abortSignal,
+         });
+@@ -24,4 +25,6 @@ export const trailResources = transferResources((ctx: ResourceContext) => {
+       },
+     }),
+   };
++  (globalThis as any).__res = { ...(globalThis as any).__res, ...made };
++  return made;
+ });
+diff --git a/apps/examples/platform-router/src/server.ts b/apps/examples/platform-router/src/server.ts
+index 3c697cd..b5df4f2 100644
+--- a/apps/examples/platform-router/src/server.ts
++++ b/apps/examples/platform-router/src/server.ts
+@@ -22,7 +22,14 @@ const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhos
+ /**
+  * The API. It takes a moment, as a real one does.
+  */
+-app.use('/api', (_req, _res, next) => setTimeout(next, 300));
++const hits: Record<string, number> = {};
++app.get('/api/hits', (_req, res) => {
++  res.json(hits);
++});
++app.use('/api', (req, _res, next) => {
++  hits[req.path] = (hits[req.path] ?? 0) + 1;
++  setTimeout(next, 300);
++});
+ app.get('/api/trails', (_req, res) => {
+   res.json(trails);
+ });

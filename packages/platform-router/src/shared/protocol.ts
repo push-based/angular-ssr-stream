@@ -38,7 +38,9 @@ export interface FragmentPayload {
   /**
    * The render's transfer state. Hydration data is in it under Angular's own
    * keys, numbered from zero; the rest is what the render put there, which is
-   * mostly the HTTP responses it got.
+   * mostly the HTTP responses it got. Under `RESOURCES_KEY`: what the
+   * resources of the routes with `transferResources()` resolved to, as a list
+   * of `TransferredResources`.
    */
   state: Record<string, unknown>;
   /** Event types the markup listens for, for event replay. */
@@ -52,6 +54,32 @@ export interface FragmentPayload {
    * until then.
    */
   styles?: string[];
+}
+
+/**
+ * Where the values of route resources are in a transfer state: a page's, and a
+ * fragment's. The browser's resources start with them.
+ */
+export const RESOURCES_KEY = '__ngsResources__';
+
+/** The values of one route's resources, as they travel. */
+export interface TransferredResources {
+  /**
+   * Which route: its place among the routes with `transferResources()` that
+   * the URL leads to, and its `path`. Both ends have to agree on it.
+   */
+  route: string;
+  /** The resources' values by name, as JSON. */
+  values: Record<string, unknown>;
+}
+
+/**
+ * What a browser sends along when it asks for a fragment: the body of a
+ * `POST`. A request with nothing to send is a `GET`.
+ */
+export interface FragmentRequest {
+  /** What the browser holds for the routes that stay on the page and send theirs. */
+  resources?: TransferredResources[];
 }
 
 /** Keys Angular uses in transfer state, in a serialized view and in markup. */

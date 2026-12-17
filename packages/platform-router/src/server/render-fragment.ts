@@ -17,7 +17,12 @@ import {
   nameTemplates,
 } from '@push-based/ngstream-core/server';
 import { INPUT_BINDER } from '../shared/input-binding';
-import { FRAGMENT_BUILD, type FragmentPayload } from '../shared/protocol';
+import {
+  FRAGMENT_BUILD,
+  type FragmentPayload,
+  type TransferredResources,
+} from '../shared/protocol';
+import { SENT_RESOURCES } from '../shared/transfer-resources';
 
 /**
  * All the document a fragment needs. Angular's server platform wants one to
@@ -33,6 +38,12 @@ export interface RenderFragmentOptions {
   url: string;
   /** Providers for the platform injector, for example request-scoped tokens. */
   platformProviders?: StaticProvider[];
+  /**
+   * The values a browser sent with its request, for the resources of routes
+   * with `transferResources(…, { toServer: true })`. Those start with them and
+   * do not load; no other route takes any.
+   */
+  resources?: readonly TransferredResources[];
   /**
    * How long the render may take, in milliseconds, before it is given up and
    * its application destroyed. Default: 10 000.
@@ -78,7 +89,12 @@ export async function renderFragment(
     const appRef = await createApplication(
       // `hydrate when` blocks are rendered from here, between change detection
       // passes; see `ServerDeferBlocks` for why Angular cannot be left to.
-      mergeApplicationConfig(options.config, { providers: [MANUAL_DEFER_BLOCKS] }),
+      mergeApplicationConfig(options.config, {
+        providers: [
+          MANUAL_DEFER_BLOCKS,
+          { provide: SENT_RESOURCES, useValue: options.resources ?? null },
+        ],
+      }),
       { platformRef },
     );
     const injector = appRef.injector;

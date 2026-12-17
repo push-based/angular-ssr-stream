@@ -325,8 +325,17 @@ export const DOCS: DocSection[] = [
             title: 'Define routes',
             headline: 'Defining routes for the platform router',
             description:
-              'Which routes get a fragment, and how guards, resolvers and data work when a route runs on the server and in the browser.',
+              'Which routes get a fragment, and how guards work when a route runs on the server and in the browser.',
             load: () => import('../../content/platform-router/routes.md'),
+          },
+          {
+            dir: 'platform-router',
+            slug: 'data',
+            title: 'Load data',
+            headline: 'Loading data with the platform router',
+            description:
+              'What the browser does not load again after the server rendered a page: HttpClient requests, route resources with transferResources(), and resources with an id.',
+            load: () => import('../../content/platform-router/data.md'),
           },
           {
             dir: 'platform-router',
@@ -434,6 +443,14 @@ export const DOCS: DocSection[] = [
             description:
               "A rule for renderOn: the server renders a page until the browser has loaded its route's code, and the browser from then on.",
             load: () => import('../../content/api/server-until-loaded.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'transfer-resources',
+            title: 'transferResources()',
+            description:
+              "Sends the values of a route's resources from the server to the browser, and from the browser to the server, so that neither loads what the other has.",
+            load: () => import('../../content/api/transfer-resources.md'),
           },
           {
             dir: 'api',

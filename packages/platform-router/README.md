@@ -69,6 +69,24 @@ config all take it, and the most specific one wins:
 providePlatformRouter({ renderOn: serverUntilLoaded });
 ```
 
+What the server loaded to render a page, the browser does not load again:
+`HttpClient` requests are answered from the fragment, and `transferResources()`
+sends the values of a route's resources, in either direction:
+
+```ts
+// A route's resources (Angular 22.2, withRouterResources())
+{
+  path: 'trail/:id',
+  component: TrailPage,
+  resources: transferResources((ctx) => ({
+    conditions: resource({
+      params: () => ctx.params()['id'],
+      loader: ({ params }) => loadConditions(params),
+    }),
+  })),
+}
+```
+
 - [The docs](https://push-based.github.io/ngstream/docs/platform-router/overview):
   the whole setup, what happens on a navigation, the API and the limits.
 - [The live demo](https://ngstream-fragments-demo.chris-holder.workers.dev/),

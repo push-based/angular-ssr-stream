@@ -16,6 +16,7 @@ import {
   signal,
   ɵJSACTION_EVENT_CONTRACT,
 } from '@angular/core';
+import { provideClientHydration } from '@angular/platform-browser';
 import {
   type ActivatedRouteSnapshot,
   NavigationCancel,
@@ -33,9 +34,13 @@ import {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
   type FragmentPayload,
+  type FragmentRequest,
   NGH,
+  RESOURCES_KEY,
+  type TransferredResources,
   fragmentUrl,
 } from '../shared/protocol';
+import { RESOURCE_TRANSFER, SENT_RESOURCES } from '../shared/transfer-resources';
 import { PLATFORM_ROUTER_OPTIONS } from './provide-platform-router';
 import {
   type RenderOn,
@@ -53,6 +58,7 @@ type SerializedDeferBlock = Record<string, unknown>;
 
 const NGH_DATA_KEY = makeStateKey<SerializedView[]>(NGH.dataKey);
 const NGH_DEFER_KEY = makeStateKey<Record<string, SerializedDeferBlock>>(NGH.deferKey);
+const RESOURCES_STATE_KEY = makeStateKey<TransferredResources[] | undefined>(RESOURCES_KEY);
 
 /** A `@defer` block's anchor comment: `<!--ngh=d3-->`. */
 const BLOCK_ANCHOR = /^\s*ngh=(d\d+)\s*$/;
@@ -85,6 +91,24 @@ interface TransferCacheOptions {
 const TRANSFER_CACHE_OPTIONS = (ɵwithHttpTransferCache({}) as Array<{ provide?: unknown }>)[0]
   ?.provide as InjectionToken<TransferCacheOptions> | undefined;
 
+/** What a resource with an `id` goes by; Angular sets `isActive` to false once the app is stable. */
+interface ResourceCacheState {
+  isActive: boolean;
+}
+
+/**
+ * The token Angular keeps that under, from 22.0 on. It has no public name, so
+ * it is read off the providers of `provideClientHydration()`, which are not
+ * run: the one whose value is that state.
+ */
+const RESOURCE_CACHE_STATE = (
+  [(provideClientHydration() as unknown as { ɵproviders?: unknown[] }).ɵproviders].flat(
+    Infinity,
+  ) as Array<{ provide?: unknown; useValue?: { isActive?: unknown } } | null | undefined>
+).find((provider) => typeof provider?.useValue?.isActive === 'boolean')?.provide as
+  | InjectionToken<ResourceCacheState>
+  | undefined;
+
 /** Angular's event contract, while event replay is still going. */
 interface EventContractDetails {
   instance?: { addEvent(type: string): void };
@@ -99,8 +123,14 @@ interface StreamRuntimeCounter {
 /**
  * Fetches the fragment for a page URL (path and query), or null when there is
  * none. `signal` aborts when the navigation it is for has been given up.
+ * `request` is what goes to the server with it, when there is something to
+ * send: the values of resources with `transferResources(…, { toServer: true })`.
  */
-export type FragmentLoader = (url: string, signal?: AbortSignal) => Promise<FragmentPayload | null>;
+export type FragmentLoader = (
+  url: string,
+  signal?: AbortSignal,
+  request?: FragmentRequest,
+) => Promise<FragmentPayload | null>;
 
 /**
  * How long `fetchFragment` waits for the server, in milliseconds. The router
@@ -109,14 +139,23 @@ export type FragmentLoader = (url: string, signal?: AbortSignal) => Promise<Frag
 const FETCH_TIMEOUT = 10_000;
 
 /** Asks the server for the fragment: what `FRAGMENT_LOADER` does unless told otherwise. */
-export const fetchFragment: FragmentLoader = async (url, signal) => {
-  const response = await fetch(fragmentUrl(url), {
-    headers: {
-      accept: 'application/json',
-      ...(FRAGMENT_BUILD === null ? {} : { [FRAGMENT_BUILD_HEADER]: FRAGMENT_BUILD }),
-    },
-    signal: withTimeout(signal, FETCH_TIMEOUT),
-  });
+export const fetchFragment: FragmentLoader = async (url, signal, request) => {
+  const ask = (body?: string): Promise<Response> =>
+    fetch(fragmentUrl(url), {
+      ...(body === undefined ? {} : { method: 'POST', body }),
+      headers: {
+        accept: 'application/json',
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(FRAGMENT_BUILD === null ? {} : { [FRAGMENT_BUILD_HEADER]: FRAGMENT_BUILD }),
+      },
+      signal: withTimeout(signal, FETCH_TIMEOUT),
+    });
+  let response = await ask(request === undefined ? undefined : JSON.stringify(request));
+  if (request !== undefined && (response.status === 413 || response.status === 405)) {
+    // More than the server takes, or a server that takes nothing: it loads
+    // what was sent itself.
+    response = await ask();
+  }
   return response.status === 200 ? ((await response.json()) as FragmentPayload) : null;
 };
 
@@ -232,7 +271,11 @@ function nameTemplatesOfPage(appRef: ApplicationRef): void {
  *    cache answers again until the application is next stable. The routes'
  *    own resolvers and resources run after that resolver, and the component is
  *    created later still, so all three get their data without asking the
- *    network twice.
+ *    network twice. A resource with an `id` finds its value there the same
+ *    way;
+ *  - the values of the resources of routes with `transferResources()` are
+ *    handed to `ResourceTransfer`, which gives them to those resources as the
+ *    router makes them.
  *
  * This is the list a streamed page's chunks already add to, so a fragment's
  * blocks can later be streamed into the same way.
@@ -249,6 +292,9 @@ export class PlatformRouter {
   private readonly document = inject(DOCUMENT);
   private readonly load = inject(FRAGMENT_LOADER);
   private readonly options = inject(PLATFORM_ROUTER_OPTIONS);
+  private readonly transfer = inject(RESOURCE_TRANSFER);
+  /** On the server: what the browser sent with its request for this fragment. */
+  private readonly sent = inject(SENT_RESOURCES);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly eventContract: EventContractDetails | null = inject(ɵJSACTION_EVENT_CONTRACT, {
     optional: true,
@@ -257,6 +303,8 @@ export class PlatformRouter {
     TRANSFER_CACHE_OPTIONS === undefined
       ? null
       : inject(TRANSFER_CACHE_OPTIONS, { optional: true });
+  private readonly resourceCache =
+    RESOURCE_CACHE_STATE === undefined ? null : inject(RESOURCE_CACHE_STATE, { optional: true });
 
   private staged: StagedFragment | null = null;
   /** Aborts the fetch of the navigation in progress. */
@@ -269,6 +317,8 @@ export class PlatformRouter {
   private holds = 0;
   /** Whether the transfer cache is on because of that, and not of Angular's accord. */
   private cacheKeptOn = false;
+  /** The same for the cache of resources with an `id`. */
+  private resourceCacheKeptOn = false;
   /** Transfer state a fragment brought, to drop once nothing can ask for it. */
   private readonly broughtState = new Set<string>();
   /** The root outlet's `renderOn`, while there is a root outlet. */
@@ -286,6 +336,13 @@ export class PlatformRouter {
   constructor() {
     if (typeof ngServerMode !== 'undefined' && ngServerMode) {
       nameTemplatesOfPage(this.appRef);
+      // The values of route resources go where the HTTP answers go: into the
+      // transfer state, of a page and of a fragment alike. Read when it is
+      // written out, which is when the render is over.
+      this.transferState.onSerialize(RESOURCES_STATE_KEY, () => {
+        const resources = this.transfer.collect(this.router.routerState.snapshot.root, 'browser');
+        return resources.length === 0 ? undefined : resources;
+      });
     } else if (this.isBrowser) {
       // The router says so for `loadChildren` and for `loadComponent`, and for
       // what a preloading strategy loads as well.
@@ -293,13 +350,16 @@ export class PlatformRouter {
         if (event instanceof RouteConfigLoadEnd) {
           this.loadedIn.set(event.route, this.router.currentNavigation()?.id ?? 0);
         } else if (
-          (event instanceof NavigationEnd ||
-            event instanceof NavigationCancel ||
-            event instanceof NavigationError) &&
-          this.staged?.navigation === event.id
+          event instanceof NavigationEnd ||
+          event instanceof NavigationCancel ||
+          event instanceof NavigationError
         ) {
-          // Its navigation is over, and no outlet took the fragment.
-          this.abandon();
+          // The router has made the resources it was going to make.
+          this.transfer.forget();
+          if (this.staged?.navigation === event.id) {
+            // Its navigation is over, and no outlet took the fragment.
+            this.abandon();
+          }
         }
       });
       inject(DestroyRef).onDestroy(() => events.unsubscribe());
@@ -325,18 +385,31 @@ export class PlatformRouter {
    * `ofRoutes` is what `platformRoutes()` was told about who renders a page.
    */
   async prepare(state: RouterStateSnapshot, ofRoutes?: RenderOnChoice): Promise<boolean> {
+    if (!this.isBrowser) {
+      // A fragment is being rendered, or a page. For a fragment, the routes
+      // that take values from the browser get what it sent.
+      this.transfer.accept(state.root, this.sent, 'browser');
+      return false;
+    }
     this.abandon();
+    this.transfer.forget();
     // Whatever was being fetched was for a navigation this one replaces.
     this.fetching?.abort();
     this.fetching = null;
     const navigation = this.router.currentNavigation();
-    if (!this.isBrowser || navigation === null) {
+    if (navigation === null) {
       return false;
     }
 
     const url = state.url;
     if (!this.router.navigated) {
       // The page's own markup is in the document, and Angular is hydrating it.
+      // What its resources resolved to on the server came with it.
+      this.transfer.accept(
+        state.root,
+        this.transferState.get(RESOURCES_STATE_KEY, undefined),
+        'server',
+      );
       return this.rendersItself(url, 'first navigation');
     }
     const views = this.transferState.get(NGH_DATA_KEY, null);
@@ -365,12 +438,18 @@ export class PlatformRouter {
     // after this. Asked for now, the code arrives while the fragment does.
     this.loadComponents(state.root);
 
+    // What the routes that stay hold, for the server to start from.
+    const held = this.transfer.collect(state.root, 'server', this.staysAsItIs(state.root));
     const fetching = new AbortController();
     this.fetching = fetching;
     const started = performance.now();
     let payload: FragmentPayload | null = null;
     try {
-      payload = await this.load(url, fetching.signal);
+      payload = await this.load(
+        url,
+        fetching.signal,
+        held.length === 0 ? undefined : { resources: held },
+      );
     } catch (error) {
       if (!fetching.signal.aborted) {
         console.warn('[platform-router] no fragment, the route is rendered here', error);
@@ -399,7 +478,31 @@ export class PlatformRouter {
     // Now, and not when the outlet takes the fragment: the router runs the
     // routes' own resolvers after this one, and their resources after those.
     this.hold(payload);
+    this.transfer.accept(state.root, payload.state[RESOURCES_KEY], 'server');
     return true;
+  }
+
+  /**
+   * Says of a route the navigation leads to whether the router keeps it, with
+   * the parameters and the query it has now. What such a route's resources
+   * hold is what they would load again; of any other, the resources are new or
+   * about to load.
+   */
+  private staysAsItIs(future: ActivatedRouteSnapshot): (route: ActivatedRouteSnapshot) => boolean {
+    const stays = new Set<ActivatedRouteSnapshot>();
+    const visit = (next: ActivatedRouteSnapshot, now: ActivatedRouteSnapshot): void => {
+      if (sameValues(next.params, now.params) && sameValues(next.queryParams, now.queryParams)) {
+        stays.add(next);
+      }
+      for (const child of next.children) {
+        const current = now.children.find(({ outlet }) => outlet === child.outlet);
+        if (current !== undefined && this.reuse.shouldReuseRoute(child, current)) {
+          visit(child, current);
+        }
+      }
+    };
+    visit(future, this.router.routerState.snapshot.root);
+    return (route) => stays.has(route);
   }
 
   /** Gives up a fragment that was fetched and not taken, and what it brought. */
@@ -780,7 +883,7 @@ export class PlatformRouter {
    */
   private hold(payload: FragmentPayload): void {
     for (const [key, value] of Object.entries(payload.state)) {
-      if (key !== NGH.dataKey && key !== NGH.deferKey) {
+      if (key !== NGH.dataKey && key !== NGH.deferKey && key !== RESOURCES_KEY) {
         const stateKey = makeStateKey<unknown>(key);
         if (!this.transferState.hasKey(stateKey)) {
           this.broughtState.add(key);
@@ -792,6 +895,13 @@ export class PlatformRouter {
     if (cache !== null && !cache.isCacheActive) {
       cache.isCacheActive = true;
       this.cacheKeptOn = true;
+    }
+    // A resource with an `id` reads its value from the transfer state while
+    // this is on, as it does when the page loads.
+    const resourceCache = this.resourceCache;
+    if (resourceCache !== null && !resourceCache.isActive) {
+      resourceCache.isActive = true;
+      this.resourceCacheKeptOn = true;
     }
     this.holds++;
   }
@@ -817,6 +927,11 @@ export class PlatformRouter {
         cache.isCacheActive = false;
         this.cacheKeptOn = false;
       }
+      const resourceCache = this.resourceCache;
+      if (resourceCache !== null && this.resourceCacheKeptOn) {
+        resourceCache.isActive = false;
+        this.resourceCacheKeptOn = false;
+      }
     });
   }
 }
@@ -836,6 +951,15 @@ function fromAnotherBuild(payload: FragmentPayload): boolean {
 function sameUrl(served: string, asked: string): boolean {
   const withoutHash = (url: string): string => url.split('#', 1)[0] ?? '';
   return withoutHash(served) === withoutHash(asked);
+}
+
+/** Whether two sets of parameters say the same. */
+function sameValues(one: Record<string, unknown>, other: Record<string, unknown>): boolean {
+  const keys = Object.keys(one);
+  return (
+    keys.length === Object.keys(other).length &&
+    keys.every((key) => String(one[key]) === String(other[key]))
+  );
 }
 
 /** What makes two stylesheets the same one: the URL of a `<link>`, the text of a `<style>`. */

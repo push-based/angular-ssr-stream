@@ -973,6 +973,125 @@ numbers are what the browser asked for:
 Not run: a fragment that arrives and does not fit (`not adopted`), which takes
 the same release.
 
+## 12. Route resources over the wire
+
+_2026-12-17, issue 186._
+
+Angular 22.2 lets a route load its data as resources (`resources` on a route,
+`withRouterResources()`, developer preview). Section 11 covers the ones that
+load through `HttpClient`. One that loads another way was loaded twice, on a
+navigation the server renders and on the page load alike: by the server to
+render, and by the browser when the router ran the same `resources` function.
+
+### What Angular has already: `id`
+
+`resource({ id })` writes its value to the transfer state on the server, and a
+resource with that `id` starts with it in the browser. Angular does that while
+a token says so (`ɵCACHE_ACTIVE`, from 22.0; `provideClientHydration()`
+provides `{ isActive: true }` and sets it to false when the app is first
+stable), which is the same arrangement as the HTTP transfer cache's
+`isCacheActive`.
+
+A fragment's transfer state already went into the application's (section 2.4),
+so all that was missing was the flag. `hold()` turns it on with the HTTP
+cache, and `release()` off again. The token has no public name before 22.0 and
+a private one after; it is read off the providers `provideClientHydration()`
+returns, as the HTTP cache's is, so 21.2 goes without.
+
+The `id` is the whole key. Angular does not look at `params`, and never takes a
+key out of the transfer state. So: a page loaded with `id: 'tip'` keeps that
+value; if a later fragment renders the same component and does not bring the
+key (its resource failed on the server), the browser's new resource takes the
+page's old value. Run below by taking the key out of a fragment on its way.
+The docs name it under Limits.
+
+### `transferResources()`
+
+For a route's resources there is a way without ids. `transferResources()`
+goes around the route's `resources` function. The function it returns is
+marked with a symbol and its options, calls the route's own, and hands what
+that returned to `ResourceTransfer` (a root-provided token, like
+`PLATFORM_ROUTER`).
+
+**To the browser.** On the server, `PlatformRouter` registers
+`TransferState.onSerialize()` under `__ngsResources__`: when the state is
+written out, it walks the router's state, and for each marked route takes the
+values of its resources that are `resolved` or `local` and survive
+`JSON.stringify()`. That is one mechanism for a page and a fragment: a
+fragment's `state` is the same transfer state. In the browser, `prepare()`
+reads the key from the application's state on the first navigation, and from
+the fragment's on later ones, and hands the values to `ResourceTransfer`. The
+router then calls the wrapped `resources` function, and each resource is
+given its value with `set()` before the function returns.
+
+That is early enough. A `ResourceImpl` loads from an effect, which first runs
+after the function has returned; `set()` leaves it in `local`, and the effect
+loads only from `loading`. The router's `waitForResource` resolves once the
+resource is not loading, so a blocking resource that was set does not hold the
+navigation. With an `async` `resources` function the values are set when its
+promise resolves, which is still before the effect, as long as the resources
+are made after the last `await`.
+
+**To the server**, when the route asks for it (`toServer: true`). Before it
+fetches, `prepare()` collects the values of marked routes that stay as they
+are: the router reuses them (`shouldReuseRoute`, from the root down), and
+their `params` and `queryParams` are what they were. Those are the routes whose
+resources hold what the server would load. They go as the JSON body of a
+`POST` to the same `/_fragment/…` URL; a request with nothing to send stays a
+`GET`. The handler reads at most `maxRequestBytes` (65 536), counted as the body
+arrives, and answers `413` beyond that; `fetchFragment` then asks again
+without. `renderFragment({ resources })` provides them as `SENT_RESOURCES`,
+`PlatformRouter.prepare()` on the server hands them to `ResourceTransfer`, and
+the wrapped function sets them as in the browser. Only a route marked
+`toServer` takes any, and what the server was given it does not send back.
+
+**How a route on one side is matched to the same route on the other.** By
+`<n>:<path>`: its place among the marked routes in the router's state, parents
+first, and its `path`. Both sides walk the state the router made for the same
+URL from the same routes. The path is there so that two sides that count
+differently (a guard that led elsewhere) drop a value instead of giving it to
+another route.
+
+### What does not travel
+
+- A route the router keeps with other parameters. Its resources reload in the
+  browser when the parameters change, whatever was set before; and the browser
+  has nothing for the server that fits the new ones. Both load.
+- A value JSON cannot write (`bigint`, `undefined`, a cycle), a resource that
+  is loading or failed, and a resource without `set()`.
+
+### Checks
+
+The example app on `ng serve`, headless Chrome, two rounds, console empty
+(`transfer-resources-check.mjs`, with its patch applied). The example's own
+route loads a trail's conditions with `fetch()`; the patch adds a route
+without a component whose resources go to the server too. Requests are what
+the browser asked for:
+
+| Step                                                                 | Requests                                     | Resource                                                      |
+| -------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| The page `/trail/3`, loaded                                          | none                                         | `local`, loader not run                                       |
+| To a trail, from the list                                            | `/_fragment/trail/1`                         | `local`, loader not run                                       |
+| To the next trail: the router keeps the route                        | `/api/trails/2/conditions`, `/api/trails/2`  | `resolved`                                                    |
+| `reload()`                                                           | `/api/trails/2/conditions`                   |                                                               |
+| A trail with `renderOn('browser')`                                   | `/api/trails/1/conditions`, `/api/trails/1`  |                                                               |
+| A page with `resource({ id })`                                       | `/_fragment/solo`                            | value shown                                                   |
+| The same with `renderOn('browser')`, after its fragment was used     | `/api/trails/3`: nothing was left over       |                                                               |
+| Under the route without a component, first time                      | `/_fragment/area/2/a`                        | `local`; the `bigint` one `resolved`; `nonBlocking()` `local` |
+| To its other child                                                   | `POST /_fragment/area/2/b`, 6 ms against 310 | the server's count of API requests did not move               |
+| To a child with another parameter                                    | `/_fragment/area/3/a`, `/api/trails/3`       | nothing sent                                                  |
+| The `POST` answered `413` (made up in the page)                      | `/_fragment/area/3/b`                        | the fragment is used                                          |
+| The page `/solo`, then a fragment for it with the `id` key taken out | `/_fragment/solo`                            | the page's old value                                          |
+
+The handler itself, asked with `curl`, twice: a `POST` of 70 kB is answered
+`413`, one that is not JSON `400`, a `PUT` `405`. A `POST` with values for
+`trail/:id`, which does not say `toServer`, is rendered from what the server
+loaded: the values were ignored.
+
+Not run: a route reached through `loadChildren` with resources, two marked
+routes in one URL (parent and child), and Angular 22.2 (the run was on
+22.3.0-rc.0).
+
 ## Not verified / open
 
 - A redirect on the server that the browser's router does not make, a Trusted
@@ -1014,15 +1133,16 @@ The browser checks are in [`spike/navigation/`](./spike/navigation/), on a
 small DevTools-protocol driver (`cdp.mjs`). They need Chrome, and print what
 each step left on the page; each file's first lines say what to start.
 
-| Script                         | What it drives                                                               | Section |
-| ------------------------------ | ---------------------------------------------------------------------------- | ------- |
-| `demo-check.mjs`               | The demo: every kind of navigation, twice. Dev, or `DEV=0` for a build.      | 3.3     |
-| `movies-check.mjs`             | Movies: list, movie, genre, back, back, twice. Dev.                          | 3.1     |
-| `stream-open-check.mjs`        | The demo's build: a fragment while the stream is open; a replaced navigation | 8.1     |
-| `movies-stream-open-check.mjs` | Movies, dev, with the shell's genre list held back by a temporary patch      | 8.1     |
-| `deploy-skew-check.mjs`        | The demo built twice, with one tab open across the two builds                | 8.3     |
-| `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                 | 8.7     |
-| `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`   | 9       |
+| Script                         | What it drives                                                                | Section |
+| ------------------------------ | ----------------------------------------------------------------------------- | ------- |
+| `demo-check.mjs`               | The demo: every kind of navigation, twice. Dev, or `DEV=0` for a build.       | 3.3     |
+| `movies-check.mjs`             | Movies: list, movie, genre, back, back, twice. Dev.                           | 3.1     |
+| `stream-open-check.mjs`        | The demo's build: a fragment while the stream is open; a replaced navigation  | 8.1     |
+| `movies-stream-open-check.mjs` | Movies, dev, with the shell's genre list held back by a temporary patch       | 8.1     |
+| `deploy-skew-check.mjs`        | The demo built twice, with one tab open across the two builds                 | 8.3     |
+| `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                  | 8.7     |
+| `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`    | 9       |
+| `transfer-resources-check.mjs` | The example app with its patch: route resources to the browser and the server | 12      |
 
 Judge hydration in dev mode: only there does Angular validate node matches and
 mark each element (`element.__ngDebugHydrationInfo__.status`). Repeat every

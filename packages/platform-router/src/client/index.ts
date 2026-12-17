@@ -25,5 +25,8 @@ export {
   FRAGMENT_BUILD_HEADER,
   FRAGMENT_PREFIX,
   type FragmentPayload,
+  type FragmentRequest,
+  type TransferredResources,
   fragmentUrl,
 } from '../shared/protocol';
+export { type TransferResourcesOptions, transferResources } from '../shared/transfer-resources';

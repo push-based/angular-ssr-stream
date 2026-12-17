@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { renderOn } from '@push-based/ngstream-platform-router';
 import { TrailList } from './pages/trail-list';
+import { trailResources } from './trail-resources';
 
 export const routes: Routes = [
   { path: '', component: TrailList, title: 'Trails' },
@@ -8,6 +9,7 @@ export const routes: Routes = [
     path: 'trail/:id',
     loadComponent: () => import('./pages/trail-page').then((m) => m.TrailPage),
     title: 'Trail',
+    resources: trailResources,
     children: [
       {
         path: '',

@@ -13,7 +13,9 @@ router's public `RouterOutletContract`, and hydration is Angular's own.
 3. **The server renders the component**; see [below](#on-the-server).
 4. **The fragment's API answers go into transfer state**, as soon as it has
    arrived. The router then runs your routes' own resolvers and resources. Their
-   requests are answered from the fragment, so none reaches the network.
+   requests are answered from the fragment, so none reaches the network. A route's
+   resources with [`transferResources()`](data.md#route-resources) are given the
+   values the server loaded, and do not run their loaders.
 5. **The rest of the fragment is folded into the page.** The browser adds its
    hydration data to the page's own, and the stylesheets it does not have yet to
    `<head>`.
@@ -43,6 +45,10 @@ without one:
    `@defer` blocks.
 5. It sends the component's HTML with everything hydration needs.
 
+A request is a `GET`. When a route sends its resources' values to the server
+([`toServer`](data.md#send-values-to-the-server)), it is a `POST` with those values
+as its body, and the server's resources start with them.
+
 Nothing above the outlet exists in that render. That is the point, since the
 browser has it already, and it is also a limit: a page that injects a component
 from around the outlet fails to render there.
@@ -57,7 +63,7 @@ as personal as the page it is part of:
 | `url`    | The URL the server's router ended up on                                           |
 | `build`  | The build of the server, when the app is built with `platformRouterBuild()`       |
 | `markup` | The component's host element and everything in it                                 |
-| `state`  | Transfer state: the hydration data, and the API answers                           |
+| `state`  | Transfer state: the hydration data, the API answers, and the values of resources  |
 | `events` | The types of event the markup listens for, for event replay                       |
 | `styles` | The stylesheets of its components, so that nothing is unstyled before it hydrates |
 

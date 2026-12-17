@@ -9,7 +9,7 @@ import { createPlatformRouterHandler } from '@push-based/ngstream-platform-route
 import express from 'express';
 import { join } from 'node:path';
 import { config } from './app/app.config.server';
-import { reviews, trails } from './trails';
+import { conditions, reviews, trails } from './trails';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -29,6 +29,9 @@ app.get('/api/trails', (_req, res) => {
 app.get('/api/trails/:id', (req, res) => {
   const trail = trails.find(({ id }) => id === req.params.id);
   res.status(trail ? 200 : 404).json(trail ?? null);
+});
+app.get('/api/trails/:id/conditions', (req, res) => {
+  res.json(conditions.find(({ trail }) => trail === req.params.id) ?? null);
 });
 app.get('/api/trails/:id/reviews', (req, res) => {
   res.json(reviews.filter(({ trail }) => trail === req.params.id));

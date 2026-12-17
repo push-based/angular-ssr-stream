@@ -13,6 +13,9 @@
   --content-width: 50rem;
   /* The sticky header: what sticks below it, and headings scrolled to, start under this. */
   --header-height: 4rem;
+  --areas-height: 2.75rem;
+  /* All that stays in view at the top. */
+  --top-height: calc(var(--header-height) + var(--areas-height));
 }
 
 html {
@@ -164,6 +167,7 @@ h2 .status {
 }
 
 .top-inner,
+.areas ul,
 .shell,
 .bottom-inner {
   width: min(84rem, 100% - 2 * var(--space-5));
@@ -407,6 +411,52 @@ html:has(.search[open]) {
   transform: rotate(-45deg) translateY(-5px);
 }
 
+/* The areas of the docs, as tabs under the header's row. */
+
+.areas {
+  height: var(--areas-height);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.areas ul {
+  display: flex;
+  gap: var(--space-6);
+  height: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.areas a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  border-block: 2px solid transparent;
+  color: var(--color-neutral-600);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.areas a:hover {
+  color: var(--color-neutral-900);
+  border-bottom-color: var(--color-neutral-300);
+}
+
+.areas a.active {
+  color: var(--color-primary-700);
+  border-bottom-color: var(--color-primary-600);
+}
+
+/* Room for the six names; each page of the area still says it. */
+@media (max-width: 1150px) {
+  .areas .status {
+    display: none;
+  }
+}
+
 /* Sidebar, then the page. */
 
 .shell {
@@ -419,13 +469,31 @@ html:has(.search[open]) {
 .sidebar,
 .toc--aside {
   position: sticky;
-  top: calc(var(--header-height) + var(--space-6));
+  top: calc(var(--top-height) + var(--space-6));
   align-self: start;
-  max-height: calc(100vh - var(--header-height) - 2 * var(--space-6));
+  max-height: calc(100vh - var(--top-height) - 2 * var(--space-6));
   overflow-y: auto;
 }
 
-/* A section folds: its title is the <summary> of a <details>. */
+/* Beside the page: the area the reader is in, named by its tab. */
+@media (min-width: 901px) {
+  .sidebar-section:not(.sidebar-section--current),
+  .sidebar-section > summary,
+  .shell--wide > .sidebar {
+    display: none;
+  }
+
+  .shell--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar-section--current,
+  .sidebar-section--current > .sidebar-title + .sidebar-group {
+    margin-top: 0;
+  }
+}
+
+/* In the menu a section folds: its title is the <summary> of a <details>. */
 .sidebar-section + .sidebar-section {
   margin-top: var(--space-3);
 }
@@ -520,8 +588,13 @@ details[open] > summary.sidebar-title::after {
  * the page's right side, under the header, opened by the header's button.
  */
 @media (max-width: 900px) {
+  .areas {
+    display: none;
+  }
+
   :root {
     --header-height: 3.5rem;
+    --areas-height: 0rem;
   }
 
   /* The icons stand side by side: each brings its own space. */
@@ -562,14 +635,14 @@ details[open] > summary.sidebar-title::after {
 
   .backdrop {
     position: fixed;
-    inset: var(--header-height) 0 0;
+    inset: var(--top-height) 0 0;
     z-index: 1;
     background: color-mix(in srgb, var(--color-neutral-950) 40%, transparent);
   }
 
   .sidebar {
     position: fixed;
-    inset: var(--header-height) 0 0 auto;
+    inset: var(--top-height) 0 0 auto;
     z-index: 2;
     width: min(100%, 22rem);
     max-height: none;
@@ -902,7 +975,7 @@ details[open] > summary.sidebar-title::after {
 .prose h2,
 .prose h3,
 .prose h4 {
-  scroll-margin-top: calc(var(--header-height) + var(--space-6));
+  scroll-margin-top: calc(var(--top-height) + var(--space-6));
 }
 
 /* On a phone the page's own type steps down, so more of it is on screen. */
@@ -1226,7 +1299,6 @@ pre.mermaid[data-processed] svg {
 
 .home {
   display: block;
-  max-width: 60rem;
 }
 
 .home h1 {

@@ -138,7 +138,7 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
  * makes, where the app runs.
  *
  * How each of them works is in the docs, which a section links to. The contents
- * are in the sidebar and the footer, not here as well.
+ * are in the tabs and the footer, not here as well.
  */
 @Component({
   selector: 'docs-home',
@@ -309,30 +309,28 @@ const KIT: readonly { title: string; text: string; link: string; fragment?: stri
     </section>
 
     <!-- The one choice every reader makes: where the app runs. -->
-    @for (section of runtimes; track section.id) {
-      <section class="home-section" [attr.aria-labelledby]="'home-' + section.id">
-        <h2 class="text-section-title" [id]="'home-' + section.id">Start with your server</h2>
-        <p class="home-text">
-          Streaming comes first, and fragments go on top of it. Pick where your app runs: each has
-          one page with the whole setup, from the app config to running it.
-        </p>
-        @for (group of section.groups; track $index) {
-          <h3 class="home-group text-subtitle">{{ group.title }}</h3>
-          <ul class="tiles">
-            @for (page of group.pages; track page.slug) {
-              <li>
-                <a class="tile" [routerLink]="['/docs', page.dir, page.slug]">
-                  {{ page.title }}
-                  <span>{{
-                    page.runtime?.adapter ? page.runtime?.adapter + ' adapter' : 'core only'
-                  }}</span>
-                </a>
-              </li>
-            }
-          </ul>
-        }
-      </section>
-    }
+    <section class="home-section" id="runtimes" aria-labelledby="home-runtimes">
+      <h2 class="text-section-title" id="home-runtimes">Start with your server</h2>
+      <p class="home-text">
+        Streaming comes first, and fragments go on top of it. Pick where your app runs: each has one
+        page with the whole setup, from the app config to running it.
+      </p>
+      @for (group of runtimes; track $index) {
+        <h3 class="home-group text-subtitle">{{ group.title }}</h3>
+        <ul class="tiles">
+          @for (page of group.pages; track page.slug) {
+            <li>
+              <a class="tile" [routerLink]="['/docs', page.dir, page.slug]">
+                {{ page.title }}
+                <span>{{
+                  page.runtime?.adapter ? page.runtime?.adapter + ' adapter' : 'core only'
+                }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
   `,
   host: { class: 'home' },
   imports: [CodeSample, HomeMoments, HomeRace, PageSketch, RouterLink],
@@ -347,6 +345,8 @@ export class Home {
   protected readonly visit = VISIT;
   protected readonly kit = KIT;
 
-  /** The sections whose pages are alternatives: shown as a choice, group by group. */
-  protected readonly runtimes = DOCS.filter((section) => section.alternatives);
+  /** The runtimes' setup pages, shown as a choice, group by group. */
+  protected readonly runtimes = DOCS.flatMap((section) => section.groups).filter((group) =>
+    group.pages.every((page) => page.runtime),
+  );
 }

@@ -197,8 +197,10 @@ together; the short version:
   sources; do not reword them.
 - **Docs vs demo**: the demo shows (live streams, and what can only be seen in
   one); the docs explain. Their contents follow the features: streaming,
-  fragment navigation and the server render cache have a section each, then come the
-  runtimes, going live, background and the API. A section whose feature is not
+  fragment navigation and the server render cache are an area each, next to a
+  start, the runtimes and going live. An area is a section of `DOCS` in `nav.ts`:
+  a tab at the top, whose pages are the whole sidebar while the reader is in it,
+  so a feature's background and API are with its guide. A section whose feature is not
   ready has a `status` in `nav.ts`, shown next to its name; change it there when
   that changes. Written explanation goes in `apps/docs/src/content/`, not in the demo
   or the README, and so does anything that needs no request: a code sample, a
@@ -245,7 +247,7 @@ together; the short version:
   today, each linking to the page that says more), and it ends on the choice of a
   runtime. A feature's status there comes from `nav.ts`,
   and the caching numbers are the ones in `caching/overview.md`. The contents
-  are not repeated on it: they are in the sidebar and the footer.
+  are not repeated on it: they are in the tabs and the footer.
   The streaming section's drawing, `src/app/home-race.ts`, is the `race` figure
   in two lanes with the same parts in the same order and the same made-up times.
   It adds hydration, in the colours of the other figures (`figures/mock.css`):

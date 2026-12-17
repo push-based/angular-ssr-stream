@@ -144,8 +144,8 @@ export function withIncludes(
   options: MarkdownOptions,
 ): { source: string; included: string[] } {
   const included: string[] = [];
+  const where = path.relative(options.repoRoot, file);
   const whole = source.replace(INCLUDE, (_, target: string, args: string) => {
-    const where = path.relative(options.repoRoot, file);
     const absolute = path.resolve(path.dirname(file), target);
     if (!existsSync(absolute)) {
       throw new Error(`${where}: nothing to include at ${target}`);
@@ -174,7 +174,53 @@ export function withIncludes(
     }
     return text;
   });
-  return { source: whole, included };
+  const withCode = whole.replace(CODE, (_, target: string, region: string | undefined) => {
+    const absolute = path.resolve(path.dirname(file), target);
+    if (!existsSync(absolute)) {
+      throw new Error(`${where}: no code at ${target}`);
+    }
+    included.push(absolute);
+    return codeBlock(absolute, region, where);
+  });
+  return { source: withCode, included };
+}
+
+/**
+ * A line that is replaced by a source file of the repository, as a code block: an
+ * example the docs show is then the code that is built and run. With a region it
+ * is the part between `// #docregion <name>` and `// #enddocregion <name>`:
+ * `<!-- code ../../../../examples/platform-router/src/server.ts region=fragments -->`.
+ * The title is the path from the project's root, which is where its `src/` is.
+ */
+const CODE = /^<!-- code (\S+)(?: region=([\w-]+))? -->$/gm;
+
+/** A line that starts or ends a region; never shown. */
+const REGION_LINE = /^[ \t]*\/\/ #(?:end)?docregion\b.*\n/gm;
+
+function codeBlock(absolute: string, region: string | undefined, where: string): string {
+  let code = readFileSync(absolute, 'utf8');
+  if (region !== undefined) {
+    const found = new RegExp(
+      `^[ \\t]*// #docregion ${region}\\n([^]*?)^[ \\t]*// #enddocregion ${region}$`,
+      'm',
+    ).exec(code);
+    if (found === null) {
+      throw new Error(`${where}: no region ${region} in ${path.basename(absolute)}`);
+    }
+    code = found[1]!;
+  }
+  code = code.replace(REGION_LINE, '').trimEnd();
+  const indent = Math.min(
+    ...code
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => line.length - line.trimStart().length),
+  );
+  const lines = code.split('\n').map((line) => line.slice(indent));
+  const title = absolute.slice(absolute.lastIndexOf(`${path.sep}src${path.sep}`) + 1);
+  return ['```' + path.extname(absolute).slice(1) + ` title="${title}"`, ...lines, '```'].join(
+    '\n',
+  );
 }
 
 /** A line that places a figure: `DocPage` renders the component there. */
@@ -337,7 +383,7 @@ export function renderPage(source: string, file: string, options: MarkdownOption
         seen.set(base, count + 1);
         const id = count === 0 ? base : `${base}-${count}`;
         if (depth === 2 || depth === 3) {
-          toc.push({ id, text: html.replace(/<[^>]+>/g, ''), level: depth });
+          toc.push({ id, text: toText(html), level: depth });
         }
         return (
           `<h${depth} id="${id}">${html}` +

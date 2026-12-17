@@ -102,8 +102,11 @@ together; the short version:
   compat matrix checks a navigation with it, and one with `<router-outlet />`
   on 19 and 20. What was measured and what does not work yet is in
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and the
-  docs true when the package changes: the seven pages in
-  `apps/docs/src/content/platform-router/`, and the API in `reference/platform-router.md`.
+  docs true when the package changes: the guides in
+  `apps/docs/src/content/platform-router/`, a page per API in `content/api/`, and
+  their overview in `reference/platform-router.md`. The guides show
+  `apps/examples/platform-router`, an `ng new --ssr` app without an adapter: the pages
+  take its files in with `<!-- code … -->`, so change the app, not a copy.
 - **Server render cache (in development)**: research and a prototype in
   `docs/component-ssr-cache/`, no package. The docs describe it as that
   (`apps/docs/src/content/caching/`): what was measured, what is designed and
@@ -131,9 +134,9 @@ together; the short version:
 - **Toolchain**: Nx runs the tasks (`pnpm nx <target> <project>`,
   `run-many`, `affected`); targets are inferred from each `package.json`'s
   scripts, which call Vite+ (`vp`). Angular is compiled by
-  `@push-based/vite-plugin-ngp`, except in `apps/examples/angular-cli`, an
-  app made by `ng new --ssr` and built by `ng build` (its `package.json`
-  scripts call `ng`). Nowhere else is there an `angular.json`; `@nx/angular`
+  `@push-based/vite-plugin-ngp`, except in `apps/examples/angular-cli` and
+  `apps/examples/platform-router`, apps made by `ng new --ssr` and built by
+  `ng build` (their `package.json` scripts call `ng`). Nowhere else is there an `angular.json`; `@nx/angular`
   does not apply here. At the root: `pnpm dev` /
   `dev:demo` / `build` / `ready`. Run `vp check` before committing; it formats
   with Oxfmt (not Prettier), lints with Oxlint and enforces module boundaries.
@@ -166,7 +169,8 @@ together; the short version:
 - **SSR**: streamed by `packages/core/src/server/`; the browser hydrates the
   shell while the response is still open. `createStreamingHandler()` falls back
   to a buffered `renderApplication` if streaming fails before its first byte.
-  Outside `apps/examples/angular-cli`, `@angular/ssr` is **not** used, so
+  Outside `apps/examples/angular-cli` and `apps/examples/platform-router`,
+  `@angular/ssr` is **not** used, so
   `AngularAppEngine`, `serverRoutes`, per-route render modes and SSR status
   codes are unavailable there. With the Angular CLI, `withStreaming()`
   (`packages/adapters/angular-cli`) leaves `@angular/ssr` in charge and only streams its

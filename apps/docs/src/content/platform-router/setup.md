@@ -106,21 +106,14 @@ renders pages. The two conversions are Angular's own:
 import { createWebRequestFromNodeRequest, writeResponseToNodeResponse } from '@angular/ssr/node';
 import { createPlatformRouterHandler } from '@push-based/ngstream-platform-router/server';
 import { config } from './app/app.config.server';
-
-const fragments = createPlatformRouterHandler({ config, allowedHosts: ['localhost'] });
-
-app.use((req, res, next) => {
-  const fragment = fragments(createWebRequestFromNodeRequest(req));
-  if (fragment === null) {
-    next();
-  } else {
-    fragment.then((response) => writeResponseToNodeResponse(response, res)).catch(next);
-  }
-});
 ```
 
-The app's `app.config.server.ts` has to export `config`, as the one `ng new --ssr`
-writes does.
+<!-- code ../../../../examples/platform-router/src/server.ts region=create -->
+
+<!-- code ../../../../examples/platform-router/src/server.ts region=answer -->
+
+`app.config.server.ts` has to export `config`, as the one `ng new --ssr` writes does.
+[The whole file](example.md#the-server) is in the example.
 
 ### On Cloudflare Workers
 
@@ -155,8 +148,8 @@ same. It has not been tried there yet.
 ### On Node
 
 Here the pages are streamed by this project's Node adapter. Its two conversions
-turn a Node request into a web one and write the response back. This is a `node:http` listener, and Express and Connect take
-it as a middleware:
+turn a Node request into a web one and write the response back. This
+is a `node:http` listener, and Express and Connect take it as a middleware:
 
 ```ts title="src/server.ts"
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -244,6 +237,7 @@ If it says `client`, its `reason` says why: see
 
 ## Where to go next
 
+- [A complete example](example.md): every file of a small app that does all of this.
 - [Define routes](routes.md): which ones get a fragment, and how guards,
   resolvers and data work when a route runs on both sides.
 - [Show pages with the outlet](outlet.md): nested outlets, and what it does

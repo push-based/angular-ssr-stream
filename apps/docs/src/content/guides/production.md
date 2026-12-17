@@ -146,7 +146,7 @@ paint on one timeline. Then compare with your field data.
   `platformProviders`. The handler's host check and its buffered fallback are
   then yours to keep.
 - **For a fragment**, the same goes for `createPlatformRouterHandler()`, on every setup:
-  render with [`renderFragment()`](../reference/platform-router.md#renderfragment) and
+  render with [`renderFragment()`](../api/render-fragment.md) and
   pass `REQUEST` in `platformProviders`.
 
 ## Proxies and timeouts

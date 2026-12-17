@@ -88,6 +88,7 @@ npm under `@push-based/`:
 | `packages/platform-router`      | `@push-based/ngstream-platform-router`: the platform router, experimental: an outlet, a routes helper, a server handler and a Vite plugin.          |
 | `apps/examples/*`               | One small app per runtime, all rendering `libs/stream-example`. Built in CI, not deployed.                                                          |
 | `apps/examples/angular-cli`     | An app made by `ng new --ssr`, built by `ng build`, with `@angular/ssr` streaming. Built in CI.                                                     |
+| `apps/examples/platform-router` | The app the platform router's docs show: `ng new --ssr`, with no adapter. Built in CI.                                                              |
 | `compat`                        | An Angular CLI app and the script that checks the packages against one Angular version, for CI.                                                     |
 | `libs/stream-example`           | `@ngstream/stream-example`: the page every example renders, a shell and one slow widget.                                                            |
 | `libs/design-system`            | `@ngstream/design-system`: the PushBased design system the demo and the docs share. Private.                                                        |

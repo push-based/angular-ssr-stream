@@ -1,0 +1,87 @@
+```ts
+import { renderFragment } from '@push-based/ngstream-platform-router/server';
+```
+
+```ts title="Signature"
+function renderFragment(options: RenderFragmentOptions): Promise<FragmentPayload | null>;
+
+interface RenderFragmentOptions {
+  config: ApplicationConfig;
+  url: string;
+  platformProviders?: StaticProvider[];
+  timeoutMs?: number;
+}
+```
+
+## Options
+
+| Option              | Type                | Default  | Description                                                          |
+| ------------------- | ------------------- | -------- | -------------------------------------------------------------------- |
+| `config`            | `ApplicationConfig` | Required | The app's server config, the one its pages are rendered with         |
+| `url`               | `string`            | Required | The page's URL, absolute and without `/_fragment`                    |
+| `platformProviders` | `StaticProvider[]`  | None     | Providers for this render only, such as the request                  |
+| `timeoutMs`         | `number`            | `10_000` | How long the render may take, in milliseconds, before it is given up |
+
+## Returns
+
+A promise of the fragment, or of `null` when the URL leads to no component or a guard
+refused it. It rejects when the render fails or takes too long.
+
+## Usage
+
+### Pass the request to the app
+
+This handler does what `createPlatformRouterHandler()` does, and provides `REQUEST`, so
+that guards and services can read cookies and headers:
+
+```ts title="src/fragments.ts"
+import { REQUEST } from '@angular/core';
+import { FRAGMENT_PREFIX, renderFragment } from '@push-based/ngstream-platform-router/server';
+import { config } from './app/app.config.server';
+
+const allowedHosts = ['localhost', 'my-app.example.com'];
+
+/** In place of createPlatformRouterHandler(), for an app that reads the request. */
+export function fragments(request: Request): Promise<Response> | null {
+  return new URL(request.url).pathname.startsWith(`${FRAGMENT_PREFIX}/`) ? respond(request) : null;
+}
+
+async function respond(request: Request): Promise<Response> {
+  const page = new URL(request.url);
+  // renderFragment() does not check the host, so check it here.
+  if (!allowedHosts.includes(page.hostname)) {
+    return new Response('Forbidden.', { status: 403 });
+  }
+  page.pathname = page.pathname.slice(FRAGMENT_PREFIX.length);
+
+  try {
+    const fragment = await renderFragment({
+      config,
+      url: page.href,
+      platformProviders: [{ provide: REQUEST, useValue: request }],
+    });
+    return fragment === null
+      ? new Response('No fragment.', { status: 404 })
+      : Response.json(fragment, { headers: { 'cache-control': 'no-store' } });
+  } catch (error) {
+    console.error('The fragment failed, the browser renders the page', error);
+    return new Response('Fragment failed.', { status: 500 });
+  }
+}
+```
+
+Call `fragments()` in your server entry, where the other handler would be.
+
+## Good to know
+
+- **It does not check the host.** Angular makes relative API URLs absolute with it, so
+  check it yourself before you render.
+- **It does not compare builds.** Without that, a tab from before a deployment can get
+  a fragment that does not fit it. The browser sends its build in the
+  `x-fragment-build` header; `FRAGMENT_BUILD` is the server's.
+
+## See also
+
+- [Guards run on both sides](../platform-router/routes.md#guards-run-on-both-sides)
+- [The wire format](../reference/platform-router.md#the-wire-format), for what it
+  returns

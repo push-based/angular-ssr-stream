@@ -280,6 +280,15 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'platform-router',
+            slug: 'example',
+            title: 'A complete example',
+            headline: 'The platform router: a complete example',
+            description:
+              'Every file of a small Angular app with the platform router, on the server ng new --ssr writes, and what each click in it does.',
+            load: () => import('../../content/platform-router/example.md'),
+          },
+          {
+            dir: 'platform-router',
             slug: 'routes',
             title: 'Define routes',
             headline: 'Defining routes for the platform router',
@@ -335,8 +344,80 @@ export const DOCS: DocSection[] = [
             title: 'ngstream-platform-router',
             headline: '@push-based/ngstream-platform-router API',
             description:
-              'The API of @push-based/ngstream-platform-router: the routes helper, the outlet, the client, the server handler and the Vite plugin.',
+              'Every API of @push-based/ngstream-platform-router, what each is for and where it goes: in the browser, on the server and in the build.',
             load: () => import('../../content/reference/platform-router.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'platform-routes',
+            title: 'platformRoutes()',
+            description:
+              "Wraps an app's routes, so that a navigation can be rendered by the server.",
+            load: () => import('../../content/api/platform-routes.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'platform-router-outlet',
+            title: 'PlatformRouterOutlet',
+            description:
+              "Marks where the router shows a page, in the root component. It takes the place of the app's outermost <router-outlet />.",
+            load: () => import('../../content/api/platform-router-outlet.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'render-on-link',
+            title: 'RenderOnLink',
+            description:
+              'Says, on a routerLink, whether the server or the browser renders the page it leads to.',
+            load: () => import('../../content/api/render-on-link.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'render-on',
+            title: 'renderOn()',
+            description:
+              'Says whether the server or the browser renders the next page, for a navigation started in code.',
+            load: () => import('../../content/api/render-on.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'platform-router',
+            title: 'PLATFORM_ROUTER',
+            description:
+              'Tells what became of the latest navigation: which platform rendered the page, and why.',
+            load: () => import('../../content/api/platform-router.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'fragment-loader',
+            title: 'FRAGMENT_LOADER',
+            description:
+              'The function that fetches a fragment. Provide your own to answer from a prefetch or a cache, or to have none for some pages.',
+            load: () => import('../../content/api/fragment-loader.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'create-platform-router-handler',
+            title: 'createPlatformRouterHandler()',
+            description:
+              "Answers the browser's requests for fragments, on the server. It works with any server that can make a web Request and send a web Response.",
+            load: () => import('../../content/api/create-platform-router-handler.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'render-fragment',
+            title: 'renderFragment()',
+            description:
+              "Renders one page's fragment on the server. Use it to write a handler of your own, when createPlatformRouterHandler() does not do what you need.",
+            load: () => import('../../content/api/render-fragment.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'platform-router-build',
+            title: 'platformRouterBuild()',
+            description:
+              'A Vite plugin that gives the browser bundle and the server bundle of one build the same id, so that a tab from before a deployment is not sent HTML it does not fit.',
+            load: () => import('../../content/api/platform-router-build.md'),
           },
         ],
       },

@@ -6,10 +6,9 @@ import { DEMO } from './links';
 
 /**
  * The home page: the pitch, and nothing else. It says what the project is, a
- * toolkit for fast server-rendered Angular apps, and how it gets there: it works
- * on the parts of a page where Angular works on the whole, at three moments. Each
- * of the three is a card that leads into its area of the docs. Then come the
- * servers and platforms it runs on, each leading to its setup.
+ * toolkit for fast server-rendered Angular apps, and the three moments it makes
+ * fast. Each of the three is a card that leads into its area of the docs. Then
+ * come the servers and platforms it runs on, each leading to its setup.
  *
  * Code, numbers, limits and further drawings belong in the areas, not here. Nor are the areas'
  * tabs on this page: a reader who is not sold yet has nothing to look up.
@@ -18,14 +17,10 @@ import { DEMO } from './links';
   selector: 'docs-home',
   template: `
     <header class="home-hero">
-      <p class="text-subtitle eyebrow">
-        Out-of-order streaming, fragments and a server render cache for Angular
-      </p>
       <h1 class="text-hero-title">The performance toolkit for Angular SSR</h1>
       <p class="text-lead lede">
         NgStream is built to make a server-rendered Angular app as fast as possible: on the first
-        load, on the next click and for the next visitor. Angular works in whole pages; the toolkit
-        works in parts.
+        load, on the next click and for the next visitor.
       </p>
       <p class="home-actions">
         <a class="pb-btn pb-btn-lg pb-btn-primary" routerLink="/docs/getting-started/introduction"

@@ -126,6 +126,31 @@
   stroke-width: 18;
 }
 
+.strands .track {
+  stroke: var(--color-neutral-200);
+}
+
+.strands .sent,
+.part .outline {
+  stroke: url('#moment-brand-wide');
+}
+
+.part rect {
+  fill: url('#moment-brand-wide');
+}
+
+.part .outline {
+  fill: var(--color-surface);
+  stroke-width: 2;
+}
+
+.part .ripple {
+  fill: none;
+  stroke: url('#moment-brand-wide');
+  stroke-width: 2;
+  opacity: 0;
+}
+
 /* Fragment navigation */
 
 .page {
@@ -181,31 +206,51 @@
  * played again.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .strands path {
-    animation: draw 0.8s 0.3s ease-in-out both;
+  /* The empty grid, in one go. */
+  .strands .gap,
+  .strands .track {
+    animation: draw 0.6s 0.2s ease-in-out both;
   }
 
-  .strands .second {
-    animation-delay: 0.6s;
+  .slots--stream {
+    animation: wipe 0.3s 0.7s ease-out both;
+  }
+
+  /* When a part's HTML is there. It is hydrated a little later. */
+  .first {
+    --there: 1.7s;
+  }
+
+  .second {
+    --there: 2.1s;
   }
 
   /* The slow one, in the middle: what is above and below does not wait for it. */
-  .strands .last {
-    animation-delay: 1.9s;
+  .last {
+    --there: 3.3s;
   }
 
-  .part {
+  .strands .sent {
+    animation: draw 0.7s calc(var(--there) - 0.7s) ease-in-out both;
+  }
+
+  .html {
+    animation: wipe 0.25s var(--there) ease-out both;
+  }
+
+  .live,
+  .ripple {
     transform-box: fill-box;
-    transform-origin: left;
-    animation: fill 0.35s 1s ease-out both;
+    transform-origin: center;
   }
 
-  .part-second {
-    animation-delay: 1.3s;
+  .live {
+    animation: wake 0.4s calc(var(--there) + 0.65s) ease-out both;
   }
 
-  .part-last {
-    animation-delay: 2.6s;
+  /* Not `both`: it would be there before its time. */
+  .ripple {
+    animation: ripple 0.7s calc(var(--there) + 0.75s) ease-out forwards;
   }
 
   .old {
@@ -232,9 +277,34 @@
   }
 }
 
-@keyframes fill {
+@keyframes wipe {
   from {
-    transform: scaleX(0);
+    clip-path: inset(-2px 100% -2px -2px);
+  }
+  to {
+    clip-path: inset(-2px);
+  }
+}
+
+@keyframes wake {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.7;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.16, 1.5);
   }
 }
 

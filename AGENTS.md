@@ -232,6 +232,8 @@ together; the short version:
   with the two ways on (get started, the live demo), and shows the three next to
   each other, each with a mark of its own, `src/app/home-moments.ts`: crossing
   strands, a piece that fits into a page, a stack whose lower layers stay. The
+  strands' parts go through the three states of a streamed part (empty, HTML,
+  hydrated) and arrive out of order: top, bottom, middle. The
   marks are symbols: no words in them, the logo's gradient for what the feature
   is about and grey for the rest, played once and again when pointed at. What
   happens in detail is drawn in the sections. Then each has a section in the same order:

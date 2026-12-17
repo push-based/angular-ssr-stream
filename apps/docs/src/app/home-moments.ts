@@ -71,26 +71,59 @@ const MOMENTS: readonly Moment[] = [
           @switch (moment.id) {
             @case ('streaming') {
               <svg class="mark" viewBox="0 0 240 140" aria-hidden="true">
-                <g class="slots">
+                <!--
+                  Three states, as in a streamed page: the empty grid, which comes first and
+                  whole; a part's HTML in its place; and the part hydrated, in full colour.
+                  The parts come out of order: top, bottom, then the middle.
+                -->
+                <g class="slots slots--stream">
                   <rect x="143" y="28" width="70" height="20" rx="4" />
                   <rect x="143" y="60" width="70" height="20" rx="4" />
                   <rect x="143" y="92" width="70" height="20" rx="4" />
                 </g>
-                <!--
-                  They arrive out of order: top, bottom, then the middle.
-                  A strand over another has the panel's colour around it, as in the logo.
-                -->
-                <g class="strands" stroke="url(#moment-brand-wide)">
-                  <path class="first" pathLength="1" d="M-140 70H28C70 70 88 38 128 38H134" />
-                  <path class="last gap" pathLength="1" d="M-140 102H28C70 102 88 70 128 70" />
-                  <path class="last" pathLength="1" d="M-140 102H28C70 102 88 70 128 70H134" />
-                  <path class="second gap" pathLength="1" d="M-140 38H28C76 38 80 102 128 102" />
-                  <path class="second" pathLength="1" d="M-140 38H28C76 38 80 102 128 102H134" />
+                <!-- A strand over another has the panel's colour around it, as in the logo. -->
+                <g class="strands">
+                  <g class="first">
+                    <path class="track" pathLength="1" d="M-140 70H28C70 70 88 38 128 38H134" />
+                    <path class="sent" pathLength="1" d="M-140 70H28C70 70 88 38 128 38H134" />
+                  </g>
+                  <g class="last">
+                    <path class="gap" pathLength="1" d="M-140 102H28C70 102 88 70 128 70" />
+                    <path class="track" pathLength="1" d="M-140 102H28C70 102 88 70 128 70H134" />
+                    <path class="sent" pathLength="1" d="M-140 102H28C70 102 88 70 128 70H134" />
+                  </g>
+                  <g class="second">
+                    <path class="gap" pathLength="1" d="M-140 38H28C76 38 80 102 128 102" />
+                    <path class="track" pathLength="1" d="M-140 38H28C76 38 80 102 128 102H134" />
+                    <path class="sent" pathLength="1" d="M-140 38H28C76 38 80 102 128 102H134" />
+                  </g>
                 </g>
-                <g fill="url(#moment-brand-wide)">
-                  <rect class="part" x="142" y="27" width="72" height="22" rx="5" />
-                  <rect class="part part-last" x="142" y="59" width="72" height="22" rx="5" />
-                  <rect class="part part-second" x="142" y="91" width="72" height="22" rx="5" />
+                <g class="part first">
+                  <g class="html">
+                    <rect class="outline" x="143" y="28" width="70" height="20" rx="4" />
+                    <rect x="151" y="36" width="34" height="4" rx="2" />
+                    <rect x="191" y="36" width="14" height="4" rx="2" />
+                  </g>
+                  <rect class="ripple" x="142" y="27" width="72" height="22" rx="5" />
+                  <rect class="live" x="142" y="27" width="72" height="22" rx="5" />
+                </g>
+                <g class="part last">
+                  <g class="html">
+                    <rect class="outline" x="143" y="60" width="70" height="20" rx="4" />
+                    <rect x="151" y="68" width="34" height="4" rx="2" />
+                    <rect x="191" y="68" width="14" height="4" rx="2" />
+                  </g>
+                  <rect class="ripple" x="142" y="59" width="72" height="22" rx="5" />
+                  <rect class="live" x="142" y="59" width="72" height="22" rx="5" />
+                </g>
+                <g class="part second">
+                  <g class="html">
+                    <rect class="outline" x="143" y="92" width="70" height="20" rx="4" />
+                    <rect x="151" y="100" width="34" height="4" rx="2" />
+                    <rect x="191" y="100" width="14" height="4" rx="2" />
+                  </g>
+                  <rect class="ripple" x="142" y="91" width="72" height="22" rx="5" />
+                  <rect class="live" x="142" y="91" width="72" height="22" rx="5" />
                 </g>
               </svg>
             }

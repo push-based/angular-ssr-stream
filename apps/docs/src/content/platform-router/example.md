@@ -28,13 +28,14 @@ Then open `http://localhost:4200`.
 
 ## The app
 
-The routes are ordinary Angular routes. The packing list's says that the browser
-renders it:
+The routes are ordinary Angular routes. A trail's has resources, and the packing
+list's says that the browser renders it:
 
 <!-- code ../../../../examples/platform-router/src/app/app.routes.ts -->
 
-`platformRoutes()` goes around them in the config. The pages take route parameters as
-inputs, so `withComponentInputBinding()` is there too:
+`platformRoutes()` goes around them in the config. The pages take route parameters
+and resources as inputs, so `withComponentInputBinding()` and
+`withRouterResources()` are there too:
 
 <!-- code ../../../../examples/platform-router/src/app/app.config.ts -->
 
@@ -48,9 +49,15 @@ They know nothing of the platform router. The list loads its trails:
 
 <!-- code ../../../../examples/platform-router/src/app/pages/trail-list.ts -->
 
-A trail's page has an outlet of its own for its two tabs:
+A trail's page has an outlet of its own for its two tabs. It loads the trail
+itself, and gets today's conditions from its route:
 
 <!-- code ../../../../examples/platform-router/src/app/pages/trail-page.ts -->
+
+The route loads those with `fetch()`. `transferResources()` sends what the server
+loaded to the browser, which then does not ask again; see [Load data](data.md):
+
+<!-- code ../../../../examples/platform-router/src/app/trail-resources.ts -->
 
 <!-- code ../../../../examples/platform-router/src/app/pages/trail-about.ts -->
 
@@ -75,5 +82,5 @@ The file `ng new --ssr` writes, with an API and the handler for fragments added:
 ## Where to go next
 
 - [Setting it up](setup.md), in an app of your own.
-- [Define routes](routes.md), [the outlet](outlet.md) and
+- [Define routes](routes.md), [data](data.md), [the outlet](outlet.md) and
   [navigation](navigation.md), one at a time.

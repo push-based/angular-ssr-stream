@@ -71,29 +71,10 @@ there.
 
 ## Load data
 
-On a navigation the server renders, the server makes the page's requests, and
-their answers come with the fragment. The browser runs the same code, to hydrate
-the page, and its requests are answered from the fragment instead of the network:
-
-| Where the request is made                                                                                                | Answered from the fragment                            |
-| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| In a component                                                                                                           | Yes                                                   |
-| In a route's `resolve`                                                                                                   | Yes                                                   |
-| In a route's `resources`, with [`withRouterResources()`](https://angular.dev/guide/routing/data-fetching-with-resources) | Yes                                                   |
-| In a guard                                                                                                               | No. Guards run before the fragment is asked for       |
-| Anywhere, without `HttpClient`: `fetch()`, an SDK                                                                        | No. The fragment holds what went through `HttpClient` |
-
-Here the page loads its trail itself, with `httpResource()`:
-
-<!-- code ../../../../examples/platform-router/src/app/pages/trail-page.ts -->
-
-On a navigation, the server makes this request and renders the name into the
-fragment. The browser creates the component too, to hydrate it, and gets the
-answer from the fragment. Going from one trail to the next keeps the component,
-and then it is the browser that makes the request.
-
-The answers are held for that one navigation. Once the page has settled they are
-dropped, so a later request for the same URL goes to the network.
+A route's `resolve` and `resources` run on both sides, like its guards. What they
+ask for through `HttpClient` is answered from the fragment in the browser, and the
+values of a route's resources can travel with it. [Load data](data.md) has all of
+it.
 
 ## What the wrapper adds to the router
 
@@ -114,6 +95,7 @@ differ for code that looks at the router itself:
 
 ## Where to go next
 
+- [Load data](data.md): what the browser does not load again.
 - [Show pages with the outlet](outlet.md): where the component appears.
 - [Navigate between pages](navigation.md): who renders what, link by link.
 - [`platformRoutes()`](../api/platform-routes.md) in the API.

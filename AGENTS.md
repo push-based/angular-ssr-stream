@@ -94,6 +94,8 @@ together; the short version:
   render in the browser: a value or a rule (a function asked at each
   navigation), on a `routerLink`, in a route's `data`, on the outlet, in
   `platformRoutes()` and in `providePlatformRouter()`, asked in that order.
+  `transferResources()` around a route's `resources` sends their values with
+  the server's HTML, and to the server when asked (`toServer`).
   `apps/demos/movies` uses it, and
   `apps/demos/platform-router` (`pnpm dev:platform-router`, deployed by CI like the other
   demos) shows it with an in-process fake API.

@@ -8,4 +8,6 @@ export {
   FRAGMENT_BUILD_HEADER,
   FRAGMENT_PREFIX,
   type FragmentPayload,
+  type FragmentRequest,
+  type TransferredResources,
 } from '../shared/protocol';

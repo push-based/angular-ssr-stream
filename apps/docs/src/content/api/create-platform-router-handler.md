@@ -11,16 +11,18 @@ interface PlatformRouterHandlerOptions {
   config: ApplicationConfig;
   allowedHosts: readonly string[];
   timeoutMs?: number;
+  maxRequestBytes?: number;
 }
 ```
 
 ## Options
 
-| Option         | Type                | Default  | Description                                                               |
-| -------------- | ------------------- | -------- | ------------------------------------------------------------------------- |
-| `config`       | `ApplicationConfig` | Required | The app's server config, the one its pages are rendered with              |
-| `allowedHosts` | `readonly string[]` | Required | Hostnames the app is served from. Requests for any other host are refused |
-| `timeoutMs`    | `number`            | `10_000` | How long one render may take, in milliseconds, before it is given up      |
+| Option            | Type                | Default  | Description                                                                                                                                                 |
+| ----------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config`          | `ApplicationConfig` | Required | The app's server config, the one its pages are rendered with                                                                                                |
+| `allowedHosts`    | `readonly string[]` | Required | Hostnames the app is served from. Requests for any other host are refused                                                                                   |
+| `timeoutMs`       | `number`            | `10_000` | How long one render may take, in milliseconds, before it is given up                                                                                        |
+| `maxRequestBytes` | `number`            | `65_536` | How much a browser may send with a request, in bytes: the values of route resources with [`toServer`](../platform-router/data.md#send-values-to-the-server) |
 
 ## Returns
 
@@ -30,14 +32,16 @@ A function that takes a request and returns:
   renders your pages.
 - **A promise of a `Response`** when it is, which is for every URL under `/_fragment`.
 
-| Status | When                                                                 |
-| ------ | -------------------------------------------------------------------- |
-| `200`  | There is a fragment. It is JSON, with `Cache-Control: no-store`      |
-| `204`  | The browser runs another build than this server                      |
-| `403`  | The host is not in `allowedHosts`                                    |
-| `404`  | The URL leads to no component, or a guard refused it                 |
-| `405`  | The method is not `GET`                                              |
-| `500`  | The render failed or took too long. The error is in the server's log |
+| Status | When                                                                           |
+| ------ | ------------------------------------------------------------------------------ |
+| `200`  | There is a fragment. It is JSON, with `Cache-Control: no-store`                |
+| `204`  | The browser runs another build than this server                                |
+| `403`  | The host is not in `allowedHosts`                                              |
+| `404`  | The URL leads to no component, or a guard refused it                           |
+| `400`  | A `POST` whose body is not JSON                                                |
+| `405`  | The method is neither `GET` nor `POST`                                         |
+| `413`  | A `POST` with more than `maxRequestBytes`. The browser asks again with a `GET` |
+| `500`  | The render failed or took too long. The error is in the server's log           |
 
 For anything but a `200`, the browser renders the page itself.
 

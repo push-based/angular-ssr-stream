@@ -10,17 +10,19 @@ interface RenderFragmentOptions {
   url: string;
   platformProviders?: StaticProvider[];
   timeoutMs?: number;
+  resources?: readonly TransferredResources[];
 }
 ```
 
 ## Options
 
-| Option              | Type                | Default  | Description                                                          |
-| ------------------- | ------------------- | -------- | -------------------------------------------------------------------- |
-| `config`            | `ApplicationConfig` | Required | The app's server config, the one its pages are rendered with         |
-| `url`               | `string`            | Required | The page's URL, absolute and without `/_fragment`                    |
-| `platformProviders` | `StaticProvider[]`  | None     | Providers for this render only, such as the request                  |
-| `timeoutMs`         | `number`            | `10_000` | How long the render may take, in milliseconds, before it is given up |
+| Option              | Type                     | Default  | Description                                                                                                                                                                          |
+| ------------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `config`            | `ApplicationConfig`      | Required | The app's server config, the one its pages are rendered with                                                                                                                         |
+| `url`               | `string`                 | Required | The page's URL, absolute and without `/_fragment`                                                                                                                                    |
+| `platformProviders` | `StaticProvider[]`       | None     | Providers for this render only, such as the request                                                                                                                                  |
+| `timeoutMs`         | `number`                 | `10_000` | How long the render may take, in milliseconds, before it is given up                                                                                                                 |
+| `resources`         | `TransferredResources[]` | None     | The values a browser sent with its request: the `resources` of the `POST`'s JSON body. Only routes with [`transferResources(…, { toServer: true })`](transfer-resources.md) take any |
 
 ## Returns
 

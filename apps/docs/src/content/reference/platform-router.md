@@ -23,6 +23,7 @@ From `@push-based/ngstream-platform-router`:
 | [`RenderOnLink`](../api/render-on-link.md)                     | Says who renders the page a link leads to                            | On a `routerLink`                       |
 | [`RenderOnRule`](../api/render-on-rule.md)                     | A function that decides who renders, for each navigation             | Wherever `renderOn` takes a value       |
 | [`serverUntilLoaded`](../api/server-until-loaded.md)           | A rule: the server, until the browser has the route's code           | Wherever `renderOn` takes a value       |
+| [`transferResources()`](../api/transfer-resources.md)          | Sends the values of a route's resources between server and browser   | A route's `resources`                   |
 | [`PLATFORM_ROUTER`](../api/platform-router.md)                 | Tells what became of the latest navigation                           | `inject()`, anywhere                    |
 | [`FRAGMENT_LOADER`](../api/fragment-loader.md)                 | Replaces how fragments are fetched                                   | The app config's providers              |
 
@@ -59,12 +60,26 @@ interface FragmentPayload {
   build?: string;
   /** The routed component's host element and everything in it. */
   markup: string;
-  /** The render's transfer state: hydration data and HTTP responses. */
+  /** The render's transfer state: hydration data, HTTP responses, resources' values. */
   state: Record<string, unknown>;
   /** Event types the markup listens for, for event replay. */
   events: string[];
   /** The stylesheets of the components in the markup. */
   styles?: string[];
+}
+
+const RESOURCES_KEY = '__ngsResources__';
+
+interface TransferredResources {
+  /** Which route: its place among the routes with transferResources(), and its path. */
+  route: string;
+  /** The resources' values by name, as JSON. */
+  values: Record<string, unknown>;
+}
+
+interface FragmentRequest {
+  /** What the browser holds for the routes that stay on the page and send theirs. */
+  resources?: TransferredResources[];
 }
 ```
 
@@ -74,3 +89,9 @@ page URL's fragment is served: `fragmentUrl('/trail/3')` is
 without the plugin, and `FRAGMENT_BUILD_HEADER` the request header it's sent in.
 All but `fragmentUrl()` are exported by both the browser and the server entry
 point; `fragmentUrl()` by the browser's.
+
+The values of route resources with
+[`transferResources()`](../api/transfer-resources.md) are in `state` under
+`RESOURCES_KEY`, as a list of `TransferredResources`; a page's transfer state has
+them under the same key. `FragmentRequest` is what a browser sends when it has
+values for the server: the JSON body of a `POST`. A request without is a `GET`.

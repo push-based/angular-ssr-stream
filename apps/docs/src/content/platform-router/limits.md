@@ -70,7 +70,17 @@ The status of the `/_fragment/…` response narrows down `no fragment`:
   Guards run before the fragment is asked for. Requests in resolvers, in a
   route's `resources` and in components are answered from the fragment.
 - **Only what goes through `HttpClient` is answered from the fragment.** A
-  `fetch()` of your own runs on the server and again in the browser.
+  `fetch()` of your own runs on the server and again in the browser, unless it
+  is in a route's resources with
+  [`transferResources()`](data.md#route-resources), or in a `resource()` with an
+  [`id`](data.md#a-resource-with-an-id).
+- **A route that is kept with other parameters loads in the browser**, and when
+  the server renders a page under it, on the server as well. Its resources' values
+  travel only for a route the router creates, or one that stays as it is.
+- **A resource's `id` is all Angular goes by.** If the server could not load a
+  resource for a fragment, and the page that was first loaded had one with the
+  same `id`, the browser takes that older value. Route resources with
+  `transferResources()` have no such case.
 - **Answers arrive in the same turn as the request.** Code that counts on a
   response coming later can lose it; see
   [Responses that arrive at once](../streaming/data.md#responses-that-arrive-at-once).

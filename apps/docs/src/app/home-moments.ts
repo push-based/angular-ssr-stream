@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SECTION_STATUS, type SectionStatus } from './docs/nav';
+import { DOCS, type DocSection, entryOf } from './docs/nav';
 
 interface Moment {
+  /** Of its area in `DOCS`, which has its status and is where the card leads. */
   id: 'streaming' | 'fragments' | 'caching';
   when: string;
   title: string;
   text: string;
-  status?: SectionStatus;
 }
 
 const MOMENTS: readonly Moment[] = [
@@ -16,21 +16,18 @@ const MOMENTS: readonly Moment[] = [
     when: 'The first load',
     title: 'Out-of-order streaming',
     text: 'Send each part when it is ready.',
-    status: SECTION_STATUS['streaming'],
   },
   {
     id: 'fragments',
     when: 'The next click',
     title: 'Fragment navigation',
     text: 'Render only the part that changes.',
-    status: SECTION_STATUS['fragments'],
   },
   {
     id: 'caching',
     when: 'The next visitor',
     title: 'Server render cache',
     text: 'Reuse the parts that stay the same.',
-    status: SECTION_STATUS['caching'],
   },
 ];
 
@@ -39,7 +36,7 @@ const MOMENTS: readonly Moment[] = [
  * way into a page, a click that one strand answers, and a component tree
  * with a branch that is reused. The marks are symbols, not figures: they have no words in them, and the
  * line under each says what it is. What happens in detail is drawn in the three
- * sections below, which the cards link to.
+ * areas of the docs, which the cards link to.
  *
  * The logo's gradient is what the feature is about, grey is the rest of the page.
  *
@@ -274,7 +271,7 @@ const MOMENTS: readonly Moment[] = [
             }
           </p>
           <p class="title text-title">
-            <a routerLink="/" [fragment]="moment.id">{{ moment.title }}</a>
+            <a [routerLink]="moment.link">{{ moment.title }}</a>
           </p>
           <p class="text">{{ moment.text }}</p>
         </li>
@@ -285,7 +282,10 @@ const MOMENTS: readonly Moment[] = [
   imports: [RouterLink],
 })
 export class HomeMoments {
-  protected readonly moments = MOMENTS;
+  protected readonly moments = MOMENTS.map((moment) => {
+    const area = DOCS.find(({ id }) => id === moment.id) as DocSection;
+    return { ...moment, status: area.status, link: entryOf(area) };
+  });
 
   /** Plays a card's mark from the start, unless it is still playing. */
   protected replay(card: HTMLElement): void {

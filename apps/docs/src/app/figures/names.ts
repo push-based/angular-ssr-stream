@@ -12,6 +12,7 @@ export const FIGURES = [
   'response',
   'navigation',
   'render-cache',
+  'runtimes',
   'analog-replay',
   'analog-steps',
   'analog-timeline',

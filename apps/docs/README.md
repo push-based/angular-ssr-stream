@@ -44,7 +44,7 @@ an unknown path with the home page rather than `404.html`.
 
 Pages are Markdown files at `src/content/<dir>/<page>.md`, served at
 `docs/<dir>/<page>`. Add the page to `DOCS` in `src/app/docs/nav.ts` to give it
-a title, a description and a place in the contents; the tabs, the sidebar, the home page,
+a title, a description and a place in the contents; the tabs, the sidebar,
 previous/next links and prerendering all read that list. The page's title comes
 from there, so the Markdown starts with its first paragraph, not a `#` heading.
 
@@ -70,7 +70,15 @@ not read in order, such as the runtimes and the APIs. Previous/next skip those.
 A runtime's setup page also carries `runtime`: the adapter it installs, if any,
 and its `apps/examples/*`. The page shows those under its title with a link to
 the adapter's API page, the API page links back to every setup that uses it,
-and the home page lists the runtime. Set it when adding a runtime.
+and "Find your server" lists the runtime, as does the home page. Set it when adding a runtime, and add
+its logo as `public/runtimes/<slug>.svg`, on a square canvas; the build fails
+without one.
+
+The logos belong to their owners and are there to name what they stand for. The
+files come from [gilbarbara/logos](https://github.com/gilbarbara/logos) and, for
+Express and Fastly, [Simple Icons](https://github.com/simple-icons/simple-icons),
+both CC0; Azure's from [Devicon](https://github.com/devicons/devicon) (MIT,
+copyright 2015 konpa); Nitro's from [UnJS](https://github.com/unjs) (Apache 2.0).
 
 `markdown.ts` renders each page at build time, so neither the parser nor the
 highlighter ships to the browser:

@@ -17,12 +17,14 @@
  * `markdown.ts` already fails on a link to a missing file; a heading is only
  * known once the page is rendered.
  *
+ * It fails on a runtime without a logo, too.
+ *
  * Last, it writes sitemap.xml, every page at its public address, and llms.txt,
  * the same pages with a line on each, for a language model (`src/app/llms.ts`).
  *
  * `DOCS_BASE` must match the one the build ran with.
  */
-import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,6 +59,13 @@ for (const route of entry.PRERENDERED_ROUTES) {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, html);
   console.log(`prerendered /${route} → ${path.relative(client, file)}`);
+}
+
+// Each runtime has a logo (`src/app/figures/runtimes.ts`).
+for (const [, logo] of (rendered.get('') ?? '').matchAll(/src="(runtimes\/[^"]+)"/g)) {
+  await access(path.join(client, logo)).catch(() => {
+    throw new Error(`No logo at public/${logo}`);
+  });
 }
 
 // A link to a heading must find it. Links in the Markdown are relative to the

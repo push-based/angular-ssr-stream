@@ -20,6 +20,7 @@ import { AnalogTimeline } from '../figures/analog-timeline';
 import { FIGURES, type FigureName } from '../figures/names';
 import { Race } from '../figures/race';
 import { ResponsePlayer } from '../figures/response-player';
+import { Runtimes } from '../figures/runtimes';
 import { Navigation, RenderCache } from '../figures/storyboards';
 import { REPO } from '../links';
 import type { ResolvedDoc } from './doc.resolver';
@@ -39,6 +40,7 @@ import { headlineOf, referenceOf, setupsOf } from './nav';
     RenderCache,
     ResponsePlayer,
     RouterLink,
+    Runtimes,
   ],
 })
 export class DocPage {

@@ -353,6 +353,20 @@ export const DOCS: DocSection[] = [
       'One setup page per server or platform, of which you need only yours, and the API of each adapter.',
     groups: [
       {
+        apart: true,
+        pages: [
+          {
+            dir: 'getting-started',
+            slug: 'runtimes',
+            title: 'Find your server',
+            headline: 'Streaming Angular SSR on your server or platform',
+            description:
+              'Every server and platform with a setup page: the Angular CLI, Node and its frameworks, edge runtimes and hosted platforms.',
+            load: () => import('../../content/getting-started/runtimes.md'),
+          },
+        ],
+      },
+      {
         title: 'With the Angular CLI',
         apart: true,
         pages: [
@@ -691,6 +705,12 @@ export const ALL_PAGES: FlatDocPage[] = DOCS.flatMap((section) =>
   ),
 );
 
+/** The link into an area: to its first page. */
+export function entryOf(section: DocSection): string[] {
+  const { dir, slug } = section.groups[0].pages[0];
+  return ['/docs', dir, slug];
+}
+
 export function findPage(dir: string, slug: string): FlatDocPage | undefined {
   return ALL_PAGES.find((page) => page.dir === dir && page.slug === slug);
 }
@@ -728,10 +748,6 @@ export function neighboursOf(page: FlatDocPage): {
   const index = sequence.indexOf(page);
   return { previous: sequence[index - 1], next: sequence[index + 1] };
 }
-
-/** How far each unfinished section is, by its id; the home page repeats it. */
-export const SECTION_STATUS: Readonly<Record<string, SectionStatus | undefined>> =
-  Object.fromEntries(DOCS.map((section) => [section.id, section.status]));
 
 /** What `scripts/prerender.ts` writes, relative to the base href. `404` becomes `404.html`. */
 export const PRERENDERED_ROUTES: string[] = ['', ...ALL_PAGES.map((page) => page.path), '404'];

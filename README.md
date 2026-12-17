@@ -221,7 +221,10 @@ TMDB key. To use your own, copy `environment.local.example.ts` to
 `.github/workflows/ci.yml` runs `vp check` on every pull request and every
 push to `main`, then builds and type checks the projects the change affects
 (`nx affected`). On pushes to `main` it deploys the affected apps; a change to
-a package counts as a change to every app that uses it. `vp check` fails on
+a package counts as a change to every app that uses it. What counts is what a
+target reads, its `inputs` in `nx.json`: a package's README or changelog builds
+and deploys nothing. The Angular compatibility matrix (`compat.yml`) has its own
+`paths`: the packages it installs, and `compat/`. `vp check` fails on
 formatting, lint and boundary errors; each app build also runs ngp's type check
 and the bundle budgets, so a type error or an oversized bundle fails CI before
 anything ships.
@@ -244,9 +247,10 @@ reached through the app's `.wrangler/deploy/config.json`) rather than the app's
 
 `.github/workflows/docs.yml` builds the docs with `DOCS_BASE=/ngstream/`,
 prerenders them and publishes `apps/docs/dist/client` to GitHub Pages on every
-push to `main` that touches them. The repository's Pages source must be set to
-"GitHub Actions". Pull requests build them through `nx affected` like any other
-project, so a broken link in the Markdown fails CI.
+push to `main` that touches them, the design system or the press kit. The
+repository's Pages source must be set to "GitHub Actions". Pull requests build
+them through `nx affected` like any other project, so a broken link in the
+Markdown fails CI.
 
 ## Releasing the packages
 

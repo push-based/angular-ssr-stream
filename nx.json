@@ -20,10 +20,11 @@
     },
     "typecheck": {
       "cache": true,
-      "inputs": ["default", "^production"]
+      "inputs": ["production", "^production"]
     },
     "deploy": {
       "dependsOn": ["build"],
+      "inputs": ["production", "^production"],
       "cache": false
     },
     "dev": {

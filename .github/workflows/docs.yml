@@ -8,8 +8,11 @@ on:
     paths:
       - 'apps/docs/**'
       - 'libs/design-system/**'
+      # Published under press-kit/ on the site.
+      - 'press-kit/**'
       - '.github/workflows/docs.yml'
       - 'pnpm-lock.yaml'
+      - '!**/README.md'
   workflow_dispatch:
 
 permissions:

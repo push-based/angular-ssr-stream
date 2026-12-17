@@ -5,18 +5,29 @@ name: Angular compatibility
 # streams and hydrates: compat/run.mjs. The peer ranges of the packages
 # list exactly what this matrix checks.
 
+# The `paths` are the packages the `pack` job packs, and what the checks read.
+# Keep both lists and that job in step. A README or a changelog changes nothing
+# the matrix checks.
 on:
   pull_request:
     paths:
-      - 'packages/**'
+      - 'packages/core/**'
+      - 'packages/fragments/**'
+      - 'packages/adapters/angular-cli/**'
       - 'compat/**'
       - '.github/workflows/compat.yml'
+      - '!**/README.md'
+      - '!**/CHANGELOG.md'
   push:
     branches: [main]
     paths:
-      - 'packages/**'
+      - 'packages/core/**'
+      - 'packages/fragments/**'
+      - 'packages/adapters/angular-cli/**'
       - 'compat/**'
       - '.github/workflows/compat.yml'
+      - '!**/README.md'
+      - '!**/CHANGELOG.md'
   # Every Monday, so a new Angular patch or `next` shows up before users do.
   schedule:
     - cron: '0 5 * * 1'

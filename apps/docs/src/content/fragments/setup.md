@@ -5,42 +5,74 @@ do not yet, start with [Installation](../getting-started/installation.md).
 npm install @push-based/ngstream-fragments@next
 ```
 
+## What goes where
+
+Four files change. Your pages, their templates and the list of routes stay as
+they are:
+
+| File                                         | What you add                                               | Where it runs           |
+| -------------------------------------------- | ---------------------------------------------------------- | ----------------------- |
+| `src/app/app.config.ts`                      | [`fragmentRoutes()`](routes.md) around the routes          | The browser, the server |
+| `src/app/app.ts`                             | [`<fragment-outlet />`](outlet.md) as the outermost outlet | The browser, the server |
+| `src/worker.ts`, `src/server.ts` or the like | `createFragmentHandler()` in front of the page handler     | The server              |
+| `vite.config.ts`                             | `fragmentsBuild()`, with Vite only                         | The build               |
+
+The first two make the browser ask for a fragment and use it. The third answers.
+The last keeps a tab that was open during a deployment from using a fragment it
+does not fit.
+
 ## 1. Wrap the routes
 
 `fragmentRoutes()` puts every route under one that fetches the fragment. URLs,
 guards and outlets stay what they were:
 
 ```ts title="src/app/app.config.ts"
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import type { ApplicationConfig } from '@angular/core';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
 import { fragmentRoutes } from '@push-based/ngstream-fragments';
+import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideHttpClient(withInterceptors([streamHttpInterceptor])),
-    provideRouter(fragmentRoutes(routes)),
+    provideRouter(fragmentRoutes(routes)), // was: provideRouter(routes)
     provideClientHydration(withEventReplay()),
     provideStreamHydration(),
   ],
 };
 ```
 
+Do not add `withEnabledBlockingInitialNavigation()` to the router: a fragment
+cannot be rendered with it.
+[Define routes](routes.md) has what this does to guards and resolvers.
+
 ## 2. Change the root outlet
 
-`<fragment-outlet />` takes the place of the app's outermost `<router-outlet />`.
-Outlets inside a page stay as they are:
+`<fragment-outlet />` takes the place of the app's outermost `<router-outlet />`:
 
-```ts title="src/app/app.ts"
-import { FragmentOutlet } from '@push-based/ngstream-fragments';
+```diff title="src/app/app.ts"
+-import { RouterOutlet } from '@angular/router';
++import { FragmentOutlet } from '@push-based/ngstream-fragments';
 
-@Component({
-  selector: 'app-root',
-  imports: [FragmentOutlet],
-  template: `
-    <app-header />
-    <main><fragment-outlet /></main>
-  `,
-})
-export class App {}
+ @Component({
+   selector: 'app-root',
+-  imports: [RouterOutlet],
++  imports: [FragmentOutlet],
+   template: `
+     <app-header />
+-    <main><router-outlet /></main>
++    <main><fragment-outlet /></main>
+   `,
+ })
+ export class App {}
 ```
+
+Outlets inside a page stay `<router-outlet />`. The two are not the same in
+everything: if your root outlet has `(activate)` on it, or your pages take route
+parameters as inputs, read [what it supports](outlet.md#what-it-supports) first.
 
 ## 3. Answer fragment requests
 
@@ -52,7 +84,11 @@ pages are rendered with, and `allowedHosts` the same list.
 ### On Cloudflare Workers
 
 ```ts title="src/worker.ts"
+import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
+import { createStreamingWorker } from '@push-based/ngstream-cloudflare';
 import { createFragmentHandler } from '@push-based/ngstream-fragments/server';
+import { App } from './app/app';
+import { config } from './app/app.config.server';
 
 const allowedHosts = ['localhost', 'my-app.example.workers.dev'];
 const pages = createStreamingWorker({
@@ -79,9 +115,13 @@ it as a middleware:
 
 ```ts title="src/server.ts"
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
 import { FRAGMENT_PREFIX, createFragmentHandler } from '@push-based/ngstream-fragments/server';
 import { createNodeHandler, sendWebResponse, toWebRequest } from '@push-based/ngstream-node';
+import { App } from './app/app';
+import { config } from './app/app.config.server';
 
+const allowedHosts = ['localhost', 'my-app.example.com'];
 const pages = createNodeHandler({
   rootComponent: App,
   config,
@@ -144,7 +184,12 @@ the same id in the browser bundle and the server bundle of one build:
 ```ts title="vite.config.ts"
 import { fragmentsBuild } from '@push-based/ngstream-fragments/vite';
 
-plugins: [ngp(), fragmentsBuild()];
+export default defineConfig({
+  plugins: [
+    // … the plugins your runtime's setup has
+    fragmentsBuild(),
+  ],
+});
 ```
 
 The browser sends its id with each request. A server of another build answers
@@ -156,43 +201,6 @@ instance.
 The Angular CLI has no such plugin. Nothing is compared there, so an old tab
 hydrates the new build's HTML: after a deployment that changes components, that
 can break the page until it is reloaded.
-
-## Choose per link
-
-By default every navigation asks for a fragment. `renderOn` on a `routerLink`
-says who renders the page that link leads to, the server or the browser:
-
-```ts title="src/app/pages/catalog.ts"
-import { RouterLink } from '@angular/router';
-import { RenderOnLink } from '@push-based/ngstream-fragments';
-
-@Component({
-  imports: [RouterLink, RenderOnLink],
-  template: `
-    <a routerLink="/trail/3" renderOn="server">Larch Saddle</a>
-    <a routerLink="/trail/3" renderOn="browser">Larch Saddle</a>
-  `,
-})
-export class Catalog {}
-```
-
-To have only some links use fragments, turn the default around:
-
-```ts title="src/app/app.config.ts"
-provideRouter(fragmentRoutes(routes, { renderOn: 'browser' }));
-```
-
-A navigation started in code says it in its `info`:
-
-```ts
-router.navigate(['/trail', 3], { info: renderOn('browser') });
-```
-
-`server` is a preference: where there is no fragment to be had, the browser
-renders the page. Back and forward follow no link, so they go by the app's
-default. The details are in the API of
-[`RenderOnLink`](../reference/fragments.md#renderonlink) and
-[`renderOn()`](../reference/fragments.md#renderon).
 
 ## Check that it works
 
@@ -209,6 +217,15 @@ to `/_fragment/…` and none to your API, and `inject(FRAGMENT_CLIENT).last()` s
 
 If it says `client`, its `reason` says why: see
 [When the browser renders instead](limits.md#when-the-browser-renders-instead).
+
+## Where to go next
+
+- [Define routes](routes.md): which ones get a fragment, and how guards,
+  resolvers and data work when a route runs on both sides.
+- [Show pages with the outlet](outlet.md): nested outlets, and what it does
+  differently from `<router-outlet />`.
+- [Navigate between pages](navigation.md): choose who renders a page, link by
+  link, and show that one is loading.
 
 > [!NOTE]
 > The Worker setup was checked in a browser with the two demos, the Angular CLI

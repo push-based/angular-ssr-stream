@@ -101,7 +101,7 @@ together; the short version:
   compat matrix checks a navigation with it, and one with `<router-outlet />`
   on 19 and 20. What was measured and what does not work yet is in
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and the
-  docs true when the package changes: the four pages in
+  docs true when the package changes: the seven pages in
   `apps/docs/src/content/fragments/`, and the API in `reference/fragments.md`.
 - **Server render cache (in development)**: research and a prototype in
   `docs/component-ssr-cache/`, no package. The docs describe it as that

@@ -2,16 +2,34 @@
 npm install @push-based/ngstream-core@next @push-based/ngstream-fragments@next
 ```
 
-Three entry points: `@push-based/ngstream-fragments` for the browser,
-`@push-based/ngstream-fragments/server` for the server entry, and
-`@push-based/ngstream-fragments/vite` for the Vite config. It depends
-on [`@push-based/ngstream-core`](core.md), and needs Angular 21.2.13 or
-later, or 22.
+It depends on [`@push-based/ngstream-core`](core.md), and needs Angular 21.2.13
+or later, or 22.
 
 > [!WARNING]
-> Experimental: this API may change. [What a fragment is](../fragments/overview.md)
-> explains the feature, [Setting it up](../fragments/setup.md) has the setup, and
-> [Fallbacks and limits](../fragments/limits.md) what does not work yet.
+> Experimental: this API may change. This page is for looking things up. To learn
+> it, start with [What a fragment is](../fragments/overview.md) and
+> [Setting it up](../fragments/setup.md).
+
+## At a glance
+
+Most apps use these five:
+
+| API                                                 | What it is for                            | Where it goes                        | Import from                             |
+| --------------------------------------------------- | ----------------------------------------- | ------------------------------------ | --------------------------------------- |
+| [`fragmentRoutes()`](#fragmentroutes)               | Fetches a fragment on each navigation     | `provideRouter()`, in the app config | `@push-based/ngstream-fragments`        |
+| [`FragmentOutlet`](#fragmentoutlet)                 | Shows the page, and hydrates the fragment | The root component's template        | `@push-based/ngstream-fragments`        |
+| [`RenderOnLink`](#renderonlink)                     | Chooses, per link, who renders the page   | Next to a `routerLink`               | `@push-based/ngstream-fragments`        |
+| [`createFragmentHandler()`](#createfragmenthandler) | Answers the requests for fragments        | The server entry                     | `@push-based/ngstream-fragments/server` |
+| [`fragmentsBuild()`](#fragmentsbuild)               | Gives both bundles one build id           | `vite.config.ts`                     | `@push-based/ngstream-fragments/vite`   |
+
+And these when you need them:
+
+| API                                   | What it is for                                              |
+| ------------------------------------- | ----------------------------------------------------------- |
+| [`renderOn()`](#renderon)             | The choice `RenderOnLink` makes, for a navigation from code |
+| [`FRAGMENT_CLIENT`](#fragment_client) | Tells what became of the latest navigation                  |
+| [`FRAGMENT_LOADER`](#fragment_loader) | Replaces how fragments are fetched                          |
+| [`renderFragment()`](#renderfragment) | Renders one fragment, for a handler of your own             |
 
 ## Browser
 
@@ -28,20 +46,108 @@ interface FragmentRoutesOptions {
 type RenderOn = 'server' | 'browser';
 ```
 
-The app's routes under one route with no path and no component, so URLs and
-outlets stay what they were. Its resolver runs on every navigation and fetches
-the fragment, if the navigation is to have one.
+Turns on fragments for an app's routes. Pass it the whole list, and its result to
+`provideRouter()`:
+
+```ts title="src/app/app.config.ts"
+provideRouter(fragmentRoutes(routes));
+```
+
+| Parameter          | Type                    | Default    | What it does                                                                                                     |
+| ------------------ | ----------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `routes`           | `Routes`                |            | The app's routes, all of them                                                                                    |
+| `options.renderOn` | `'server' \| 'browser'` | `'server'` | Who renders a page when neither the link nor the code says. With `'browser'`, only those that ask get a fragment |
+
+**Returns** one route with no path and no component, with yours as its children,
+so URLs and outlets stay what they were. Its resolver runs on every navigation
+and fetches the fragment, if the navigation is to have one.
+
+- Use it with [`<fragment-outlet />`](#fragmentoutlet). With an ordinary root
+  `<router-outlet />`, fragments are fetched and not used.
+- Pass new routes through it as well: `router.resetConfig(fragmentRoutes(newRoutes))`.
+
+Guide: [Define routes](../fragments/routes.md).
+
+### `FragmentOutlet`
+
+```ts
+@Directive({ selector: 'fragment-outlet' })
+class FragmentOutlet implements RouterOutletContract {
+  readonly isActivated: boolean;
+  readonly component: object | null;
+  readonly activatedRoute: ActivatedRoute | null;
+  readonly activatedRouteData: Data;
+}
+```
+
+The app's root outlet. Import the class, and put the element where the outermost
+`<router-outlet />` was:
+
+```ts title="src/app/app.ts"
+@Component({
+  selector: 'app-root',
+  imports: [FragmentOutlet],
+  template: `<main><fragment-outlet /></main>`,
+})
+export class App {}
+```
+
+It has **no inputs, no outputs and no `exportAs`**. To read its members, query it:
+`viewChild.required(FragmentOutlet)`.
+
+| Member               | Type                     | What it holds                                                      |
+| -------------------- | ------------------------ | ------------------------------------------------------------------ |
+| `isActivated`        | `boolean`                | Whether a page is shown                                            |
+| `component`          | `object \| null`         | The page's component instance, `null` when there is none           |
+| `activatedRoute`     | `ActivatedRoute \| null` | The route the page belongs to                                      |
+| `activatedRouteData` | `Data`                   | That route's `data`, resolved values included; `{}` without a page |
+
+`activateWith()`, `deactivate()`, `attach()` and `detach()` are public because
+the router calls them. Don't call them yourself.
+
+- It stands on the router's own
+  [`RouterOutletContract`](https://angular.dev/api/router/RouterOutletContract),
+  and does not extend `RouterOutlet`: a query for `RouterOutlet` does not find it.
+- `(activate)` on it compiles and never fires, and `withComponentInputBinding()`
+  does not reach the page it shows. See
+  [What it supports](../fragments/outlet.md#what-it-supports).
+- Outlets inside a page stay `<router-outlet />`.
+
+Guide: [Show pages with the outlet](../fragments/outlet.md).
 
 ### `RenderOnLink`
 
-The directive behind `renderOn` on a `routerLink`. Import it next to
-`RouterLink`: without it, `renderOn="browser"` is an attribute that does
-nothing. Bind it to switch, `[renderOn]="mode()"`; `null` and `undefined` leave
-the choice to the app's default.
+```ts
+@Directive({ selector: '[routerLink][renderOn]' })
+class RenderOnLink {
+  readonly renderOn: InputSignal<RenderOn | null | undefined>; // required
+}
+```
 
-The choice travels in the link's `info`, next to what you bind to `[info]`
-yourself. That has to be an object then: with any other value, `renderOn` is
-ignored and a warning is logged.
+Says who renders the page a link leads to. Import it next to `RouterLink`:
+
+```ts
+@Component({
+  imports: [RouterLink, RenderOnLink],
+  template: `
+    <a routerLink="/trail/3" renderOn="browser">Larch Saddle</a>
+    <a routerLink="/trail/4" [renderOn]="mode()">Mill Valley Loop</a>
+  `,
+})
+```
+
+| Input      | Type                                         | What it does                                                                                     |
+| ---------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `renderOn` | `'server' \| 'browser' \| null \| undefined` | Who renders the page. `null` and `undefined` leave it to the default given to `fragmentRoutes()` |
+
+- `'server'` is a preference: where there is no fragment to be had, the browser
+  renders the page.
+- Without the import, `renderOn="browser"` is an attribute that does nothing.
+- The choice travels in the link's `info`, next to what you bind to `[info]`
+  yourself. That has to be an object then: with any other value, `renderOn` is
+  ignored and a warning is logged.
+
+Guide: [Choose who renders a page](../fragments/navigation.md#choose-who-renders-a-page).
 
 ### `renderOn()`
 
@@ -49,26 +155,30 @@ ignored and a warning is logged.
 function renderOn(where: RenderOn): object;
 ```
 
-The same choice as `info` for `router.navigate()` and `navigateByUrl()`. Spread
-it to send `info` of your own along: `{ ...renderOn('browser'), from: 'menu' }`.
+The same choice for a navigation started in code. Pass the result as `info`:
 
-### `FragmentOutlet`
+```ts
+router.navigate(['/trail', 3], { info: renderOn('browser') });
 
-The directive behind `<fragment-outlet />`: a root outlet on the router's own
-`RouterOutletContract`. Without a fragment, it creates the component the way
-`<router-outlet />` does.
+// With info of your own:
+router.navigate(['/trail', 3], { info: { ...renderOn('browser'), from: 'menu' } });
+```
+
+**Returns** an object that holds the choice under a symbol, so it does not get in
+the way of your own keys.
 
 ### `FRAGMENT_CLIENT`
 
 ```ts
 const FRAGMENT_CLIENT: InjectionToken<FragmentClient>;
 
-/** What FRAGMENT_CLIENT's last() returns. */
+class FragmentClient {
+  readonly last: Signal<FragmentReport | null>;
+}
+
 interface FragmentReport {
   url: string;
-  /** Whose markup is on the page. */
   source: 'fragment' | 'client';
-  /** For `client`: why no fragment was used. */
   reason?:
     | 'first navigation'
     | 'hydration is off'
@@ -77,31 +187,60 @@ interface FragmentReport {
     | 'browser asked for'
     | 'no fragment'
     | 'not adopted';
-  /** How long the fragment took to arrive, in milliseconds. */
   loadMs?: number;
-  /** The size of the fragment's markup, in characters. */
   markupLength?: number;
 }
 ```
 
-`inject(FRAGMENT_CLIENT).last()` is a signal that says what became of the latest
-navigation, and `null` until the first one has been looked at. What each reason
-means is under
-[When the browser renders instead](../fragments/limits.md#when-the-browser-renders-instead).
+Says what became of the latest navigation. It is provided in root:
+
+```ts
+readonly last = inject(FRAGMENT_CLIENT).last;
+```
+
+`last()` is `null` until the first navigation has been looked at, then a report:
+
+| Field          | What it holds                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `url`          | The URL navigated to                                                                                                    |
+| `source`       | Whose markup is on the page: the server's `'fragment'`, or the browser's own render, `'client'`                         |
+| `reason`       | For `'client'`: why no fragment was used. [Each one explained](../fragments/limits.md#when-the-browser-renders-instead) |
+| `loadMs`       | How long the fragment took to arrive, in milliseconds                                                                   |
+| `markupLength` | The size of the fragment's markup, in characters                                                                        |
+
 The client's other methods are for the resolver and the outlet.
 
 ### `FRAGMENT_LOADER`
 
 ```ts
 const FRAGMENT_LOADER: InjectionToken<FragmentLoader>;
-const fetchFragment: FragmentLoader;
 
 type FragmentLoader = (url: string, signal?: AbortSignal) => Promise<FragmentPayload | null>;
+
+const fetchFragment: FragmentLoader;
 ```
 
-How a fragment is fetched. `fetchFragment` is the default, and asks the server
-each time. Provide another to answer from a prefetch or a cache, or return
-`null` to have the browser render the route.
+How a fragment is fetched. `fetchFragment` is the default: it asks the server each
+time, and gives up after ten seconds. Provide another function to answer from a
+prefetch or a cache, or to turn fragments off for some pages:
+
+```ts title="src/app/app.config.ts"
+{
+  provide: FRAGMENT_LOADER,
+  useValue: (async (url, signal) =>
+    url.startsWith('/settings') ? null : fetchFragment(url, signal)) satisfies FragmentLoader,
+}
+```
+
+| Parameter | What it is                                                          |
+| --------- | ------------------------------------------------------------------- |
+| `url`     | The page's path and query, as the router has it: `/trail/3?tab=map` |
+| `signal`  | Aborts when another navigation takes over                           |
+
+**Return** the fragment, or `null` to have the browser render the page. A promise
+that rejects does the same, with a warning in the console.
+
+Guide: [Fetch a page ahead of the click](../fragments/navigation.md#fetch-a-page-ahead-of-the-click).
 
 ## Server
 
@@ -111,42 +250,68 @@ each time. Provide another to answer from a prefetch or a cache, or return
 function createFragmentHandler(
   options: FragmentHandlerOptions,
 ): (request: Request) => Promise<Response> | null;
-
-interface FragmentHandlerOptions {
-  /** The server ApplicationConfig the page is rendered with. */
-  config: ApplicationConfig;
-  /** Hostnames the app may be served from. Any other host gets a 403. */
-  allowedHosts: readonly string[];
-  /** How long one render may take, in milliseconds. Default: 10 000. */
-  timeoutMs?: number;
-}
 ```
 
-Returns `null` for a request that isn't under `/_fragment`, so the page handler
-can take it. A fragment is sent with `Cache-Control: no-store`: it's as personal
-as the page it's part of. A URL without a component gets a `404`, a browser of
-another build a `204`, and a failed render a `500`; in all three the browser
-renders the route itself. A host that is not in `allowedHosts` gets a `403`, and
-any method but `GET` a `405`.
+Answers the requests for fragments. Put it in front of the page handler: it
+returns `null` for a request that isn't under `/_fragment`.
+
+```ts title="src/worker.ts"
+const fragments = createFragmentHandler({ config, allowedHosts });
+
+export default {
+  fetch: (request, env) => fragments(request) ?? pages.fetch(request, env),
+};
+```
+
+| Option         | Type                | Default  | What it does                                                              |
+| -------------- | ------------------- | -------- | ------------------------------------------------------------------------- |
+| `config`       | `ApplicationConfig` | Required | The server config the pages are rendered with                             |
+| `allowedHosts` | `readonly string[]` | Required | Hostnames the app may be served from. The same list as the page handler's |
+| `timeoutMs`    | `number`            | `10_000` | How long one render may take, in milliseconds                             |
+
+It answers with:
+
+| Status | When                                                          |
+| ------ | ------------------------------------------------------------- |
+| `200`  | A fragment, as JSON, with `Cache-Control: no-store`           |
+| `204`  | The browser runs another build than this server               |
+| `403`  | The host is not in `allowedHosts`                             |
+| `404`  | The URL leads to no component, or a guard refused it          |
+| `405`  | The method is not `GET`                                       |
+| `500`  | The render failed or ran out of time. The error is in the log |
+
+For anything but a `200`, the browser renders the page itself.
+
+Setup for each server: [Answer fragment requests](../fragments/setup.md#3-answer-fragment-requests).
 
 ### `renderFragment()`
 
 ```ts
 function renderFragment(options: RenderFragmentOptions): Promise<FragmentPayload | null>;
-
-interface RenderFragmentOptions {
-  config: ApplicationConfig;
-  /** The page's URL, absolute. */
-  url: string;
-  /** Providers for the platform injector, such as request-scoped tokens. */
-  platformProviders?: StaticProvider[];
-  /** How long the render may take, in milliseconds. Default: 10 000. */
-  timeoutMs?: number;
-}
 ```
 
-What `createFragmentHandler()` calls: one URL's fragment, or `null` when the URL
-leads to no component. Call it yourself to pass the request on to the app.
+What `createFragmentHandler()` calls. Use it in a handler of your own, to pass the
+request on to the app for instance:
+
+```ts
+const fragment = await renderFragment({
+  config,
+  url: 'https://my-app.example.com/trail/3',
+  platformProviders: [{ provide: REQUEST, useValue: request }],
+});
+```
+
+| Option              | Type                | Default  | What it does                                                       |
+| ------------------- | ------------------- | -------- | ------------------------------------------------------------------ |
+| `config`            | `ApplicationConfig` | Required | The server config the pages are rendered with                      |
+| `url`               | `string`            | Required | The page's URL, absolute, without `/_fragment`                     |
+| `platformProviders` | `StaticProvider[]`  | None     | Providers for the platform injector, such as request-scoped tokens |
+| `timeoutMs`         | `number`            | `10_000` | How long the render may take, in milliseconds                      |
+
+**Returns** the fragment, or `null` when the URL leads to no component. It rejects
+when the render fails or runs out of time. It does not check the host: do that
+before you call it, as in
+[Pass the request to the app](../fragments/routes.md#pass-the-request-to-the-app).
 
 ## Vite
 
@@ -156,22 +321,30 @@ leads to no component. Call it yourself to pass the request on to the app.
 function fragmentsBuild(): Plugin;
 ```
 
-The Vite plugin that compiles one id into the browser bundle and the server
-bundle. The browser names its build with each fragment request, and a server of
-another build answers that it has none. The id is made up for each build; set
-the environment variable `FRAGMENTS_BUILD` to choose it, and when the two
-bundles are built by two processes. The Angular CLI has no such plugin, so
-there nothing is compared: a tab from before a deployment hydrates the new
-build's markup against its old components.
+Compiles one id into the browser bundle and the server bundle:
+
+```ts title="vite.config.ts"
+export default defineConfig({
+  plugins: [ngp(), fragmentsBuild()],
+});
+```
+
+The browser names its build with each fragment request, and a server of another
+build answers that it has none. The id is made up for each build; set the
+environment variable `FRAGMENTS_BUILD` to choose it, and when the two bundles are
+built by two processes. The Angular CLI has no such plugin, so there nothing is
+compared: a tab from before a deployment hydrates the new build's markup against
+its old components.
 
 ## The wire format
 
-`FragmentPayload` is what the server sends, as JSON. `fragmentUrl(url)` is where
-a page URL's fragment is served: behind `FRAGMENT_PREFIX`, `/_fragment`.
-`FRAGMENT_BUILD` is the id the code was built with, `null` without the plugin,
-and `FRAGMENT_BUILD_HEADER` the request header it's sent in.
-
 ```ts
+const FRAGMENT_PREFIX = '/_fragment';
+const FRAGMENT_BUILD_HEADER = 'x-fragment-build';
+const FRAGMENT_BUILD: string | null;
+
+function fragmentUrl(url: string): string;
+
 interface FragmentPayload {
   /** The URL the server's router ended up on: path and query. */
   url: string;
@@ -187,3 +360,10 @@ interface FragmentPayload {
   styles?: string[];
 }
 ```
+
+`FragmentPayload` is what the server sends, as JSON. `fragmentUrl(url)` is where a
+page URL's fragment is served: `fragmentUrl('/trail/3')` is
+`/_fragment/trail/3`. `FRAGMENT_BUILD` is the id the code was built with, `null`
+without the plugin, and `FRAGMENT_BUILD_HEADER` the request header it's sent in.
+All but `fragmentUrl()` are exported by both the browser and the server entry
+point; `fragmentUrl()` by the browser's.

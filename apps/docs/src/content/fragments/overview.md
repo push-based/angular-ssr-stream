@@ -19,6 +19,35 @@ What arrives is one JSON response with the component's HTML, the API answers it
 was made from, its hydration data and its stylesheets. The header, the menu and
 everything else around the outlet are not rendered, not sent and not touched.
 
+## What you write
+
+Your routes go through `fragmentRoutes()`, and the root component shows them in
+`<fragment-outlet />`:
+
+```ts title="src/app/app.config.ts"
+provideRouter(fragmentRoutes(routes));
+```
+
+```angular-html title="src/app/app.html"
+<app-header />
+<main><fragment-outlet /></main>
+```
+
+On the server, one handler in front of the page handler answers the requests for
+fragments:
+
+```ts title="src/worker.ts"
+const fragments = createFragmentHandler({ config, allowedHosts });
+
+export default {
+  fetch: (request, env) => fragments(request) ?? pages.fetch(request, env),
+};
+```
+
+Pages, links and `router.navigate()` stay as they are.
+[Setting it up](setup.md) has the whole files, then there is a page each for
+[the routes](routes.md), [the outlet](outlet.md) and [navigating](navigation.md).
+
 ## What it saves
 
 - **The browser's requests for the page's data.** The server makes them, usually
@@ -55,7 +84,7 @@ everything once the code is loaded, and it is the wrong choice today for a page
 that waits long for one slow part.
 
 The routes are wrapped once, for the whole app, and each link can then
-[say who renders its page](setup.md#choose-per-link), the server or the browser. A
+[say who renders its page](navigation.md#choose-who-renders-a-page), the server or the browser. A
 route for which the server has no fragment is rendered by the browser, as it
 would be without the package, so nothing breaks where it does not apply; see
 [When the browser renders instead](limits.md#when-the-browser-renders-instead).

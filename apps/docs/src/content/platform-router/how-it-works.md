@@ -11,14 +11,20 @@ router's public `RouterOutletContract`, and hydration is Angular's own.
    anything, so the old page stays up. The route's lazy component is loaded at
    the same time.
 3. **The server renders the component**; see [below](#on-the-server).
-4. **The fragment is folded into the page.** The browser adds its hydration
-   data to the page's own, its API answers to transfer state, and the
-   stylesheets it does not have yet to `<head>`.
-5. **`<platform-router-outlet />` puts the HTML in the document** and creates the
+4. **The fragment's API answers go into transfer state**, as soon as it has
+   arrived. The router then runs your routes' own resolvers and resources. Their
+   requests are answered from the fragment, so none reaches the network.
+5. **The rest of the fragment is folded into the page.** The browser adds its
+   hydration data to the page's own, and the stylesheets it does not have yet to
+   `<head>`.
+6. **`<platform-router-outlet />` puts the HTML in the document** and creates the
    component on it. Angular hydrates: the elements are kept, and listeners and
    bindings are attached.
-6. **The component asks for its data**, as it would on any navigation. Each
-   request is answered from the fragment, so none reaches the network.
+7. **The component asks for its data**, as it would on any navigation. Those
+   requests are answered from the fragment too.
+
+The answers are dropped when the page has settled, or when the navigation was
+given up.
 
 If another navigation starts before the fragment is there, the fetch is aborted
 and the new one takes over.

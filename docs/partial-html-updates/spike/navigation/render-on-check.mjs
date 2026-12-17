@@ -29,7 +29,7 @@ const step = async (label, navigate, path, expected) => {
   await sleep(1600);
   const page = await evaluate(`({
     path: location.pathname,
-    pages: document.querySelectorAll('main > :not(fragment-outlet)').length,
+    pages: document.querySelectorAll('main > :not(platform-router-outlet)').length,
     source: document.querySelector('demo-navigation-log li .tag')?.textContent.trim(),
   })`);
   const fetched = requests.filter((url) => url.includes('/_fragment')).length;

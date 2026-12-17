@@ -23,13 +23,13 @@ await chrome.send('Page.addScriptToEvaluateOnNewDocument', {
 });
 const page = () =>
   evaluate(`(() => {
-  const host = document.querySelector('main > :not(fragment-outlet)');
+  const host = document.querySelector('main > :not(platform-router-outlet)');
   const all = host ? [host, ...host.querySelectorAll('*')] : [];
   const status = {};
   for (const el of all) { const s = el.__ngDebugHydrationInfo__?.status ?? 'none'; status[s] = (status[s] ?? 0) + 1; }
   const top = document.querySelector('demo-navigation-log li');
   return {
-    path: location.pathname, host: host?.localName ?? null, pages: document.querySelectorAll('main > :not(fragment-outlet)').length,
+    path: location.pathname, host: host?.localName ?? null, pages: document.querySelectorAll('main > :not(platform-router-outlet)').length,
     h1: document.querySelector('main h1')?.textContent.trim() ?? null,
     elements: all.length, fromFragment: all.filter((el) => el.__fromFragment).length, ${DEV ? 'status,' : ''}
     tags: [...document.querySelectorAll('main .tag')].map((t) => t.textContent.trim()),

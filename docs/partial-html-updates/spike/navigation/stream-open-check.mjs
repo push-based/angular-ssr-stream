@@ -24,7 +24,7 @@ await chrome.send('Page.addScriptToEvaluateOnNewDocument', {
 });
 const page = () =>
   evaluate(`(() => {
-  const hosts = [...document.querySelectorAll('main > :not(fragment-outlet)')];
+  const hosts = [...document.querySelectorAll('main > :not(platform-router-outlet)')];
   const host = hosts[0];
   const all = host ? [host, ...host.querySelectorAll('*')] : [];
   const top = document.querySelector('demo-navigation-log li');

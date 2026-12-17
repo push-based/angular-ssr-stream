@@ -18,6 +18,9 @@ import {
 } from '@angular/core';
 import {
   type ActivatedRouteSnapshot,
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
   PRIMARY_OUTLET,
   type Route,
   RouteConfigLoadEnd,
@@ -180,6 +183,8 @@ interface StagedFragment {
   payload: FragmentPayload;
   loadMs: number;
   decidedBy: RenderOnSource;
+  /** Whether its HTTP answers are in the app's transfer state, to be taken out again. */
+  held: boolean;
 }
 
 /** Reads what the root outlet's `renderOn` says now. */
@@ -222,9 +227,12 @@ function nameTemplatesOfPage(appRef: ApplicationRef): void {
  *  - Angular's text markers are resolved. Angular does that once, for the
  *    whole document, when it bootstraps;
  *  - the rest of the fragment's transfer state, which is the HTTP responses
- *    the server rendered from, is put in the application's, and the HTTP
- *    transfer cache answers again until the application is next stable. The
- *    component then gets its data without asking the network twice.
+ *    the server rendered from, is in the application's by then: `prepare`
+ *    puts it there as soon as the fragment has arrived, and the HTTP transfer
+ *    cache answers again until the application is next stable. The routes'
+ *    own resolvers and resources run after that resolver, and the component is
+ *    created later still, so all three get their data without asking the
+ *    network twice.
  *
  * This is the list a streamed page's chunks already add to, so a fragment's
  * blocks can later be streamed into the same way.
@@ -257,8 +265,8 @@ export class PlatformRouter {
   private viewsChecked = 0;
   private countedTemplates = false;
   private nextBlock = FIRST_FRAGMENT_BLOCK;
-  /** Fragments that are hydrating: the transfer cache answers while there is one. */
-  private hydrating = 0;
+  /** Fragments whose answers are held: the transfer cache answers while there is one. */
+  private holds = 0;
   /** Whether the transfer cache is on because of that, and not of Angular's accord. */
   private cacheKeptOn = false;
   /** Transfer state a fragment brought, to drop once nothing can ask for it. */
@@ -281,12 +289,20 @@ export class PlatformRouter {
     } else if (this.isBrowser) {
       // The router says so for `loadChildren` and for `loadComponent`, and for
       // what a preloading strategy loads as well.
-      const loads = this.router.events.subscribe((event) => {
+      const events = this.router.events.subscribe((event) => {
         if (event instanceof RouteConfigLoadEnd) {
           this.loadedIn.set(event.route, this.router.currentNavigation()?.id ?? 0);
+        } else if (
+          (event instanceof NavigationEnd ||
+            event instanceof NavigationCancel ||
+            event instanceof NavigationError) &&
+          this.staged?.navigation === event.id
+        ) {
+          // Its navigation is over, and no outlet took the fragment.
+          this.abandon();
         }
       });
-      inject(DestroyRef).onDestroy(() => loads.unsubscribe());
+      inject(DestroyRef).onDestroy(() => events.unsubscribe());
     }
   }
 
@@ -309,7 +325,7 @@ export class PlatformRouter {
    * `ofRoutes` is what `platformRoutes()` was told about who renders a page.
    */
   async prepare(state: RouterStateSnapshot, ofRoutes?: RenderOnChoice): Promise<boolean> {
-    this.staged = null;
+    this.abandon();
     // Whatever was being fetched was for a navigation this one replaces.
     this.fetching?.abort();
     this.fetching = null;
@@ -378,8 +394,21 @@ export class PlatformRouter {
       payload,
       loadMs: performance.now() - started,
       decidedBy,
+      held: true,
     };
+    // Now, and not when the outlet takes the fragment: the router runs the
+    // routes' own resolvers after this one, and their resources after those.
+    this.hold(payload);
     return true;
+  }
+
+  /** Gives up a fragment that was fetched and not taken, and what it brought. */
+  private abandon(): void {
+    const staged = this.staged;
+    this.staged = null;
+    if (staged?.held === true) {
+      this.release();
+    }
   }
 
   /**
@@ -464,6 +493,23 @@ export class PlatformRouter {
   adopt(payload: FragmentPayload, component: Type<unknown>): AdoptedFragment | null {
     const staged = this.staged?.payload === payload ? this.staged : null;
     this.staged = null;
+    let adopted: AdoptedFragment | null = null;
+    try {
+      adopted = this.takeIn(payload, component, staged);
+      return adopted;
+    } finally {
+      // Not used after all: what it brought goes when nothing can ask for it any more.
+      if (adopted === null && staged?.held === true) {
+        this.release();
+      }
+    }
+  }
+
+  private takeIn(
+    payload: FragmentPayload,
+    component: Type<unknown>,
+    staged: StagedFragment | null,
+  ): AdoptedFragment | null {
     const report = (hydrated: boolean): void => {
       if (staged === null) {
         return;
@@ -548,21 +594,6 @@ export class PlatformRouter {
 
     this.rewriteMarkup(template.content, base, rename);
 
-    // Whatever else the render left: the responses to its HTTP requests.
-    // `brought` is what was not here before, and is dropped again afterwards.
-    // A key the page already had gets the fragment's value and stays: it is
-    // the page's own (the application's config, say), or Angular's.
-    const brought: string[] = [];
-    for (const [key, value] of Object.entries(payload.state)) {
-      if (key !== NGH.dataKey && key !== NGH.deferKey) {
-        const stateKey = makeStateKey<unknown>(key);
-        if (!this.transferState.hasKey(stateKey)) {
-          brought.push(key);
-        }
-        this.transferState.set(stateKey, value);
-      }
-    }
-
     this.addStyles(payload.styles ?? []);
 
     // Event replay, where it is still going: a click on a block that has not
@@ -573,13 +604,16 @@ export class PlatformRouter {
     }
 
     // Before the component exists: it may ask for its data as it is created.
-    this.answerFromState(brought);
+    // `prepare` has done it for a fragment it fetched.
+    if (staged?.held !== true) {
+      this.hold(payload);
+    }
 
     return {
       host,
       settle: (hydrated) => {
         report(hydrated);
-        this.dropStateWhenStable();
+        this.release();
       },
     };
   }
@@ -733,31 +767,45 @@ export class PlatformRouter {
   }
 
   /**
-   * Turns Angular's HTTP transfer cache back on, so the fragment's component
-   * gets the responses the fragment brought and does not fetch them again.
-   * Angular turned the cache off when the page was first stable.
+   * Puts what the fragment's render left in its transfer state, apart from
+   * hydration data, into the application's: the responses to its HTTP
+   * requests, mostly. Then turns Angular's HTTP transfer cache back on, so
+   * whoever asks for one of them gets it from there and not from the network:
+   * a resolver, a route's resource, the fragment's component. Angular turned
+   * the cache off when the page was first stable.
+   *
+   * What was not here before is dropped again by `release`. A key the page
+   * already had gets the fragment's value and stays: it is the page's own (the
+   * application's config, say), or Angular's.
    */
-  private answerFromState(brought: string[]): void {
-    for (const key of brought) {
-      this.broughtState.add(key);
+  private hold(payload: FragmentPayload): void {
+    for (const [key, value] of Object.entries(payload.state)) {
+      if (key !== NGH.dataKey && key !== NGH.deferKey) {
+        const stateKey = makeStateKey<unknown>(key);
+        if (!this.transferState.hasKey(stateKey)) {
+          this.broughtState.add(key);
+        }
+        this.transferState.set(stateKey, value);
+      }
     }
     const cache = this.transferCache;
     if (cache !== null && !cache.isCacheActive) {
       cache.isCacheActive = true;
       this.cacheKeptOn = true;
     }
-    this.hydrating++;
+    this.holds++;
   }
 
   /**
    * Turns it off again once the application is next stable, which is when the
-   * component has made the requests it starts with, and drops the fragment's
-   * responses. The cache would otherwise answer from them again the next time
-   * it is on, however old they are by then.
+   * navigation is over and the component has made the requests it starts
+   * with, and drops the fragment's responses. The cache would otherwise answer
+   * from them again the next time it is on, however old they are by then.
+   * Once for every `hold`.
    */
-  private dropStateWhenStable(): void {
+  private release(): void {
     void this.appRef.whenStable().then(() => {
-      if (--this.hydrating > 0) {
+      if (--this.holds > 0) {
         return;
       }
       for (const key of this.broughtState) {

@@ -17,6 +17,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-node@next expres
 npm install -D @types/node @types/express @types/compression
 ```
 
+<!-- include ../_shared/not-released.md app=express task=dev -->
+
 ## 2. The browser config
 
 <!-- include ../_shared/browser-config.md -->
@@ -25,7 +27,11 @@ npm install -D @types/node @types/express @types/compression
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 ```ts title="src/server.ts"
 import { fileURLToPath } from 'node:url';
@@ -162,7 +168,7 @@ trace whenever `NODE_ENV` isn't `production`. An error after the
 first byte can't change the response any more: the handler cuts the
 connection, and the error doesn't reach `next()`.
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { angularStreamNode } from '@push-based/ngstream-node/vite';
@@ -195,7 +201,7 @@ sees it, so the API answers in dev as it does in production. `'/api'` matches
 `/api` and `/api/hello`, not `/api.json`; list one prefix for each your API
 routes use. In a build the plugin does nothing.
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -213,7 +219,7 @@ a route that picks pages by their path, such as `app.get('/admin',
 requireLogin)`, only matches in production. Middleware that has to run for some pages in dev too
 can be mounted without a path and read `req.originalUrl`.
 
-## 7. Build and run
+## 8. Build and run
 
 ```json title="package.json"
 {
@@ -235,7 +241,7 @@ Vite left out of the bundle, so run it where the app's `node_modules` are, or
 install the production dependencies next to `dist/` in your image. Angular is
 bundled.
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
@@ -294,13 +300,9 @@ app.use(
 );
 ```
 
-## 9. Behind a proxy
+## 10. Behind a proxy
 
 A proxy or a CDN in front of Express can hold the response back as well. The
 handler sends `X-Accel-Buffering: no` for Nginx; for the rest, read
 [Streaming through proxies](../guides/streaming-through-proxies.md), and run
 the check above against each hop.
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->

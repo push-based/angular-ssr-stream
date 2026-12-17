@@ -22,6 +22,8 @@ npm install @push-based/ngstream-core@next
 npm install -D @types/node vercel
 ```
 
+<!-- include ../_shared/not-released.md app=vercel task=dev -->
+
 ## 2. The browser config
 
 <!-- include ../_shared/browser-config.md -->
@@ -30,7 +32,11 @@ npm install -D @types/node vercel
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The function
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The function
 
 ```ts title="src/function.ts"
 import { readFile } from 'node:fs/promises';
@@ -66,7 +72,7 @@ the function, and the function reads it once per instance.
 Each preview deployment has its own `*.vercel.app` hostname; `'*.vercel.app'`
 admits all of them, and the example lists that.
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -167,7 +173,7 @@ Vercel would serve it for `/` before the function ever saw the request.
 
 Add `.vercel/` to `.gitignore`.
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -176,7 +182,7 @@ vite dev   # http://localhost:5173
 `vite dev` serves the app client-side, without a server render, and Angular
 logs NG0505 because there is no hydration data. Nothing streams until the build.
 
-## 7. Build and deploy
+## 8. Build and deploy
 
 Create a Vercel project for the app (in a monorepo, set its Root Directory to
 the app's folder). Vercel runs the app's `build` script, finds the
@@ -188,15 +194,11 @@ vercel build             # runs the build script; .vercel/output is the result
 vercel deploy --prebuilt # uploads .vercel/output
 ```
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 Against the deployment's address:
 
 <!-- include ../_shared/check-it-streams.md url=https://my-app.vercel.app/ -->
-
-## 9. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## The Edge runtime
 

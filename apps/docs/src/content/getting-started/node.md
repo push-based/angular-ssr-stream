@@ -15,6 +15,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-node@next
 npm install -D @types/node
 ```
 
+<!-- include ../_shared/not-released.md app=node task=dev -->
+
 ## 2. The browser config
 
 <!-- include ../_shared/browser-config.md -->
@@ -23,7 +25,11 @@ npm install -D @types/node
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 ```ts title="src/server.ts"
 import { createServer } from 'node:http';
@@ -78,7 +84,7 @@ the app rather than the handler then; see
 The whole Express setup, with `express.static()`, API routes and
 `compression`, is on [Express](express.md).
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { angularStreamNode } from '@push-based/ngstream-node/vite';
@@ -105,7 +111,7 @@ streams as it does in production. List it before ngp, or the dev server
 refuses to start: ngp's own dev SSR would otherwise answer page requests first,
 and call the handler the wrong way. In a build the plugin does nothing.
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -115,7 +121,7 @@ The dev server serves the sources, and every page is rendered by your handler
 and streamed. `import.meta.env.PROD` is `false` there, so `src/server.ts`
 doesn't start a server of its own.
 
-## 7. Build and run
+## 8. Build and run
 
 ```json title="package.json"
 {
@@ -136,20 +142,16 @@ node dist/server/server.js      # http://localhost:3000, or $PORT
 bundle, so run it where the app's `node_modules` are, or install the
 production dependencies next to `dist/` in your image. Angular is bundled.
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 Before you put anything in front of the server:
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
-## 9. Behind a proxy
+## 10. Behind a proxy
 
 A proxy, a CDN or compression middleware can hold the response back until it
 is complete, and the page then arrives all at once. The handler sends
 `X-Accel-Buffering: no` for Nginx, and calls `res.flush()` after each chunk for
 `compression`; for the rest, read
 [Streaming through proxies](../guides/streaming-through-proxies.md).
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->

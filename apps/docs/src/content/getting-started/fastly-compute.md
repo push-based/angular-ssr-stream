@@ -23,6 +23,8 @@ npm install @push-based/ngstream-core@next @fastly/compute-js-static-publish
 npm install -D @fastly/js-compute
 ```
 
+<!-- include ../_shared/not-released.md app=fastly task=build -->
+
 `@fastly/js-compute` compiles the server bundle to Wasm (`js-compute-runtime`)
 and has the types of the `fastly:*` modules. The static publisher is bundled
 into the server, and its CLI uploads the built files. Running the app locally
@@ -38,7 +40,11 @@ it doesn't.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server entry
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server entry
 
 There is no adapter package for Compute: the entry calls the core's
 `createStreamingHandler()` and supplies the template itself.
@@ -199,7 +205,7 @@ Four things here are for Compute:
   complete either way. `event.waitUntil()` keeps the instance for
   that one more task.
 - **The template**: with `spaFile: false` and `notFoundPageFile: false`
-  (step 6), `serveRequest()` returns `null` for every path without a file, so
+  (step 7), `serveRequest()` returns `null` for every path without a file, so
   those go to the renderer, and a missing file under `/assets/` gets a `404`
   instead of a page. `index.html` is published with the other files, and the
   static publisher would serve it as is at `/index.html`, so the entry sends
@@ -223,7 +229,7 @@ module. `js-compute-runtime` runs the module once at build time to snapshot it,
 and Compute APIs throw there. `PublisherServer.fromStaticPublishRc()` only opens
 its store when a request comes in.
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { ngp } from '@push-based/vite-plugin-ngp';
@@ -263,7 +269,7 @@ dependencies import Node's `buffer` and the bundle doesn't compile.
 The server imports `static-publish.rc.js`, so the app's `tsconfig.app.json`
 needs `"allowJs": true` (and `"noEmit": true`) with that file in `include`.
 
-## 6. The static publisher
+## 7. The static publisher
 
 Two files next to `package.json`. The first names the KV Store, and is compiled
 into the server:
@@ -304,9 +310,9 @@ export default config;
 
 The example uses the static publisher 8.0.2. Its 8.1 releases can also store a
 file without serving it (`hiddenItems`), which would keep the template out of
-the served files; the routing in step 4 does the same job with 8.0.
+the served files; the routing in step 5 does the same job with 8.0.
 
-## 7. `fastly.toml`
+## 8. `fastly.toml`
 
 ```toml title="fastly.toml"
 language = "javascript"
@@ -326,13 +332,13 @@ example-content = { file = "./static-publisher/kvstore.json", format = "json" }
 static publisher writes locally. `[setup.kv_stores]` creates the real one on the
 first deploy. Add `bin/`, `pkg/` and `static-publisher/` to `.gitignore`.
 
-## 8. Develop
+## 9. Develop
 
 There is no dev server that runs the server side: `vite dev` alone serves the
 app client-side, without SSR, and Angular logs NG0505 as there is no hydration
 data. To see it stream, build it and run it in Viceroy.
 
-## 9. Build and run it locally
+## 10. Build and run it locally
 
 The scripts in `package.json`:
 
@@ -357,13 +363,13 @@ npm start              # http://127.0.0.1:7676
 `compile` takes about 7 seconds. Publish the content again after each build,
 because the file names change, and restart Viceroy after a publish.
 
-## 10. Check that it streams
+## 11. Check that it streams
 
 With Viceroy running:
 
 <!-- include ../_shared/check-it-streams.md url=http://127.0.0.1:7676/ -->
 
-## 11. Deploy
+## 12. Deploy
 
 > [!WARNING]
 > Unverified: no real deployment has been made. These are the steps from
@@ -384,10 +390,6 @@ KV Store, which is why it comes first then. `publish-content` uploads
 them the other way round, the content first: the new server expects the new
 file names. Then check the service's `*.edgecompute.app` address the same way
 as Viceroy.
-
-## 12. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Limits
 

@@ -23,6 +23,8 @@ npm install @push-based/ngstream-core@next hono @hono/node-server
 npm install -D @hono/vite-dev-server @types/node
 ```
 
+<!-- include ../_shared/not-released.md app=hono task=dev -->
+
 ### 2. The browser config
 
 <!-- include ../_shared/browser-config.md -->
@@ -31,7 +33,11 @@ npm install -D @hono/vite-dev-server @types/node
 
 <!-- include ../_shared/server-config.md -->
 
-### 4. The server
+### 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+### 5. The server
 
 ```ts title="src/server.ts"
 import { readFile } from 'node:fs/promises';
@@ -111,7 +117,7 @@ their place would fail to load as a script.
 
 <!-- include ../_shared/event-replay.md -->
 
-### 5. Vite
+### 6. Vite
 
 ```ts title="vite.config.ts"
 import devServer from '@hono/vite-dev-server';
@@ -138,7 +144,7 @@ hands it every request Vite doesn't serve itself, with the dev server as
 `c.env.vite`. The template then comes from `transformIndexHtml`, which already
 adds Vite's client, so `injectClientScript` stays off.
 
-### 6. Develop
+### 7. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -147,7 +153,7 @@ vite dev   # http://localhost:5173
 The page streams in dev as it does in production, and the API answers from
 the same app.
 
-### 7. Build and run
+### 8. Build and run
 
 ```bash
 vite build                  # client to dist/client, server to dist/server
@@ -159,13 +165,9 @@ any working directory. Deploy `dist` with `node_modules`: the server bundle
 includes Angular, and imports the rest of its dependencies, Hono among them,
 from there.
 
-### 8. Check that it streams
+### 9. Check that it streams
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
-
-### 9. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Middleware that buffers
 

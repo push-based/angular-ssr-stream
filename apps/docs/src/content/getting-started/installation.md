@@ -4,7 +4,7 @@ Three questions decide what to install:
 2. **Where does it run?** That picks the adapter, if it needs one, and the
    setup page to follow.
 3. **What do you want from it?** Streaming is in the core. The platform router
-   is one package more, for later. The [server render cache](../caching/overview.md) is
+   is one package more, and works without the rest. The [server render cache](../caching/overview.md) is
    in development and has nothing to install.
 
 ## Requirements
@@ -115,14 +115,14 @@ few lines around it.
 
 ### The platform router, if you want it
 
-Add it once pages stream. It is experimental, needs Angular 21.2.13 or later,
-or 22, and is not tied to a runtime:
+It works with pages that stream and with pages that do not, on any server, and needs
+no adapter. It is experimental, and needs Angular 21.2.13 or later, or 22:
 
 ```bash
 npm install @push-based/ngstream-platform-router@next
 ```
 
-[Setting it up](../platform-router/setup.md) has the three changes it takes.
+[Setting it up](../platform-router/setup.md) has the changes it takes.
 
 ### Versions
 

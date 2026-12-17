@@ -76,7 +76,7 @@ it.
   `BROTLI_OPERATION_FLUSH` for `br` and `ZSTD_e_flush` for `zstd`. Version
   5.3 prefers zstd, which Chrome asks for, so leave none out. The setup, and
   the timings with and without it, are in
-  [Koa](../getting-started/koa.md#9-compression).
+  [Koa](../getting-started/koa.md#10-compression).
 - **Other middleware built on Node's `zlib`** (`@fastify/compress` and
   others) has to flush after each write as well. zlib does that when the
   stream is created with `flush: zlib.constants.Z_SYNC_FLUSH` (Brotli:

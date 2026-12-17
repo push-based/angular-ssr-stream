@@ -20,6 +20,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-nitro@next unsto
 npm install -D nitro@3.0.261103-rc
 ```
 
+<!-- include ../_shared/not-released.md app=nitro task=dev -->
+
 `unstorage` is what Nitro reads server assets through; the handler reads the
 template that way.
 
@@ -31,7 +33,11 @@ template that way.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The handler
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The handler
 
 ```ts title="src/server.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
@@ -63,7 +69,7 @@ file, `/nope.png` included, is rendered as a page.
 
 <!-- include ../_shared/event-replay.md -->
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { streamingTemplate } from '@push-based/ngstream-nitro/vite';
@@ -92,7 +98,7 @@ server asset, which Nitro bundles into the server for every preset. In
 `vite dev` it gives the handler the `index.html` Vite serves, with Vite's dev
 transforms, so SSR behaves as it does in production.
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 vite dev   # http://localhost:3000
@@ -100,7 +106,7 @@ vite dev   # http://localhost:3000
 
 Pages are rendered by the handler and stream as they do in production.
 
-## 7. Build and run
+## 8. Build and run
 
 ```bash
 vite build                        # node-server preset, to .output/
@@ -111,11 +117,11 @@ node .output/server/index.mjs     # http://localhost:3000
 `.output/server`. The `node-server` output is self-contained: copy `.output`
 anywhere Node runs. `vite preview` serves it too.
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
-## 9. Deploy with a preset
+## 10. Deploy with a preset
 
 The preset decides what `vite build` writes. Set it with `NITRO_PRESET`, or
 `preset` in the Nitro options:
@@ -130,10 +136,6 @@ On Vercel and Netlify there is nothing to set: Nitro sees it is building there
 and picks the preset itself, so a build command of `vite build` is enough.
 [Nitro's deploy docs](https://nitro.build/deploy) cover each provider. Run
 the check above against the deployment, too.
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Presets we checked
 

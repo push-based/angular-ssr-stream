@@ -17,6 +17,8 @@ npm install fastify @fastify/static @fastify/compress
 npm install -D @types/node
 ```
 
+<!-- include ../_shared/not-released.md app=fastify task=dev -->
+
 The Node adapter is for `vite dev`, through its Vite plugin.
 
 ## 2. The browser config
@@ -27,7 +29,11 @@ The Node adapter is for `vite dev`, through its Vite plugin.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 ```ts title="src/server.ts"
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -128,9 +134,9 @@ Behind a proxy that rewrites the host, see
 [`trustProxy`](../reference/fastify.md#angularstream).
 
 `@fastify/compress` has to be registered before the plugin, and needs
-`flushOnIdle: true`; see [9. Compression](#9-compression).
+`flushOnIdle: true`; see [Compression](#10-compression).
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { angularStreamNode } from '@push-based/ngstream-node/vite';
@@ -169,7 +175,7 @@ the dev template on it. It restores `req.url` first: Vite has rewritten it to
 port of its own, and `@fastify/static` isn't registered: Vite serves the
 browser files.
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -188,7 +194,7 @@ An API outside `/api` needs its own prefix in `routes`. To check a page with
 curl -sN -H 'Accept: text/html' http://localhost:5173/
 ```
 
-## 7. Build and run
+## 8. Build and run
 
 ```json title="package.json"
 {
@@ -214,13 +220,13 @@ your image. Angular is bundled.
 default. In a container, or anywhere the server must be reached from another
 machine, listen on every interface with `app.listen({ port, host: '0.0.0.0' })`.
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 Before you put anything in front of the server:
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
-## 9. Compression
+## 10. Compression
 
 `@fastify/compress` compresses a page in an `onSend` hook, and by default
 holds the compressed output until the page is complete. With
@@ -254,7 +260,7 @@ app.register(angularStream, {
 
 Scripts, styles and API responses are still compressed.
 
-## 10. Behind a proxy
+## 11. Behind a proxy
 
 A proxy or a CDN can hold the response back until it is complete, and the page
 then arrives all at once. The plugin sends `X-Accel-Buffering: no` for Nginx;
@@ -265,7 +271,3 @@ If you set Fastify's `handlerTimeout`, it limits the whole streamed response,
 not just the time to the shell: when it runs out mid-page, Fastify cuts the
 connection. Give the page route a longer one with
 `route: { handlerTimeout: 30_000 }`.
-
-## 11. Stream something
-
-<!-- include ../_shared/stream-something.md -->

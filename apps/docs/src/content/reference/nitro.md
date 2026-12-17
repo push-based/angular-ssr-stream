@@ -35,7 +35,7 @@ interface StreamingAppOptions {
 ```
 
 An h3 event handler that streams the application: the core's
-[`createStreamingHandler()`](core.md#createstreaminghandler), given the event's
+[`createStreamingHandler()`](../api/create-streaming-handler.md), given the event's
 web `Request` (`event.req`), with the template read from Nitro's server assets.
 Export it from the file Nitro's `serverEntry` names:
 

@@ -27,7 +27,7 @@ interface StreamingAppOptions {
 ```
 
 A Worker `fetch` handler that streams the application: the core's
-[`createStreamingHandler()`](core.md#createstreaminghandler), with the template
+[`createStreamingHandler()`](../api/create-streaming-handler.md), with the template
 fetched as `/index.html` through the `ASSETS` binding. Export it as the
 Worker's default export:
 
@@ -44,7 +44,7 @@ export default createStreamingWorker({
 
 The built `index.html` has no event dispatch contract, so pass
 `eventDispatchContract` for `withEventReplay()`; see
-[`createStreamingHandler()`](core.md#createstreaminghandler).
+[`createStreamingHandler()`](../api/create-streaming-handler.md).
 
 Set `assets.html_handling` to `"none"` in `wrangler.jsonc`, so that static
 assets are served before a request reaches the Worker and every navigation

@@ -19,6 +19,8 @@ npm install @push-based/ngstream-core@next
 npx jsr add @std/http
 ```
 
+<!-- include ../_shared/not-released.md app=deno task=build -->
+
 `@std/http` comes from JSR. pnpm (10.9 and later) and Yarn take a `jsr:`
 version directly instead: `pnpm add @std/http@jsr:^1.1.4`.
 
@@ -30,7 +32,11 @@ version directly instead: `pnpm add @std/http@jsr:^1.1.4`.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 ```ts title="src/server.ts"
 import { createStreamingHandler } from '@push-based/ngstream-core/server';
@@ -90,7 +96,7 @@ folder, not to the working directory. Deno's `--allow-read` path is resolved
 against the working directory, though, so it has to point at `dist` from
 wherever the server is started.
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { ngp } from '@push-based/vite-plugin-ngp';
@@ -139,7 +145,7 @@ declare namespace Deno {
 and add `deno.d.ts` to `include` in `tsconfig.app.json`. Deno itself has the
 full declarations (`deno types`).
 
-## 6. Build and run
+## 7. Build and run
 
 ```bash
 vite build
@@ -149,11 +155,11 @@ deno run --allow-net --allow-read=dist dist/server/server.js
 The server listens on port 8000. It needs to read `dist` and to listen, and no
 other permission.
 
-## 7. Check that it streams
+## 8. Check that it streams
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:8000/ -->
 
-## 8. Develop
+## 9. Develop
 
 There is no dev server that renders in Deno: `vite dev` renders on Node. Rebuild
 on every change instead, and let Deno restart on every new build:
@@ -166,10 +172,6 @@ deno run --watch=dist/ --allow-net --allow-read=dist dist/server/server.js
 `--watch=dist/` restarts on the template and the browser build too, not only on
 the server bundle's own modules. There is no hot module replacement, and the
 build is a production build, so Angular's dev-mode hydration checks are off.
-
-## 9. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Deno Deploy
 

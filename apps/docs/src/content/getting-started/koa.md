@@ -19,6 +19,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-node@next koa ko
 npm install -D @types/node @types/koa @types/koa-static
 ```
 
+<!-- include ../_shared/not-released.md app=koa task=dev -->
+
 `koa-compress` 5.2 and later ship their own types.
 
 ## 2. The browser config
@@ -29,7 +31,11 @@ npm install -D @types/node @types/koa @types/koa-static
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 ```ts title="src/server.ts"
 import type { IncomingMessage } from 'node:http';
@@ -184,7 +190,7 @@ stays in charge of the response:
 
 - A logger or any other middleware around `page` sees the real status.
 - `koa-compress` compresses the stream, and flushes each chunk with the
-  options above (see [Compression](#9-compression)).
+  options above (see [Compression](#10-compression)).
 - An error thrown before the response starts goes through Koa's error
   handling, and your own `try`/`catch` middleware if you have one: a
   `BadRequestError` becomes a `400`, anything else a `500`.
@@ -223,7 +229,7 @@ too, and after the API routes, so a file can't shadow one. A missing file
 under `/assets/`, such as an old hashed chunk after a deploy, gets a `404`;
 any other path that isn't a file falls through to `page` and is rendered.
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { angularStreamNode } from '@push-based/ngstream-node/vite';
@@ -258,7 +264,7 @@ header, before Vite sees it, so `/api/hello` answers in dev as it does in
 production. It matches `/api` and `/api/hello`, not `/api.json`; list one
 prefix for each your API uses.
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -269,7 +275,7 @@ and any other middleware in front of `page`, and `/api/hello` is answered by
 the same app. `import.meta.env.PROD` is `false` there, so `src/server.ts`
 neither mounts `koa-static` nor starts a server of its own.
 
-## 7. Build and run
+## 8. Build and run
 
 ```json title="package.json"
 {
@@ -291,13 +297,13 @@ leaves out of the bundle, so run it where the app's `node_modules` are, or
 install the production dependencies next to `dist/` in your image. Angular is
 bundled.
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 Before you put anything in front of the server:
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
-## 9. Compression
+## 10. Compression
 
 `koa-compress` passes the body through a zlib stream, and a zlib stream holds
 its output until it has enough to compress well. For a page, that is all of
@@ -331,7 +337,7 @@ pages in Node at all: set `ctx.compress = false` in `page` and leave it to the
 proxy in front. See
 [Compression middleware](../guides/streaming-through-proxies.md#compression-middleware).
 
-## 10. Behind a proxy
+## 11. Behind a proxy
 
 A proxy or a CDN can hold the response back until it is complete, and the
 page then arrives all at once. `page` sends `X-Accel-Buffering: no` for Nginx;
@@ -343,7 +349,3 @@ Behind a proxy that rewrites the host or ends TLS, pass
 `X-Forwarded-Host` and `X-Forwarded-Proto`, and list the public host in
 `allowedHosts`. Koa's own `app.proxy` only changes what `ctx.host` and
 `ctx.protocol` say; the renderer doesn't read those.
-
-## 11. Stream something
-
-<!-- include ../_shared/stream-something.md -->

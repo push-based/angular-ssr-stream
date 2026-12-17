@@ -15,7 +15,7 @@ and nothing in it is an npm dependency of the app, which CDK or SST would add.
 > [!IMPORTANT]
 > This setup has not been deployed. Everything on this page was built and run
 > locally, through a stand-in for the Lambda runtime and the Function URL (see
-> [Check that it streams](#9-check-that-it-streams)). Nothing was checked
+> [Check that it streams](#10-check-that-it-streams)). Nothing was checked
 > against a real AWS account. That includes CloudFront, which AWS doesn't
 > document as streaming either way.
 
@@ -30,6 +30,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-aws-lambda@next
 npm install -D @types/node
 ```
 
+<!-- include ../_shared/not-released.md app=aws-lambda task=build -->
+
 The adapter needs neither the AWS SDK nor `@types/aws-lambda`. Deploying takes
 the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html)
 and the AWS CLI, installed on their own.
@@ -42,7 +44,11 @@ and the AWS CLI, installed on their own.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The handler
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The handler
 
 ```ts title="src/lambda.ts"
 import { join } from 'node:path';
@@ -79,7 +85,7 @@ region the function is deployed to, whichever that is.
 
 <!-- include ../_shared/event-replay.md -->
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { ngp } from '@push-based/vite-plugin-ngp';
@@ -119,7 +125,7 @@ ngp's own `ssr` option stays off. It builds a `render(url, document)` entry,
 not a Lambda handler. ngp still compiles `src/lambda.ts` with its server
 compiler, since it's listed in `entries`.
 
-## 6. The function, CloudFront and S3
+## 7. The function, CloudFront and S3
 
 The whole template is
 [`apps/examples/aws-lambda/template.yaml`](../../../../../apps/examples/aws-lambda/template.yaml).
@@ -172,14 +178,14 @@ these patterns: Vite's hashed files under `assets/*`, plus `*.ico`, `*.svg` and
 other files. Everything that doesn't match goes to the function, which renders
 it as a page.
 
-## 7. Develop
+## 8. Develop
 
 `vite dev` serves the app client-side, without the function: Angular renders it
 in the browser and logs NG0505, as there is no hydration data. To see it stream
 before a deploy, run the built function through the stand-in in
-[Check that it streams](#9-check-that-it-streams).
+[Check that it streams](#10-check-that-it-streams).
 
-## 8. Build and deploy
+## 9. Build and deploy
 
 ```bash
 vite build                                   # client to dist/client, handler to dist/server
@@ -195,7 +201,7 @@ template, which only the function reads.
 > These commands were not run. The template passes `cfn-lint` with the SAM
 > translator, but it has never been deployed.
 
-## 9. Check that it streams
+## 10. Check that it streams
 
 Neither SAM local nor the Runtime Interface Emulator streams a response. The
 example has its own stand-in instead,
@@ -220,10 +226,6 @@ node scripts/serve.ts   # the built function behind a local Function URL, http:/
 After a deploy, run it against the Function URL first and then the CloudFront
 URL (`SiteUrl`). If the Function URL streams and CloudFront doesn't, the
 buffering is in CloudFront.
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Which AWS setups stream
 

@@ -22,7 +22,7 @@ import { filter } from 'rxjs';
 // `?no-inline`: Vite would inline an asset this small as a data: URI, which NgOptimizedImage rejects.
 import logo from '@ngstream/press-kit/symbol/ngstream-symbol.svg?no-inline';
 import pushBased from '@ngstream/design-system/pushbased-logo.svg?no-inline';
-import { ALL_PAGES, DOCS, type DocSection } from './docs/nav';
+import { ALL_PAGES, DOCS, type DocSection, entryOf } from './docs/nav';
 import { DEMO, FRAGMENTS_DEMO, MOVIES, PUSH_BASED, REPO } from './links';
 import { trackPageHead } from './page-head';
 import { DocsSearch } from './search/search';
@@ -41,6 +41,7 @@ import { DocsSearch } from './search/search';
         </a>
         <docs-search />
         <nav class="top-nav text-link-mono" aria-label="Site">
+          <a class="top-link" routerLink="/docs/getting-started/introduction">Docs</a>
           <a class="top-link" [href]="demo">Demo</a>
           <a class="icon-btn" [href]="repo" aria-label="NgStream on GitHub">
             <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
@@ -72,25 +73,30 @@ import { DocsSearch } from './search/search';
           <span class="visually-hidden">Menu</span>
         </button>
       </div>
-      <!-- The areas of the docs. Below 900px they are the sections of the menu. -->
-      <nav class="areas" aria-label="Areas of the docs">
-        <ul>
-          @for (section of docs; track section.id) {
-            <li>
-              <a
-                [routerLink]="firstPage(section)"
-                [class.active]="section === currentSection()"
-                [attr.aria-current]="section === currentSection() ? 'true' : null"
-              >
-                {{ section.title }}
-                @if (section.status; as status) {
-                  <span class="status">{{ status }}</span>
-                }
-              </a>
-            </li>
-          }
-        </ul>
-      </nav>
+      @if (currentSection()) {
+        <!--
+        The areas of the docs, once the reader is in one: the home page is the pitch.
+        Below 900px they are the sections of the menu.
+      -->
+        <nav class="areas" aria-label="Areas of the docs">
+          <ul>
+            @for (section of docs; track section.id) {
+              <li>
+                <a
+                  [routerLink]="entryOf(section)"
+                  [class.active]="section === currentSection()"
+                  [attr.aria-current]="section === currentSection() ? 'true' : null"
+                >
+                  {{ section.title }}
+                  @if (section.status; as status) {
+                    <span class="status">{{ status }}</span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+      }
     </header>
     <div class="shell" [class.shell--wide]="!currentSection()">
       @if (menuOpen()) {
@@ -172,11 +178,9 @@ import { DocsSearch } from './search/search';
           <div class="bottom-docs">
             <p class="bottom-title text-subtitle" id="footer-docs">Docs</p>
             <ul aria-labelledby="footer-docs">
-              @for (section of footerSections; track section.title) {
+              @for (section of docs; track section.id) {
                 <li>
-                  <a [routerLink]="section.link" [fragment]="section.fragment">{{
-                    section.title
-                  }}</a>
+                  <a [routerLink]="entryOf(section)">{{ section.title }}</a>
                 </li>
               }
             </ul>
@@ -228,17 +232,7 @@ export class App {
   protected readonly repo = REPO;
   protected readonly issues = REPO + '/issues';
 
-  /**
-   * The footer's way into each area: its first page, or, for the runtimes, the
-   * choice between them on the home page.
-   */
-  protected readonly footerSections = DOCS.map((section) =>
-    section.id === 'runtimes'
-      ? { title: section.title, link: ['/'], fragment: 'home-runtimes' }
-      : { title: section.title, link: firstPage(section), fragment: undefined },
-  );
-
-  protected readonly firstPage = firstPage;
+  protected readonly entryOf = entryOf;
 
   /** The sidebar as a menu over the page, below `MENU_BREAKPOINT`. */
   protected readonly menuOpen = signal(false);
@@ -384,12 +378,6 @@ export class App {
 function sectionOf(path: string): DocSection | undefined {
   const page = path.replace(/^\//, '').split(/[?#]/)[0];
   return ALL_PAGES.find((other) => other.path === page)?.section;
-}
-
-/** The link into an area: to its first page. */
-function firstPage(section: DocSection): string[] {
-  const { dir, slug } = section.groups[0].pages[0];
-  return ['/docs', dir, slug];
 }
 
 /** Up to this width the sidebar is a menu; `styles.css` uses the same number. */

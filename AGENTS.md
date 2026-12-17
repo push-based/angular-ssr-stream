@@ -225,8 +225,8 @@ together; the short version:
   `apps/docs/README.md` for the Markdown extras and how links work. The docs
   are static: `vp build` plus `scripts/prerender.ts`, no Worker, so nothing
   there may depend on a request.
-  The docs' home page is the exception to "the docs explain": its first screen
-  is the hook. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and how it
+  The docs' home page is the exception to "the docs explain": it is
+  the pitch, and the areas behind it hold everything else. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and how it
   gets there: Angular works in whole pages and the toolkit in parts, at three
   moments: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (fragments) and the next
   visitor (server render cache, likewise its name; "caching" stays in the URLs). The README, the introduction, the footer, `page-head.ts` and
@@ -241,18 +241,10 @@ together; the short version:
   the same one is reused whole, the other is rendered again. The
   marks are symbols: no words in them, the logo's gradient for what the feature
   is about and grey for the rest, played once and again when pointed at. What
-  happens in detail is drawn in the sections. Then each has a section in the same order:
-  what gets faster, the difference drawn, what it takes (code; for caching, which
-  cannot be installed, the prototype's numbers), its limits and the links on. The smaller things the packages do for speed follow (`KIT`: only what they do
-  today, each linking to the page that says more), and it ends on the choice of a
-  runtime. A feature's status there comes from `nav.ts`,
-  and the caching numbers are the ones in `caching/overview.md`. The contents
-  are not repeated on it: they are in the tabs and the footer.
-  The streaming section's drawing, `src/app/home-race.ts`, is the `race` figure
-  in two lanes with the same parts in the same order and the same made-up times.
-  It adds hydration, in the colours of the other figures (`figures/mock.css`):
-  each part is hydrated half a second after it lands, the whole page at once when
-  it is sent whole, a part at a time when it is streamed. Keep the two in step.
+  happens in detail is drawn in the areas, where the cards lead. Then come the
+  servers and platforms it runs on, with their logos, and that is all: no code,
+  numbers, limits or further drawings on it, and not the areas' tabs either. A
+  feature's status on its card comes from `nav.ts`.
 - **Styles (demo and docs)**: both use the PushBased design system in
   `libs/design-system/` (read its `README.md`). Use its tokens and the
   `.pb-*` component classes and `.text-*` type styles; never hard-code colours,

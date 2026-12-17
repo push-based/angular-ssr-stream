@@ -55,8 +55,7 @@ const STRATEGIES: Strategy[] = [
 /**
  * The `race` figure: the same page sent three ways, on one clock. A drawing,
  * not a measurement: the times are fixed above, and nothing here makes a
- * request. The home page (`home-race.ts`) plays the first and the last
- * lane with the same times; keep the two in step.
+ * request.
  *
  * It starts part way through, so the picture says something in the prerendered
  * page, before anyone presses play and with JavaScript off.

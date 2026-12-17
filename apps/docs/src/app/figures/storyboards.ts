@@ -123,8 +123,7 @@ const RESPONSE: Moment = {
   imports: [PageSketch],
 })
 export class RenderCache {
-  protected readonly note =
-    'A drawing of the idea. The prototype works this way; there is no package yet.';
+  protected readonly note = 'A drawing of the order things happen in, not of how long they take.';
   protected readonly lanes: readonly Lane[] = [
     {
       name: 'The first request',

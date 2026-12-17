@@ -3,11 +3,11 @@ Angular can render a page on the server and hydrate it in the browser, but it
 does so once, for the first page a visitor opens, and it sends that page whole.
 The toolkit works on the parts of a page instead, at three moments:
 
-| When                 | Angular on its own                                                       | With these packages                                                                                                           | Where it stands                                              |
-| -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| **The first load**   | The server waits for every request the page makes, then sends the page   | [Out-of-order streaming](#out-of-order-streaming): the page goes out at once, and each slow part follows in the same response | Works on Angular 19.2 to 22, checked in CI. No release yet   |
-| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Platform router](#platform-router): the server renders the new page alone, and the browser hydrates it                       | Experimental, and not streamed. Angular 21.2 and 22          |
-| **The next visitor** | The server renders the same page again, from nothing                     | [Server render cache](#server-render-cache): the parts that are the same for everyone are kept and reused                     | In development: a prototype was measured, nothing to install |
+| When                 | Angular on its own                                                       | With these packages                                                                                                           | Where it stands                                            |
+| -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **The first load**   | The server waits for every request the page makes, then sends the page   | [Out-of-order streaming](#out-of-order-streaming): the page goes out at once, and each slow part follows in the same response | Works on Angular 19.2 to 22, checked in CI. No release yet |
+| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Platform router](#platform-router): the server renders the new page alone, and the browser hydrates it                       | Experimental, and not streamed. Angular 21.2 and 22        |
+| **The next visitor** | The server renders the same page again, from nothing                     | [Server render cache](#server-render-cache): the parts that are the same for everyone are kept and reused                     | Experimental: one component at a time, in memory           |
 
 Each one works without the next. Streaming is where to start, and the other two
 are built on its renderer.
@@ -67,10 +67,14 @@ for each of them. The server render cache keeps a part the server has rendered, 
 the browser needs to hydrate it, and writes it out again for the next request.
 The browser cannot tell the difference.
 
-There is no package for this yet. A prototype was built into a copy of the movie
-browser below and measured; the public one does not run it.
-[What it is for](../caching/overview.md) has the idea, the numbers, and what to
-do in the meantime.
+You say which component, and give it a key that says what it shows:
+
+```angular-html
+<movie-list *ssrCache="listKey()" [movies]="movies()" />
+```
+
+[What it is for](../caching/overview.md) has the idea, the numbers, and when
+something else is the better cache.
 
 ## What you can look at
 

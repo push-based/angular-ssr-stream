@@ -59,8 +59,15 @@ ones that decide whether to use it:
 
 ## Server render cache
 
-Not available: there is a prototype and no package. See
-[Where it stands](../caching/overview.md#where-it-stands).
+Experimental. [Keys and limits](../caching/limits.md) has all of it. The ones that decide whether to
+use it:
+
+- **A key that says too little shows one visitor what was rendered for another.**
+  Development checks for it, and production does when you ask it to.
+- **It saves rendering, not waiting.** The API is still asked.
+- **Each server process has its own**, and starts with nothing.
+- **One component at a time**, without projected content or a `@defer` block with a
+  `hydrate` trigger in it.
 
 ## Without `@angular/ssr`
 

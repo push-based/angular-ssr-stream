@@ -4,8 +4,8 @@ Three questions decide what to install:
 2. **Where does it run?** That picks the adapter, if it needs one, and the
    setup page to follow.
 3. **What do you want from it?** Streaming is in the core. The platform router
-   is one package more, and works without the rest. The [server render cache](../caching/overview.md) is
-   in development and has nothing to install.
+   is one package more, and works without the rest. So is the
+   [server render cache](../caching/setup.md), which needs pages that stream.
 
 ## Requirements
 

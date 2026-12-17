@@ -92,7 +92,8 @@ streamed routes whatever the route's `headers` say.
   of. Don't let a CDN rule for JSON override that.
 
 Keeping the parts of a page that are the same for everyone, and rendering only
-the rest, is [in development](../caching/overview.md).
+the rest, is what the [server render cache](../caching/overview.md) does. It is
+experimental.
 
 ## Deployments
 

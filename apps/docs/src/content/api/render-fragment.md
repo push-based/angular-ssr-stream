@@ -67,14 +67,18 @@ is what `fragmentResponse()` does.
 ### Pass the request to the app
 
 This handler does what `createPlatformRouterHandler()` does, and provides `REQUEST`, so
-that guards and services can read cookies and headers:
+that guards and services can read cookies and headers. It answers both of the
+browser's requests: for a fragment, and for the values of route resources that
+[load on the server only](../platform-router/data.md#load-on-the-server-only):
 
 ```ts title="src/fragments.ts"
 import { REQUEST } from '@angular/core';
 import {
+  FRAGMENT_ONLY_HEADER,
   FRAGMENT_PREFIX,
   acceptsFragmentParts,
   fragmentResponse,
+  loadRouteResources,
   renderFragment,
 } from '@push-based/ngstream-platform-router/server';
 import { config } from './app/app.config.server';
@@ -94,11 +98,23 @@ async function respond(request: Request): Promise<Response> {
   }
   page.pathname = page.pathname.slice(FRAGMENT_PREFIX.length);
 
+  const options = {
+    config,
+    url: page.href,
+    platformProviders: [{ provide: REQUEST, useValue: request }],
+  };
+
   try {
+    if (request.headers.get(FRAGMENT_ONLY_HEADER) === 'resources') {
+      // Values only, for routes with loadOn: 'server'. Nothing is rendered.
+      const values = await loadRouteResources(options);
+      return values === null
+        ? new Response('No values.', { status: 404 })
+        : Response.json(values, { headers: { 'cache-control': 'no-store' } });
+    }
+
     const fragment = await renderFragment({
-      config,
-      url: page.href,
-      platformProviders: [{ provide: REQUEST, useValue: request }],
+      ...options,
       // In parts for the browser's loader, whole for anyone else.
       stream: acceptsFragmentParts(request),
     });
@@ -106,8 +122,8 @@ async function respond(request: Request): Promise<Response> {
       ? new Response('No fragment.', { status: 404 })
       : fragmentResponse(fragment);
   } catch (error) {
-    console.error('The fragment failed, the browser renders the page', error);
-    return new Response('Fragment failed.', { status: 500 });
+    console.error('The request failed, the browser renders the page', error);
+    return new Response('Failed.', { status: 500 });
   }
 }
 ```
@@ -132,5 +148,7 @@ Call `fragments()` in your server entry, where the other handler would be.
 
 - [Pages that arrive in parts](../platform-router/streaming.md)
 - [Guards run on both sides](../platform-router/routes.md#guards-run-on-both-sides)
+- [`loadRouteResources()`](load-route-resources.md), for the values of route
+  resources without a render
 - [The wire format](../reference/platform-router.md#the-wire-format), for what it
   returns

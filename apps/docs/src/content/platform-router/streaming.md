@@ -186,7 +186,9 @@ answers `500`, and the browser renders the page.
   [`transferResources()`](data.md#route-resources), the values the server has
   when it sends the first part are in it, and the browser's resources start with
   them. A resource that is still loading then, which only one in `nonBlocking()`
-  can be, is loaded by the browser too.
+  can be, is loaded by the browser too. On a route whose resources
+  [load on the server only](data.md#load-on-the-server-only), the browser asks
+  the server for its value instead.
 - **A fragment in parts can be read once.** A loader that keeps fragments, to
   [fetch a page ahead of the click](navigation.md#fetch-a-page-ahead-of-the-click)
   for instance, hands each out once.

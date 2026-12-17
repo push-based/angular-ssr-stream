@@ -8,6 +8,7 @@ itself.
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `HttpClient`, `httpResource()`: in a component, a resolver, a resource | No. [The answer comes with the fragment](#requests-through-httpclient) |
 | A route's `resources`, wrapped in `transferResources()`                | No. [The value comes with the fragment](#route-resources)              |
+| A route's `resources` with `loadOn: 'server'`                          | It never loads it. [It asks the server](#load-on-the-server-only)      |
 | `resource()` with an `id`                                              | No. [Angular carries it](#a-resource-with-an-id)                       |
 | `fetch()`, an SDK or a socket, with none of the above                  | Yes                                                                    |
 | Anything in a guard                                                    | Yes. Guards run before the fragment is asked for                       |
@@ -140,6 +141,84 @@ carries `region`, and the server renders the huts without loading the region.
 > send anything. That is safe for data the visitor could have had anyway. Leave it
 > off where the resource decides what somebody may see: load the user, their role
 > and their permissions on the server, every time.
+
+### Load on the server only
+
+A loader that reads a database, uses a secret, or calls a service the browser
+cannot reach has nowhere to run in the browser. With `loadOn: 'server'` it never
+has to: the browser does not run the route's `resources` function at all.
+
+In the example, the "About" tab of a trail shows the rangers' latest note. The
+log it comes from is behind a token:
+
+<!-- code ../../../../examples/platform-router/src/app/ranger-log.ts -->
+
+Only the server's config provides it. The code that reads the log is then in the
+server's bundle, and not in the browser's:
+
+<!-- code ../../../../examples/platform-router/src/app/app.config.server.ts -->
+
+The route's `resources` function injects the token, and `loadOn` says where it
+runs:
+
+<!-- code ../../../../examples/platform-router/src/app/note-resources.ts -->
+
+The page gets `note` as an input, as it does from any route resource:
+
+<!-- code ../../../../examples/platform-router/src/app/pages/trail-about.ts -->
+
+In the browser the route has resources with the same names, which stand in for
+the server's. They hold the values the server sent, and ask the server when they
+need new ones:
+
+| What happens                                                                | Where the value comes from                            |
+| --------------------------------------------------------------------------- | ----------------------------------------------------- |
+| The page is loaded, or the server renders it for a navigation               | With the HTML. Nothing is asked                       |
+| The route is kept with another parameter or query: `/trail/1` to `/trail/2` | The browser asks the server, and the navigation waits |
+| The app calls `reload()`                                                    | The browser asks the server                           |
+| The browser renders the page: `renderOn`, or no fragment came               | The browser asks the server, before the page is shown |
+| The page load itself was not rendered on a server: `RenderMode.Client`      | The same                                              |
+
+The browser asks at the fragment's URL, with the header
+`x-fragment-only: resources`. The server runs its router to that URL, guards and
+resolvers included, loads the resources and answers with their values. It renders
+nothing. `createPlatformRouterHandler()` answers these requests too, so there is
+nothing to set up.
+
+- **One request brings all the resources of a route.** Reloading one of them
+  reloads the others.
+- **Values travel as JSON.** A `Date` arrives as a string. A value JSON cannot
+  write, such as a `bigint`, arrives as an error. A resource without a value
+  arrives without one.
+- **The reason for an error stays on the server.** When a loader throws there,
+  the browser's resource has the status `'error'`, and its error names the
+  resource and nothing else. Log the cause in the loader. If the resource
+  blocks, the navigation fails, as it does when a loader throws in the browser.
+- **`nonBlocking()` is kept.** A resource the route marked with it does not hold
+  the navigation in the browser either, and it is not bound to an input.
+- **In an app that streams, a `nonBlocking()` resource can arrive still loading.**
+  A page or a [fragment in parts](streaming.md) does not wait for it. The
+  browser's resource has the status `'loading'` then, and the browser asks for
+  its value with one request, for which the server loads the route's resources
+  once more. The resources that did arrive keep their values.
+- **The browser's resources are read-only.** They have `value()`, `status()`,
+  `error()` and `reload()`, and no `set()`.
+- **`toServer` goes with it.** A route that stays on the page then sends what it
+  holds with the request for a fragment, and the server does not load it again
+  for the page under it. [The same warning](#send-values-to-the-server) holds.
+- **A redirect on the server is followed.** When a guard on the server sends the
+  request to another URL, such as a sign-in page, the browser navigates there.
+- **It needs a server that answers.** On a static host, the values come with a
+  prerendered page, and a request for new ones fails.
+- **The function is still in the browser's bundle**, since the routes are. What
+  must not be there goes behind a token that only the server provides, as above.
+
+> [!WARNING]
+> Anyone can ask for the values of any URL, as they can ask for the page. Decide
+> who may see them where you decide it for the page: in the route's guards, or in
+> the loader. `createPlatformRouterHandler()` does not give the app the request,
+> so a loader that reads a cookie needs
+> [a handler of your own](../api/render-fragment.md#pass-the-request-to-the-app).
 
 ## A resource with an `id`
 

@@ -1,0 +1,124 @@
+diff --git a/apps/demos/platform-router/src/app/app.config.ts b/apps/demos/platform-router/src/app/app.config.ts
+index f897b7e..1478d94 100644
+--- a/apps/demos/platform-router/src/app/app.config.ts
++++ b/apps/demos/platform-router/src/app/app.config.ts
+@@ -1,7 +1,12 @@
+ import { HttpBackend, provideHttpClient, withInterceptors } from '@angular/common/http';
+ import type { ApplicationConfig } from '@angular/core';
+ import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+-import { provideRouter, withInMemoryScrolling } from '@angular/router';
++import {
++  provideRouter,
++  withComponentInputBinding,
++  withInMemoryScrolling,
++  withRouterResources,
++} from '@angular/router';
+ import { FRAGMENT_LOADER, platformRoutes } from '@push-based/ngstream-platform-router';
+ import { provideStreamHydration, streamHttpInterceptor } from '@push-based/ngstream-core';
+ import { DemoBackend } from './demo-backend';
+@@ -20,6 +25,8 @@ export const appConfig: ApplicationConfig = {
+     provideRouter(
+       platformRoutes(routes),
+       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
++      withRouterResources(),
++      withComponentInputBinding(),
+     ),
+     provideClientHydration(withEventReplay()),
+     // After `provideClientHydration()`: it replaces a provider from there. The
+diff --git a/apps/demos/platform-router/src/app/routes.ts b/apps/demos/platform-router/src/app/routes.ts
+index 8ca09dd..73334df 100644
+--- a/apps/demos/platform-router/src/app/routes.ts
++++ b/apps/demos/platform-router/src/app/routes.ts
+@@ -1,4 +1,76 @@
+-import type { Routes } from '@angular/router';
++import { Component, inject, input, resource, type Resource } from '@angular/core';
++import {
++  ActivatedRoute,
++  nonBlocking,
++  type ResourceContext,
++  Router,
++  type Routes,
++} from '@angular/router';
++import { transferResources } from '@push-based/ngstream-platform-router';
++
++const g = globalThis as unknown as Record<string, unknown>;
++const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
++let loaded = 0;
++@Component({
++  selector: 'demo-probe',
++  template: `
++    <h1>Probe {{ id() }}: {{ fast() }}</h1>
++    <p class="slow">{{ slow.status() }}|{{ slow.hasValue() ? slow.value() : '-' }}</p>
++    @defer (on immediate; hydrate when slow.hasValue()) {
++      <p class="block">{{ slow.status() }}|{{ slow.hasValue() ? slow.value() : '-' }}</p>
++    }
++  `,
++})
++class Probe {
++  readonly id = input<string>();
++  readonly fast = input<string>();
++  readonly route = inject(ActivatedRoute);
++  readonly slow = this.route.resources!['slow'] as Resource<string | undefined>;
++  constructor() {
++    g['__probe'] = this.route;
++    g['__router'] = inject(Router);
++  }
++}
++const probe = () =>
++  transferResources(
++    (ctx: ResourceContext) => {
++      if (typeof window !== 'undefined') {
++        throw new Error('probe resources ran in the browser');
++      }
++      return {
++        fast: resource({
++          params: () => ctx.params()['id'] as string,
++          loader: async ({ params }) => {
++            await wait(50);
++            return `fast ${params} #${++loaded}`;
++          },
++        }),
++        slow: nonBlocking(
++          resource({
++            params: () => ctx.params()['id'] as string,
++            loader: async ({ params }) => {
++              await wait(params === 'never' ? 60000 : 900);
++              if (params === 'bad') {
++                throw new Error('slow failed');
++              }
++              return `slow ${params} #${++loaded}`;
++            },
++          }),
++        ),
++      };
++    },
++    { loadOn: 'server' },
++  );
++const probeResources = probe();
++const wingResources = probe();
++const TEMPLATE = `
++    <h1>Wing {{ id() }}: {{ fast() }}</h1>
++    <p class="slow">{{ slow.status() }}|{{ slow.hasValue() ? slow.value() : '-' }}</p>
++  `;
++@Component({ selector: 'demo-wing-a', template: TEMPLATE })
++class WingA extends Probe {}
++@Component({ selector: 'demo-wing-b', template: TEMPLATE })
++class WingB extends Probe {}
+ 
+ /** Every title ends with whose page it is. */
+ const DEMO = ' · platform router demo';
+@@ -19,5 +91,14 @@ export const routes: Routes = [
+     title: `How it works${DEMO}`,
+     loadComponent: () => import('./pages/how').then((m) => m.How),
+   },
++  { path: 'probe/:id', component: Probe, resources: probeResources },
++  {
++    path: 'wing/:id',
++    resources: wingResources,
++    children: [
++      { path: 'a', component: WingA },
++      { path: 'b', component: WingB },
++    ],
++  },
+   { path: '**', redirectTo: '' },
+ ];

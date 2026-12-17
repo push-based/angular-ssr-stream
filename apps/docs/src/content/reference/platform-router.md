@@ -24,6 +24,7 @@ From `@push-based/ngstream-platform-router`:
 | [`RenderOnRule`](../api/render-on-rule.md)                     | A function that decides who renders, for each navigation             | Wherever `renderOn` takes a value       |
 | [`serverUntilLoaded`](../api/server-until-loaded.md)           | A rule: the server, until the browser has the route's code           | Wherever `renderOn` takes a value       |
 | [`transferResources()`](../api/transfer-resources.md)          | Sends the values of a route's resources between server and browser   | A route's `resources`                   |
+| [`RESOURCES_LOADER`](../api/resources-loader.md)               | Replaces how the values of server-only resources are fetched         | The app config's providers              |
 | [`PLATFORM_ROUTER`](../api/platform-router.md)                 | Tells what became of the latest navigation                           | `inject()`, anywhere                    |
 | [`FRAGMENT_LOADER`](../api/fragment-loader.md)                 | Replaces how fragments are fetched                                   | The app config's providers              |
 | [`fetchFragmentFromPage`](../api/fetch-fragment-from-page.md)  | A loader that takes a fragment out of the page's own HTML            | The value of `FRAGMENT_LOADER`          |
@@ -38,6 +39,7 @@ From `@push-based/ngstream-platform-router/server`:
 | [`renderFragment()`](../api/render-fragment.md)                             | Renders one fragment                                 | A handler of your own                               |
 | [`acceptsFragmentParts()`](../api/render-fragment.md#the-two-helpers)       | Says whether a request can read a fragment in parts  | The same, as `renderFragment()`'s `stream`          |
 | [`fragmentResponse()`](../api/render-fragment.md#the-two-helpers)           | Makes the response for a fragment, whole or in parts | The same, for what `renderFragment()` resolved with |
+| [`loadRouteResources()`](../api/load-route-resources.md)                    | Loads a URL's server-only route resources            | A handler of your own                               |
 
 ## In the build
 
@@ -52,6 +54,7 @@ From `@push-based/ngstream-platform-router/vite`:
 ```ts
 const FRAGMENT_PREFIX = '/_fragment';
 const FRAGMENT_BUILD_HEADER = 'x-fragment-build';
+const FRAGMENT_ONLY_HEADER = 'x-fragment-only';
 const FRAGMENT_BUILD: string | null;
 const FRAGMENT_STREAM_TYPE = 'application/x-ndjson';
 
@@ -92,6 +95,21 @@ interface TransferredResources {
   route: string;
   /** The resources' values by name, as JSON. */
   values: Record<string, unknown>;
+  /** For a route with loadOn: 'server': the names of all its resources. */
+  names?: string[];
+  /** Of those: the ones the server could not load, or whose value has no JSON. */
+  failed?: string[];
+  /** Of those: the ones still loading when a page or a fragment in parts was written. */
+  loading?: string[];
+  /** Of those: the ones the route marked with nonBlocking(). */
+  nonBlocking?: string[];
+}
+
+interface ResourcesPayload {
+  /** The URL the server's router ended up on: path and query. */
+  url: string;
+  /** One entry for each route with loadOn: 'server' that the URL leads to. */
+  resources: TransferredResources[];
 }
 
 interface FragmentRequest {
@@ -121,3 +139,9 @@ The values of route resources with
 `RESOURCES_KEY`, as a list of `TransferredResources`; a page's transfer state has
 them under the same key. `FragmentRequest` is what a browser sends when it has
 values for the server: the JSON body of a `POST`. A request without is a `GET`.
+
+A request with the header `FRAGMENT_ONLY_HEADER: resources` asks for values and
+no markup, and is answered with a `ResourcesPayload`. A route with
+[`loadOn: 'server'`](../platform-router/data.md#load-on-the-server-only) has
+`names` in its entry, in a fragment and a page as well: the browser does not run
+that route's `resources` function, and makes its resources from the names.

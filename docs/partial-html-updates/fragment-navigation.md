@@ -1390,6 +1390,193 @@ Not run: a deployed Worker, a proxy or compression between the two, and two
 fragments in parts open at once (the router aborts the first when the second
 navigation starts, which is the case that was run).
 
+## 15. Route resources that load on the server only
+
+_2026-12-17, issue 188._
+
+With section 12, a route's resource loads on the server when the server renders
+the page, and in the browser every other time: the browser renders the page,
+the router keeps the route with another parameter, or the app calls
+`reload()`. A loader that reads a database or uses a secret has nowhere to run
+then. `transferResources(fn, { loadOn: 'server' })` is for that: the browser
+never runs `fn`.
+
+### In the browser: stand-ins
+
+The router still needs a `resources` result for the route. The wrapper returns
+one that it makes itself (`ResourceTransfer.standIns()`):
+
+- **One `resource()` for the route**, whose value is the route's whole entry
+  as it travels (`TransferredResources`). Its `params` are the route's
+  parameters and the query, as text: the router's parameter signals have no
+  equality, and hand out a new object on every navigation that keeps the
+  route. Its loader asks the server.
+- **One resource for each name**, made with `resourceFromSnapshots()` from the
+  first: the value under that name, or an error when the server lists the name
+  as failed. `reload()` reloads the first. A name the route marked with
+  `nonBlocking()` is marked here too.
+
+The names come from the server, since `fn` is not run: an entry for a route
+with `loadOn: 'server'` carries `names`, `failed`, `loading` and `nonBlocking` next to
+`values`, in a page's transfer state, in a fragment's and in an answer for
+values only. When the entry came with the page or the fragment, the first
+resource is `set()` with it before effects run, and nothing is asked. When
+nothing came (the browser renders the page), the wrapper asks first and
+returns a promise, which the router awaits as it does for an async `resources`
+function.
+
+`nonBlocking()` is read off `@angular/router`'s module object, and its symbol
+off a marked `{}`: the function is not there before 22.2, and a named import
+would stop an app on 21.2 from building. esbuild says nothing about a missing
+member of a namespace import inside `node_modules`, and still drops what is
+unused (tried with esbuild 0.28).
+
+### The request for values
+
+`GET /_fragment/<url>` with `x-fragment-only: resources`. The handler calls
+`loadRouteResources()`: the app is created as for a fragment, the router
+navigates, the app is waited on until stable, and
+`ResourceTransfer.collectLoadedOnServer()` reads the resources. No component
+is created. The answer is `{ url, resources }`.
+
+- The URL is the one the navigation in progress leads to, when the request is
+  made during one (`PlatformRouter.prepare()` keeps it), and `router.url`
+  otherwise.
+- Requests for one URL that overlap share an answer: a parent and a child that
+  both ask make one request.
+- An answer for another URL than was asked is a redirect on the server. The
+  loader throws a `RedirectCommand`, which the router follows for a resource
+  that blocks; outside a navigation the platform router navigates itself.
+- One URL has two answers, told apart by a request header. Both are sent with
+  `Cache-Control: no-store` and `Vary: accept, x-fragment-only, x-fragment-build`, and
+  the browser takes an answer of the wrong kind for none: a fragment without
+  `markup` is not staged, and values without a list are an error.
+- The build is not compared, unlike for a fragment: a tab from before a
+  deployment has nowhere else to get the values.
+- A route that stays while its parameter changes, on a navigation the server
+  renders, finds its entry in the fragment: the first resource's loader takes
+  what `accept()` put aside, and asks only when there is nothing.
+
+### In an app that streams (section 14)
+
+With `provideStreamHydration()`, a page's transfer state and a fragment's
+first part are written while tasks are still out, and a `resource()` loader is
+one. A resource in `nonBlocking()` can therefore be `loading` when its route's
+entry is written; one that blocks cannot, since the navigation waited for it.
+The server has no later place to put its value: a later part carries markup
+and HTTP responses.
+
+- `loadedOnServer()` lists such a name in `loading`, not in `failed`.
+- The stand-in for it has the status `loading`. The same is in the server's
+  markup, so hydration matches.
+- The browser asks for values once, beside the route's resource
+  (`complete()`), and fills in the names that were loading (`filledIn()`); the
+  others keep what they came with, so an input bound to a blocking one is not
+  set again. A name that is not settled in that answer either counts as
+  failed, and so do all of them when the request fails. The answer is dropped
+  when the route's resource has moved on (other parameters, a reload).
+- An entry that comes with a fragment for a route that stays takes the same
+  path, in the resource's loader.
+- `loadRouteResources()` has no request tracker, so `whenStable()` waits for
+  every loader there, and its answer has no `loading`.
+
+The cost is a second load on the server of that route's resources. Sending the
+value in a later part instead would need the parts to carry values, which they
+do not.
+
+### What it costs, and what it cannot do
+
+- One request brings all the resources of a route, and it is made again when
+  the query changes, whether or not a loader reads the query.
+- The reason for a failure stays on the server. The browser's error names the
+  resource.
+- The stand-ins have no `set()`.
+- `fn` is in the browser's bundle, with the routes. What must not be there
+  goes behind a token only the server's config provides; the example does
+  that (`RANGER_LOG`).
+- A host without a server: the values come with a prerendered page, through
+  `fetchFragmentFromPage` too, and a request for new ones fails. Not run.
+
+### Checks
+
+`transfer-resources-check.mjs` with its patch, on `ng serve`, headless Chrome,
+two rounds, 68 checks each, console empty. The patch adds `vault/:id`,
+`safe/:id` (no component, two children) and `moved`, whose `resources`
+functions throw when they run in a browser. `VALUES` is a request for values
+only:
+
+| Step                                                              | Asked                                         | Result                                                                |
+| ----------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| The page `/vault/7`, loaded                                       | none                                          | `resolved`; `undefined` arrives as that; the `bigint` one is an error |
+| To `/vault/8`: the router keeps the route                         | `VALUES /_fragment/vault/8`                   | shown                                                                 |
+| `reload()`                                                        | `VALUES /_fragment/vault/8`                   | the server loaded again                                               |
+| To `/vault/half`: a `nonBlocking()` loader throws                 | `VALUES /_fragment/vault/half`                | the page is shown; that one is an error without the loader's message  |
+| To `/vault/boom`: a blocking loader throws                        | `VALUES /_fragment/vault/boom` (`500`)        | the navigation rejects, the URL stays; the next navigation works      |
+| From the list, the server renders `/vault/3`                      | `/_fragment/vault/3`                          | `fragment`, hydrated, values shown                                    |
+| From the list, `/vault/4` with `renderOn('browser')`              | `VALUES /_fragment/vault/4`                   | shown; the `nonBlocking()` one has the server's value                 |
+| `/safe/1/a`, then `/safe/2/b`                                     | `/_fragment/safe/1/a`, `/_fragment/safe/2/b`  | the new values, out of the fragment: no request for values            |
+| `/safe/2/a`                                                       | `/_fragment/safe/2/a`                         | what the browser held                                                 |
+| `/moved` with `renderOn('browser')`: the server's guard redirects | `VALUES /_fragment/moved`                     | the browser ends on `/packing-list`                                   |
+| `/moved`, a fragment asked for                                    | `/_fragment/moved`, `VALUES /_fragment/moved` | the same                                                              |
+
+The example as it ships has two marked routes in one URL since this change,
+`trail/:id` and its "About" child (keys `0:trail/:id` and `1:`), which section
+12 had not run. Its steps passed as before, with one more request where the
+router keeps the trail's route: `VALUES /_fragment/trail/2`.
+
+The docs' own handler (`renderFragment()`'s page) was put in the example by
+the patch and asked with `curl`: values for `/trail/1`, a fragment for it, and
+`500` for `/vault/boom`.
+
+A production build of the example as it ships, served by its own server
+(`node …/server/server.mjs`), two rounds, console empty: the page `/trail/1`
+asks nothing and shows the note; `/trail/2` and `/trail/3`, where the router
+keeps the routes, ask `VALUES /_fragment/trail/…` next to the API; from
+"Reviews" back to "About", `VALUES /_fragment/trail/3`; from the list,
+`/_fragment/trail/1` only. The text of the notes is in the server's bundle and
+in no file of the browser's.
+
+Two more, with the patch changed by hand for the run (two rounds, console
+empty):
+
+- `vault/:id` with `RenderMode.Client` in `app.routes.server.ts`, so the
+  server sends the shell for it. The page `/vault/7` asks
+  `VALUES /_fragment/vault/7` during its first navigation and shows the values;
+  the `nonBlocking()` one has the server's.
+- `safe/:id` with `toServer: true` as well. From `/safe/1/a` to `/safe/1/b`
+  the request is a `POST` that carries `box`, and the server's count of loads
+  does not move; to `/safe/2/a` it is a `GET`, and the server loads.
+
+After the rebase onto section 14's change (`fetchResources` has its own time
+limit now, `renderFragment()` is main's with `loadRouteResources()` beside it,
+the handler answers with `fragmentResponse()`): `transfer-resources-check.mjs`
+again on `ng serve`, 68 checks in each of two rounds, console empty; the docs'
+handler, which now passes `stream: acceptsFragmentParts(request)`, compiled in
+the example and asked with `curl` (values, a whole fragment, `500` for
+`/vault/boom`); `streamed-fragment-check.mjs` on the demo, as in section 14,
+console empty; and the production build of the example, served by its own
+server, with the results above.
+
+`server-only-stream-check.mjs` with its patch, on the demo (`vp dev`), two
+rounds, 20 checks each, console empty. The patch adds `withRouterResources()`
+and two routes whose `resources` throw in a browser: a blocking `fast` (50 ms)
+and a `nonBlocking()` `slow` (900 ms).
+
+| Step                                                   | Asked                                                 | Result                                                                    |
+| ------------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------- |
+| The page `/probe/1`, streamed                          | `VALUES /_fragment/probe/1`                           | `slow` is `loading`, then `resolved`; `fast` keeps the page's value       |
+| From "How it works" to `/probe/2`: a fragment in parts | `/_fragment/probe/2`, `VALUES /_fragment/probe/2`     | shown with `slow` loading; the block comes in a later part; then resolved |
+| To `/probe/3`: the router keeps the route              | `VALUES /_fragment/probe/3`                           | resolved, one request                                                     |
+| To `/probe/bad`: the `slow` loader throws              | `/_fragment/probe/bad`, `VALUES /_fragment/probe/bad` | the page is shown; `slow` is an error without the loader's message        |
+| To `/probe/5`, and away after 350 ms                   | `/_fragment/probe/5`, `VALUES …`, `/_fragment/how`    | on "How it works", nothing in the console                                 |
+| `/wing/1/a` to `/wing/2/b`: the parent's route stays   | `/_fragment/wing/2/b`, `VALUES /_fragment/wing/2/b`   | the new child, `slow` resolved for 2                                      |
+
+The first page load after the dev server rebuilt is loaded twice by Vite, and
+asks twice; a warm server asks once.
+
+Not run: a host without a server, a route reached through `loadChildren`, and
+Angular 22.2 (the run was on 22.3.0-rc.0).
+
 ## Not verified / open
 
 - A redirect on the server that the browser's router does not make, a Trusted
@@ -1439,18 +1626,19 @@ The browser checks are in [`spike/navigation/`](./spike/navigation/), on a
 small DevTools-protocol driver (`cdp.mjs`). They need Chrome, and print what
 each step left on the page; each file's first lines say what to start.
 
-| Script                         | What it drives                                                                | Section |
-| ------------------------------ | ----------------------------------------------------------------------------- | ------- |
-| `demo-check.mjs`               | The demo: every kind of navigation, twice. Dev, or `DEV=0` for a build.       | 3.3     |
-| `movies-check.mjs`             | Movies: list, movie, genre, back, back, twice. Dev.                           | 3.1     |
-| `stream-open-check.mjs`        | The demo's build: a fragment while the stream is open; a replaced navigation  | 8.1     |
-| `movies-stream-open-check.mjs` | Movies, dev, with the shell's genre list held back by a temporary patch       | 8.1     |
-| `deploy-skew-check.mjs`        | The demo built twice, with one tab open across the two builds                 | 8.3     |
-| `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                  | 8.7     |
-| `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`    | 9       |
-| `transfer-resources-check.mjs` | The example app with its patch: route resources to the browser and the server | 12      |
-| `prerender-check.mjs`          | A build of the example with its patch: fragments cut out of prerendered pages | 13      |
-| `streamed-fragment-check.mjs`  | The demo: a fragment in parts, leaving mid-stream, with the page stream open  | 14      |
+| Script                         | What it drives                                                                                               | Section |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------- |
+| `demo-check.mjs`               | The demo: every kind of navigation, twice. Dev, or `DEV=0` for a build.                                      | 3.3     |
+| `movies-check.mjs`             | Movies: list, movie, genre, back, back, twice. Dev.                                                          | 3.1     |
+| `stream-open-check.mjs`        | The demo's build: a fragment while the stream is open; a replaced navigation                                 | 8.1     |
+| `movies-stream-open-check.mjs` | Movies, dev, with the shell's genre list held back by a temporary patch                                      | 8.1     |
+| `deploy-skew-check.mjs`        | The demo built twice, with one tab open across the two builds                                                | 8.3     |
+| `styles-check.mjs`             | Movies' build: are a fragment's elements styled as they land                                                 | 8.7     |
+| `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`                                   | 9       |
+| `transfer-resources-check.mjs` | The example app with its patch: route resources to the browser and the server, and loaded on the server only | 12, 15  |
+| `prerender-check.mjs`          | A build of the example with its patch: fragments cut out of prerendered pages                                | 13      |
+| `streamed-fragment-check.mjs`  | The demo: a fragment in parts, leaving mid-stream, with the page stream open                                 | 14      |
+| `server-only-stream-check.mjs` | The demo with its patch: a server-only resource that is loading when a streamed part is written              | 15      |
 
 Judge hydration in dev mode: only there does Angular validate node matches and
 mark each element (`element.__ngDebugHydrationInfo__.status`). Repeat every

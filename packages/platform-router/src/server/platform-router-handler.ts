@@ -3,13 +3,21 @@ import { ɵisHostAllowed } from '@angular/platform-server';
 import {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
+  FRAGMENT_ONLY_HEADER,
   FRAGMENT_PREFIX,
   FRAGMENT_STREAM_TYPE,
   type FragmentChunk,
   type FragmentPayload,
   type FragmentRequest,
 } from '../shared/protocol';
-import { renderFragment } from './render-fragment';
+import { loadRouteResources, renderFragment } from './render-fragment';
+
+/**
+ * One URL has several answers: a fragment, whole or in parts, and values only,
+ * told apart by request headers. Nothing should store any of them; a cache
+ * that does is told to keep them apart.
+ */
+const VARY = `accept, ${FRAGMENT_ONLY_HEADER}, ${FRAGMENT_BUILD_HEADER}`;
 
 export interface PlatformRouterHandlerOptions {
   /** The application's server config: the one the page is rendered with. */
@@ -51,6 +59,10 @@ export interface PlatformRouterHandlerOptions {
  * accepts `application/x-ndjson`: `fetchFragment` does, and a browser tab or a
  * loader that reads one JSON value gets the fragment whole. See `renderFragment`.
  *
+ * A request with the header `x-fragment-only: resources` is answered with the
+ * values of the route resources that load on the server only, and no markup:
+ * what a browser asks when it needs them and no fragment is coming.
+ *
  * Returns null for a request that is not for a fragment, so it can sit in
  * front of the page handler:
  *
@@ -85,6 +97,13 @@ async function respond(
   if (request.method !== 'GET' && request.method !== 'POST') {
     return new Response('Method not allowed.', { status: 405, headers: { allow: 'GET, POST' } });
   }
+  const page = new URL(url);
+  page.pathname = url.pathname.slice(FRAGMENT_PREFIX.length) || '/';
+
+  if (request.headers.get(FRAGMENT_ONLY_HEADER) === 'resources') {
+    return respondWithValues(page, options);
+  }
+
   const build = request.headers.get(FRAGMENT_BUILD_HEADER);
   if (FRAGMENT_BUILD !== null && build !== null && build !== FRAGMENT_BUILD) {
     // A tab from before the last deployment: it renders the route itself, with
@@ -106,9 +125,6 @@ async function respond(
     }
   }
 
-  const page = new URL(url);
-  page.pathname = url.pathname.slice(FRAGMENT_PREFIX.length) || '/';
-
   try {
     const fragment = await renderFragment({
       config: options.config,
@@ -127,6 +143,34 @@ async function respond(
   } catch (error) {
     console.error('[platform-router] render failed, the browser renders the route itself', error);
     return new Response('Fragment failed.', { status: 500 });
+  }
+}
+
+/** Answers a request for values only: no markup, and no build to compare. */
+async function respondWithValues(
+  page: URL,
+  options: PlatformRouterHandlerOptions,
+): Promise<Response> {
+  try {
+    const values = await loadRouteResources({
+      config: options.config,
+      url: page.href,
+      timeoutMs: options.timeoutMs,
+    });
+    if (values === null) {
+      return new Response('No values.', { status: 404 });
+    }
+    return new Response(JSON.stringify(values), {
+      headers: {
+        'content-type': 'application/json;charset=utf-8',
+        // As personal as the page they are for.
+        'cache-control': 'no-store',
+        vary: VARY,
+      },
+    });
+  } catch (error) {
+    console.error('[platform-router] loading the values of route resources failed', error);
+    return new Response('Values failed.', { status: 500 });
   }
 }
 
@@ -172,7 +216,8 @@ export function acceptsFragmentParts(request: Request): boolean {
  * The response for what `renderFragment()` resolved with: JSON for a fragment
  * that is whole, and for one in parts a line of JSON for each part, written
  * as the render produces them. Always with `Cache-Control: no-store`, since a
- * fragment is as personal as the page it is part of.
+ * fragment is as personal as the page it is part of, and with `Vary`, since
+ * the same URL answers a request for values only.
  */
 export function fragmentResponse(fragment: FragmentPayload): Response {
   const { chunks, ...first } = fragment;
@@ -183,6 +228,7 @@ export function fragmentResponse(fragment: FragmentPayload): Response {
           ? 'application/json;charset=utf-8'
           : `${FRAGMENT_STREAM_TYPE};charset=utf-8`,
       'cache-control': 'no-store',
+      vary: VARY,
     },
   });
 }

@@ -3,9 +3,12 @@ export {
   PLATFORM_ROUTER,
   FRAGMENT_LOADER,
   PlatformRouter,
+  RESOURCES_LOADER,
   type FragmentLoader,
   type NavigationReport,
+  type ResourcesLoader,
   fetchFragment,
+  fetchResources,
 } from './platform-router';
 export { fetchFragmentFromPage, fragmentOfPage } from './page-fragment';
 export { PlatformRouterOutlet } from './platform-router-outlet';
@@ -24,11 +27,13 @@ export {
 export {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
+  FRAGMENT_ONLY_HEADER,
   FRAGMENT_PREFIX,
   FRAGMENT_STREAM_TYPE,
   type FragmentChunk,
   type FragmentPayload,
   type FragmentRequest,
+  type ResourcesPayload,
   type TransferredResources,
   fragmentUrl,
 } from '../shared/protocol';

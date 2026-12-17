@@ -280,6 +280,33 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'fragments',
+            slug: 'routes',
+            title: 'Define routes',
+            headline: 'Defining routes for fragment navigation',
+            description:
+              'Which routes get a fragment, and how guards, resolvers and data work when a route runs on the server and in the browser.',
+            load: () => import('../../content/fragments/routes.md'),
+          },
+          {
+            dir: 'fragments',
+            slug: 'outlet',
+            title: 'Show pages with the outlet',
+            headline: 'Showing pages with the fragment outlet',
+            description:
+              'Where <fragment-outlet /> goes, how it works with nested routes, and how it compares with <router-outlet />.',
+            load: () => import('../../content/fragments/outlet.md'),
+          },
+          {
+            dir: 'fragments',
+            slug: 'navigation',
+            title: 'Navigate between pages',
+            headline: 'Navigating with fragments',
+            description:
+              'Choose who renders a page, link by link or from code, show that one is loading, and fetch one ahead of the click.',
+            load: () => import('../../content/fragments/navigation.md'),
+          },
+          {
+            dir: 'fragments',
             slug: 'how-it-works',
             title: 'How a navigation works',
             headline: 'One fragment navigation, step by step',

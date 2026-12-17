@@ -8,8 +8,8 @@
 The performance toolkit for Angular SSR. Angular's server renders a page whole and
 sends it whole; this works on the parts of a page, at three moments of a visit:
 
-- **Streaming**, for the first load. The page goes out at once, its slow parts
-  follow in the same response, and the browser starts hydrating while it is
+- **Out-of-order streaming**, for the first load. The page goes out at once, its
+  slow parts follow in the same response as each is ready, and the browser starts hydrating while it is
   still arriving.
 - **Fragment navigation** (experimental), for the next click. The server
   renders the component the router is about to show, alone, and the browser
@@ -323,7 +323,7 @@ The docs cover it for users:
 [how streaming works](https://push-based.github.io/ngstream/docs/streaming/overview),
 [how to make something stream](https://push-based.github.io/ngstream/docs/guides/making-something-stream),
 [troubleshooting](https://push-based.github.io/ngstream/docs/guides/debugging),
-and, under "Streaming", a real response taken apart flush by flush and the wire
+and, under "Out-of-order streaming", a real response taken apart flush by flush and the wire
 format. Their source is Markdown under
 [`apps/docs/src/content/`](apps/docs/src/content/).
 

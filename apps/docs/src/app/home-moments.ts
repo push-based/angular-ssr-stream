@@ -14,7 +14,7 @@ const MOMENTS: readonly Moment[] = [
   {
     id: 'streaming',
     when: 'The first load',
-    title: 'Streaming',
+    title: 'Out-of-order streaming',
     text: 'Send each part when it is ready.',
     status: SECTION_STATUS['streaming'],
   },

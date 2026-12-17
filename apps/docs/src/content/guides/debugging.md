@@ -94,7 +94,7 @@ for good.
   needs, not something only the browser sets.
 - **`hydrate on viewport`** only takes streamed markup that arrived before
   Angular started, or after the trigger fired; see
-  [Caveats and limitations](../reference/limitations.md#streaming).
+  [Caveats and limitations](../reference/limitations.md#out-of-order-streaming).
 - **The response broke off.** The server logs
   `[ssr] streaming render failed after commit`. The browser keeps what it has,
   and the app fetches the rest itself, so the page completes without the stream.
@@ -168,10 +168,10 @@ rendered, and NG0507 that something changed the server's HTML on the way. Stream
   Pass `eventDispatchContract` to the handler, as each runtime's page shows.
 - **The click was on a `hydrate when` block that hydrated as Angular started.**
   Angular hydrates such a block before it replays the clicks it queued, and
-  drops the click; see [Limitations](../reference/limitations.md#streaming).
+  drops the click; see [Limitations](../reference/limitations.md#out-of-order-streaming).
   Add a listener of that type to the shell, or accept that those clicks are
   lost; see
-  [Caveats and limitations](../reference/limitations.md#streaming).
+  [Caveats and limitations](../reference/limitations.md#out-of-order-streaming).
 
 ## `403` or `400` for the host
 

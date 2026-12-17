@@ -63,7 +63,7 @@ that one request, which is the trade: everything else still streams.
 The packages put inline scripts in the page: the runtime at the end of the
 shell, and one per chunk, with a `<style>` before it when a component new to
 the page brings its styles. None of them carries a nonce yet (see
-[Caveats and limitations](../reference/limitations.md#streaming)).
+[Caveats and limitations](../reference/limitations.md#out-of-order-streaming)).
 
 - **A policy with `'unsafe-inline'` in `script-src` and `style-src`** works,
   and is what a streamed page needs today.
@@ -125,7 +125,7 @@ before it.
   rest is still arriving. A click inside a block that has not hydrated yet
   makes Angular hydrate it and run the click, and clicks made before Angular
   starts are replayed when it does;
-  [Limitations](../reference/limitations.md#streaming) names the one that is
+  [Limitations](../reference/limitations.md#out-of-order-streaming) names the one that is
   not.
 
 Measure on a throttled connection, where the difference is: the Performance

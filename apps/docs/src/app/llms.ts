@@ -8,7 +8,7 @@ import { DEMO, FRAGMENTS_DEMO, REPO, SITE } from './links';
  */
 const SUMMARY = `# NgStream
 
-> A toolkit for fast server-side rendering (SSR) in Angular, in three parts. Streaming: the server sends a page's shell at once and streams each slow part into the same response as its data arrives, and the browser hydrates the page while the response is still open. Fragment navigation (experimental): on a click inside the app, the server renders the next page's component alone and the browser hydrates it. Render caching (in development, nothing to install): rendered parts of a page are kept on the server and reused between requests.
+> A toolkit for fast server-side rendering (SSR) in Angular, in three parts. Out-of-order streaming: the server sends a page's shell at once and streams each slow part into the same response as its data arrives, and the browser hydrates the page while the response is still open. Fragment navigation (experimental): on a click inside the app, the server renders the next page's component alone and the browser hydrates it. Render caching (in development, nothing to install): rendered parts of a page are kept on the server and reused between requests.
 
 - Angular has no streaming SSR of its own: \`renderApplication()\` and \`@angular/ssr\` send a page whole, once the application is stable. NgStream is a library that adds out-of-order streaming on top of Angular's incremental hydration. It is a community project by PushBased, not affiliated with or endorsed by Google or the Angular team.
 - A part of a page streams when it is a \`@defer\` block with a \`hydrate\` trigger, placed directly inside an element, with its data loaded through \`HttpClient\` or a resource (\`httpResource()\`, \`resource()\`). \`hydrate when <its data is there>\` is the trigger to prefer. Everything outside such a block is the shell, which is sent once.
@@ -20,7 +20,7 @@ const SUMMARY = `# NgStream
 - Streaming does not make a slow request faster. It stops the rest of the page from waiting for it. The status code is sent with the shell, and a streamed response is sent with \`Cache-Control: no-store\`.
 
 Source: ${REPO}
-Streaming demo: ${DEMO}
+Out-of-order streaming demo: ${DEMO}
 Fragment navigation demo: ${FRAGMENTS_DEMO}`;
 
 /**

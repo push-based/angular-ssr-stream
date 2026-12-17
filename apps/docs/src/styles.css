@@ -1297,8 +1297,11 @@ pre.mermaid[data-processed] svg {
 
 /* Home. */
 
+/* Centred, and narrower than the docs: there is nothing beside it. */
 .home {
   display: block;
+  max-width: 72rem;
+  margin-inline: auto;
 }
 
 .home h1 {
@@ -1309,32 +1312,39 @@ pre.mermaid[data-processed] svg {
 
 /* The first screen: the pitch and its two buttons, then the three moments. */
 .home-hero {
-  margin-bottom: var(--space-16);
+  margin-block: var(--space-8) var(--space-20);
+  text-align: center;
 }
 
 .home-hero .lede {
   max-width: 44rem;
+  margin-inline: auto;
+  text-wrap: balance;
 }
 
 .home-hero docs-home-moments {
-  margin-top: var(--space-10);
+  margin-top: var(--space-14);
+  text-align: start;
 }
 
 .home-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-3);
-  margin: var(--space-6) 0 0;
+  margin: var(--space-8) 0 0;
 }
 
 .home-section {
   margin-bottom: var(--space-16);
+  text-align: center;
 }
 
 /* Running text keeps to a line a reader can follow. */
 .home-text {
   max-width: 44rem;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-3) auto 0;
+  text-wrap: balance;
 }
 
 /* The space around a section is the section's. */
@@ -1348,7 +1358,7 @@ docs-runtimes {
 }
 
 .home docs-runtimes {
-  margin-top: var(--space-6);
+  margin-top: var(--space-10);
 }
 
 .runtimes-group {
@@ -1356,44 +1366,75 @@ docs-runtimes {
   color: var(--color-text-muted);
 }
 
-/* One runtime a tile: its name, and what it installs besides the core. */
+/* One runtime: its logo, its name, and what it installs besides the core. */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-  gap: var(--space-3);
-  list-style: none;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-1);
+  /* The logos line up with the text above them, not the space around them. */
+  margin: 0 calc(-1 * var(--space-3));
   padding: 0;
+  list-style: none;
 }
 
 .tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-0-5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
   height: 100%;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
+  padding: var(--space-3);
   border-radius: var(--radius-lg);
   color: var(--color-text-heading);
   font-weight: 500;
+  line-height: 1.25rem;
   text-decoration: none;
+  transition: background-color 0.2s ease-out;
 }
 
 .tile img {
   display: block;
-  margin-bottom: var(--space-2);
+  grid-row: span 2;
 }
 
 .tile:hover {
-  border-color: var(--color-primary-600);
-  color: var(--color-primary-700);
+  background: var(--color-neutral-100);
 }
 
 .tile span {
+  grid-column: 2;
   color: var(--color-text-muted);
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 400;
+}
+
+/* On the home page, the logo over the name, in rows that are centred: the last
+   one is seldom full. Eight to a row, and three on a phone. */
+.home .tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-2);
+  margin: 0;
+}
+
+.home .tiles li {
+  width: min(8.5rem, (100% - 2 * var(--space-2)) / 3);
+}
+
+.home .tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-1);
+  color: var(--color-neutral-700);
+  font-size: 0.875rem;
+}
+
+.home .tile img {
+  width: var(--space-10);
+  height: var(--space-10);
 }
 
 /* Footer: what this is, the ways on from here in three lists, and who made it. */

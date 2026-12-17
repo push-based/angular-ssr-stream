@@ -53,7 +53,7 @@ ones that decide whether to use it:
   complete.
 - **`hydrate when` is the only `@defer` trigger that works in one.**
 - **A page can't use anything from above the root outlet** on the server.
-- **Named outlets and `withComponentInputBinding()`** are not supported.
+- **Named outlets** are not supported.
 - **The Angular CLI setup has no build id**, so a tab from before a deployment
   hydrates the new build's HTML.
 

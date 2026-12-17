@@ -243,7 +243,8 @@ function plainNavigation() {
     '',
     "export { RouterOutlet as Outlet } from '@angular/router';",
     '',
-    "export const outlet = '<router-outlet />';",
+    'export const outlet =',
+    '  \'<router-outlet (activate)="pages.push(true)" (deactivate)="pages.push(false)" />\';',
     'export const navigationRoutes = (routes: Routes): Routes => routes;',
     'export const injectLastNavigation = () => () => null;',
     '',
@@ -404,7 +405,9 @@ async function checkResponses(origin) {
  * the page the server rendered for it; without, it renders the page itself.
  */
 async function navigationCheck(name, origin, devMode) {
-  const report = await checkNavigation(`${origin}/`, '/next', { waitMs: 5000 });
+  const report = await checkNavigation(`${origin}/`, ['/next/1?from=home', '/next/2'], {
+    waitMs: 5000,
+  });
   const problems = [];
   if (withPlatformRouter) {
     if (report.source !== 'fragment')
@@ -414,6 +417,11 @@ async function navigationCheck(name, origin, devMode) {
     if (devMode && report.debugStatus !== 'hydrated')
       problems.push(`Angular's hydration status: ${report.debugStatus}`);
   }
+  if (!/^The next page ?Number 1, from home\./.test(report.text ?? ''))
+    problems.push(`inputs: ${report.text}`);
+  if (!/^The next page ?Number 2, from \./.test(report.reused ?? ''))
+    problems.push(`inputs after the route changed: ${report.reused}`);
+  if (report.outletEvents !== 'false,true') problems.push(`outlet events: ${report.outletEvents}`);
   if (report.pages !== 1) problems.push(`${report.pages} copies of the page`);
   if (report.click !== '0 -> 1') problems.push(`click: ${report.click}`);
   if (report.back !== true) problems.push('the first page did not come back');

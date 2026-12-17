@@ -85,35 +85,60 @@ What the server renders depends on what is new in the root outlet:
 
 ## What it supports
 
-`<platform-router-outlet />` has no inputs and no outputs. This is how it compares:
+Most of what you do with the root `<router-outlet />` works the same here:
 
-| Feature                                              | `<router-outlet />` | `<platform-router-outlet />`                                                                                           |
-| ---------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Lazy routes, guards, redirects, titles               | Yes                 | Yes                                                                                                                    |
-| `withViewTransitions()`                              | Yes                 | Yes                                                                                                                    |
-| `ActivatedRoute` in the page                         | Yes                 | Yes                                                                                                                    |
-| `(activate)`, `(deactivate)`, `(attach)`, `(detach)` | Yes                 | **No, and nothing says so**: the template compiles and the handler never runs. [Do this instead](#react-to-a-new-page) |
-| `withComponentInputBinding()`                        | Yes                 | No. Inputs of the page stay unset, and a required one throws NG0950. [Do this instead](#read-route-parameters)         |
-| `name`, for named outlets                            | Yes                 | No. It is always the primary outlet, and a `name` attribute is ignored                                                 |
-| `[routerOutletData]`                                 | Yes                 | No: the template does not compile (NG8002)                                                                             |
-| `#outlet="outlet"`                                   | Yes                 | No: the template does not compile (NG8003). [Use a query](#get-hold-of-the-page)                                       |
-| A `RouteReuseStrategy` that stores pages             | Yes                 | Written, but never tried                                                                                               |
+| Feature                                              | `<router-outlet />` | `<platform-router-outlet />`                                                     |
+| ---------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
+| Lazy routes, guards, redirects, titles               | Yes                 | Yes                                                                              |
+| `withViewTransitions()`                              | Yes                 | Yes                                                                              |
+| `ActivatedRoute` in the page                         | Yes                 | Yes                                                                              |
+| `withComponentInputBinding()`                        | Yes                 | Yes, on the server too. [Read route parameters](#read-route-parameters)          |
+| `(activate)`, `(deactivate)`, `(attach)`, `(detach)` | Yes                 | Yes. [React to a new page](#react-to-a-new-page)                                 |
+| A `RouteReuseStrategy` that stores pages             | Yes                 | Yes. A page that is put back is the stored one, so no fragment is fetched for it |
+| `name`, for named outlets                            | Yes                 | No. It is always the primary outlet, and a `name` attribute is ignored           |
+| `[routerOutletData]`                                 | Yes                 | No: the template does not compile (NG8002)                                       |
+| `#outlet="outlet"`                                   | Yes                 | No: the template does not compile (NG8003). [Use a query](#get-hold-of-the-page) |
 
 None of this applies to the `<router-outlet />` inside a page. It works in full
-there, input binding and `(activate)` included, in a fragment too.
+there, in a fragment too.
 
 ## Read route parameters
 
-Without input binding, a page reads its parameters from `ActivatedRoute`:
+With `withComponentInputBinding()`, the router sets a page's inputs from the URL
+and the route. Turn it on next to `platformRoutes()`:
+
+```ts title="src/app/app.config.ts"
+provideRouter(platformRoutes(routes), withComponentInputBinding());
+```
+
+An input takes the value that has its name. For `/trail/3?tab=map` and this route:
+
+```ts title="src/app/app.routes.ts"
+{ path: 'trail/:id', component: Trail, data: { season: 'summer' } }
+```
+
+the page gets all three:
 
 ```ts title="src/app/pages/trail.ts"
-export class Trail {
-  private readonly route = inject(ActivatedRoute);
+import { Component, input } from '@angular/core';
 
-  /** A signal: it follows the URL when the router keeps this component. */
-  protected readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))));
+@Component({
+  selector: 'app-trail',
+  template: `<h1>Trail {{ id() }}</h1>`,
+})
+export class Trail {
+  readonly id = input.required<string>(); // '3', from the path
+  readonly tab = input<string>(); // 'map', from the query
+  readonly season = input<string>(); // 'summer', from the route's data
 }
 ```
+
+They are set before the page is first rendered, on the server for a fragment and
+again in the browser when it hydrates, so a required input is safe. When only a
+parameter changes, from `/trail/3` to `/trail/4`, the router keeps the component
+and sets the inputs again.
+
+Without it, read them from `ActivatedRoute`, as in any Angular app.
 
 ## Get hold of the page
 
@@ -136,26 +161,41 @@ when you need them, not in a `computed()`.
 
 ## React to a new page
 
-In place of `(activate)`, listen to the router. At `NavigationEnd` the new page
-is in the outlet:
+The outlet tells when a page is created and when it is destroyed, with the page's
+component as `$event`:
 
 ```ts title="src/app/app.ts"
+@Component({
+  selector: 'app-root',
+  imports: [PlatformRouterOutlet],
+  template: `
+    <main>
+      <platform-router-outlet (activate)="shown($event)" (deactivate)="gone($event)" />
+    </main>
+  `,
+})
 export class App {
-  private readonly outlet = viewChild.required(PlatformRouterOutlet);
+  protected shown(page: unknown): void {
+    console.log('Now showing', page);
+  }
 
-  constructor() {
-    inject(Router)
-      .events.pipe(
-        filter((event) => event instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => console.log('Now showing', this.outlet().component));
+  protected gone(page: unknown): void {
+    console.log('No longer showing', page);
   }
 }
 ```
 
-It also fires when the router keeps the component and only a parameter changed,
-which `(activate)` does not.
+| Output         | Emits the page's component when                        |
+| -------------- | ------------------------------------------------------ |
+| `(activate)`   | It was created, from a fragment or by the browser      |
+| `(deactivate)` | It was destroyed                                       |
+| `(detach)`     | A `RouteReuseStrategy` took it out, to keep it         |
+| `(attach)`     | A `RouteReuseStrategy` put the one it had kept back in |
+
+- `(activate)` also runs while the server renders the whole page. It does not for
+  a fragment: that has no root component, and so no outlet.
+- None of them runs when the router keeps the component and only a parameter
+  changed. Listen to the router's `NavigationEnd` event for those.
 
 ## What a page cannot use
 

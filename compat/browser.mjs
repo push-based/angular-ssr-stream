@@ -183,27 +183,32 @@ export function checkInBrowser(url, { waitMs = 5000 } = {}) {
 }
 
 /**
- * Opens `url`, then navigates to `to` inside the running app and back again,
- * with the fixture's `navigate()`.
+ * Opens `url`, then navigates inside the running app with the fixture's
+ * `navigate()`: to `to`, to `then`, which is the same route with other
+ * parameters, and back again.
  *
  * @returns {Promise<{
  *   source: string, reason?: string, text: string | null, pages: number,
- *   debugStatus: string | null, click: string, back: boolean, errors: string[]
+ *   debugStatus: string | null, outletEvents: string, reused: string | null,
+ *   click: string, back: boolean, errors: string[]
  * }>}
  */
-export function checkNavigation(url, to, { waitMs = 5000 } = {}) {
+export function checkNavigation(url, [to, then], { waitMs = 5000 } = {}) {
   return onPage(url, waitMs, (evaluate) =>
     evaluate(`(async () => {
       const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+      outletEvents();
       const { source, reason } = (await navigate(${JSON.stringify(to)})) ?? {};
       await settle();
       const page = document.querySelector('[data-next]');
+      const text = () => page && page.textContent.trim().replace(/\\s+/g, ' ');
       const button = page?.querySelector('button');
       const count = () => button?.textContent.match(/Count: (\\d+)/)?.[1];
       const result = {
         source,
         reason,
-        text: page && page.textContent.trim().replace(/\\s+/g, ' '),
+        text: text(),
+        outletEvents: outletEvents().join(),
         pages: document.querySelectorAll('[data-next]').length,
         debugStatus: page?.parentElement.__ngDebugHydrationInfo__?.status ?? null,
       };
@@ -211,12 +216,15 @@ export function checkNavigation(url, to, { waitMs = 5000 } = {}) {
       button?.click();
       await settle();
       const click = before + ' -> ' + count();
+      await navigate(${JSON.stringify(then)});
+      await settle();
+      const reused = text();
       await navigate('/');
       await settle();
       const back =
         document.querySelector('[data-next]') === null &&
         document.querySelectorAll('[data-shell]').length === 1;
-      return { ...result, click, back };
+      return { ...result, reused, click, back };
     })()`),
   );
 }

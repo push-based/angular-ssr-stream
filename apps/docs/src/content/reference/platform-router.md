@@ -77,6 +77,11 @@ class PlatformRouterOutlet implements RouterOutletContract {
   readonly component: object | null;
   readonly activatedRoute: ActivatedRoute | null;
   readonly activatedRouteData: Data;
+
+  readonly activateEvents: EventEmitter<unknown>; // (activate)
+  readonly deactivateEvents: EventEmitter<unknown>; // (deactivate)
+  readonly attachEvents: EventEmitter<unknown>; // (attach)
+  readonly detachEvents: EventEmitter<unknown>; // (detach)
 }
 ```
 
@@ -92,7 +97,14 @@ The app's root outlet. Import the class, and put the element where the outermost
 export class App {}
 ```
 
-It has **no inputs, no outputs and no `exportAs`**. To read its members, query it:
+| Output         | Type      | Emits the page's component when                 |
+| -------------- | --------- | ----------------------------------------------- |
+| `(activate)`   | `unknown` | It was created                                  |
+| `(deactivate)` | `unknown` | It was destroyed                                |
+| `(attach)`     | `unknown` | A `RouteReuseStrategy` put the stored page back |
+| `(detach)`     | `unknown` | A `RouteReuseStrategy` took it out to store it  |
+
+It has **no inputs and no `exportAs`**. To read its members, query it:
 `viewChild.required(PlatformRouterOutlet)`.
 
 | Member               | Type                     | What it holds                                                      |
@@ -108,9 +120,9 @@ the router calls them. Don't call them yourself.
 - It stands on the router's own
   [`RouterOutletContract`](https://angular.dev/api/router/RouterOutletContract),
   and does not extend `RouterOutlet`: a query for `RouterOutlet` does not find it.
-- `(activate)` on it compiles and never fires, and `withComponentInputBinding()`
-  does not reach the page it shows. See
-  [What it supports](../platform-router/outlet.md#what-it-supports).
+- With `withComponentInputBinding()` it sets the page's inputs, as `RouterOutlet`
+  does. Named outlets and `[routerOutletData]` are
+  [not supported](../platform-router/outlet.md#what-it-supports).
 - Outlets inside a page stay `<router-outlet />`.
 
 Guide: [Show pages with the outlet](../platform-router/outlet.md).

@@ -8,6 +8,9 @@ import { Outlet, injectLastNavigation, outlet } from './navigation';
   template: outlet,
 })
 export class App {
+  /** What the outlet's outputs said: true for a page created, false for one destroyed. */
+  protected readonly pages: boolean[] = [];
+
   constructor() {
     const router = inject(Router);
     const lastNavigation = injectLastNavigation();
@@ -19,6 +22,7 @@ export class App {
           await router.navigateByUrl(url);
           return lastNavigation();
         },
+        outletEvents: () => this.pages.splice(0),
       }),
     );
   }

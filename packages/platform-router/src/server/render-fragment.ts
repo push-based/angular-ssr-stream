@@ -16,6 +16,7 @@ import {
   ServerDeferBlocks,
   nameTemplates,
 } from '@push-based/ngstream-core/server';
+import { INPUT_BINDER } from '../shared/input-binding';
 import { FRAGMENT_BUILD, type FragmentPayload } from '../shared/protocol';
 
 /**
@@ -104,6 +105,15 @@ export async function renderFragment(
         ],
       }),
     });
+    // With `withComponentInputBinding()`, what an outlet has bound here.
+    if (INPUT_BINDER !== undefined) {
+      injector
+        .get(INPUT_BINDER, null)
+        ?.bindActivatedRouteToOutletComponent(
+          { isActivated: true, activatedComponentRef: ref, activatedRoute: route },
+          injector,
+        );
+    }
     const doc = injector.get(DOCUMENT);
     const host = ref.location.nativeElement as Element;
     doc.body.appendChild(host);

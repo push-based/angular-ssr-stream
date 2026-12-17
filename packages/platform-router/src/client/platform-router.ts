@@ -483,20 +483,32 @@ export class PlatformRouter {
   /**
    * Whether the navigation puts a component in the root outlet that is not
    * there now. If the router keeps the one that is there, there is nothing to
-   * hydrate: the component takes the new parameters itself.
+   * hydrate: the component takes the new parameters itself. Nor is there for a
+   * page that was stored and is put back.
    */
   private changesPage(future: ActivatedRouteSnapshot, current: ActivatedRouteSnapshot): boolean {
     let next = primaryChild(future);
     let now = primaryChild(current);
     while (next !== null) {
       if (now === null || !this.reuse.shouldReuseRoute(next, now)) {
-        return leadsToComponent(next);
+        return leadsToComponent(next) && !this.isStored(next);
       }
       if (hasComponent(next)) {
         return false;
       }
       next = primaryChild(next);
       now = primaryChild(now);
+    }
+    return false;
+  }
+
+  /** Whether a `RouteReuseStrategy` has kept the page the route leads to, and puts it back. */
+  private isStored(route: ActivatedRouteSnapshot): boolean {
+    for (let next: ActivatedRouteSnapshot | null = route; next !== null;) {
+      if (this.reuse.shouldAttach(next)) {
+        return true;
+      }
+      next = hasComponent(next) ? null : primaryChild(next);
     }
     return false;
   }

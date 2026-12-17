@@ -40,6 +40,11 @@ jobs:
       # pnpm blocks by default (esbuild, workerd, @parcel/watcher, nx).
       - run: pnpm install --frozen-lockfile
 
+      # The module boundary rule reads Nx's project graph from its cache. Without
+      # one it only warns and skips every file, so have Nx write it first.
+      - name: Create the Nx project graph
+        run: pnpm exec nx show projects
+
       # Formatting (Oxfmt), lint (Oxlint, type-aware) and module boundaries for
       # the whole workspace.
       - run: pnpm exec vp check

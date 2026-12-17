@@ -176,7 +176,7 @@ browser build in `dist/client`.
 
 There are two ways to answer from Koa with a Node handler. One sets
 `ctx.respond = false` and hands `ctx.req` and `ctx.res` to
-[`createNodeHandler()`](../reference/node.md#createnodehandler), which then
+[`createNodeHandler()`](../api/create-node-handler.md), which then
 writes the response itself. Koa no longer sees it: middleware wrapped around
 the handler gets control back before the page has been sent, with whatever
 status was there at that moment, `koa-compress` has no body to compress, and

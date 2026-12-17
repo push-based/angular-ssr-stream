@@ -66,7 +66,7 @@ export class AppModule {}
 ```
 
 The options are the Node adapter's, unchanged; see
-[`createNodeHandler()`](../reference/node.md#createnodehandler). The file is
+[`createNodeHandler()`](../api/create-node-handler.md). The file is
 bundled into `dist/server/server.js`, so both URLs are relative to that: the
 template is `dist/server/index.server.html`, and `staticDir` is the browser
 build in `dist/client`.
@@ -96,7 +96,7 @@ export class HelloController {
 
 When the options come from somewhere else, such as `ConfigService`, use
 `AngularStreamModule.forRootAsync({ imports, useFactory, inject })`; see
-[the reference](../reference/nestjs.md#angularstreammoduleforrootasync).
+[the reference](../api/angular-stream-module.md#read-the-options-from-a-service).
 
 ## 6. The server entry
 
@@ -293,7 +293,7 @@ is complete. Pages carry `X-Accel-Buffering: no` for Nginx, and `compression`
 added with `app.use(compression())` is flushed after each chunk; for the rest,
 read [Streaming through proxies](../guides/streaming-through-proxies.md).
 Behind a proxy that rewrites the host, set
-[`trustProxy`](../reference/node.md#createnodehandler).
+[`trustProxy`](../api/create-node-handler.md#behind-a-proxy).
 
 ## Fastify
 
@@ -345,7 +345,7 @@ On Fastify, `AngularStreamModule` adds a route, `GET` and `HEAD` on `/*`,
 rather than middleware. Fastify answers a URL with its most specific route,
 so a controller, or a route another module adds, answers first, whichever
 order they were added in. The page route is built on the Fastify adapter's
-[`createFastifyHandler()`](../reference/fastify.md#createfastifyhandler): the
+[`createFastifyHandler()`](../api/create-fastify-handler.md): the
 page goes out through `reply.send()`, so `onSend` hooks still see it.
 
 ### Compression

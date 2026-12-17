@@ -131,7 +131,7 @@ would otherwise be served as `/index.html` and `/`, unrendered.
 <!-- include ../_shared/event-replay.md -->
 
 Behind a proxy that rewrites the host, see
-[`trustProxy`](../reference/fastify.md#angularstream).
+[`trustProxy`](../api/angular-stream.md#behind-a-proxy).
 
 `@fastify/compress` has to be registered before the plugin, and needs
 `flushOnIdle: true`; see [Compression](#10-compression).

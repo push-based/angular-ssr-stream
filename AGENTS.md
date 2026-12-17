@@ -231,6 +231,12 @@ together; the short version:
   `apps/docs/README.md` for the Markdown extras and how links work. The docs
   are static: `vp build` plus `scripts/prerender.ts`, no Worker, so nothing
   there may depend on a request.
+  What an app calls has a page of its own in `content/api/`: import, signature,
+  an options table, what it answers, usage from simple to advanced, good to know,
+  see also. A package's page in `content/reference/` is the overview: a table of its
+  APIs and where each goes, then what only an adapter's author needs. An adapter
+  with one or two small APIs (Angular CLI, Cloudflare, AWS Lambda, Nitro) has it all on that page.
+  When an option changes, change its table.
   The docs' home page is the exception to "the docs explain": it is
   the pitch, and the areas behind it hold everything else. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and the
   three moments it makes fast: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (the platform router) and the next

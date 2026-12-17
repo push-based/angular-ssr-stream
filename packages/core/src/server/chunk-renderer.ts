@@ -17,6 +17,7 @@ import { rootViews } from '../angular/views';
 import type { StreamBlock, StreamChunk, StreamInit } from '../shared/stream-protocol';
 import { type DeferBlock, collectBlocks, replaceable } from './block-tree';
 import { isComment, isElement, rootNodesBefore, walk } from './dom';
+import type { ReadyMarkup } from './ready-markup';
 
 /** Templates already reported as not streamable, so each is reported once. */
 const reported = new WeakSet<object>();
@@ -100,6 +101,7 @@ export class ChunkRenderer {
   constructor(
     private readonly appRef: ApplicationRef,
     private readonly doc: Document,
+    private readonly ready: ReadyMarkup | null = null,
   ) {
     this.transferState = appRef.injector.get(TransferState);
   }
@@ -147,6 +149,7 @@ export class ChunkRenderer {
     // replayed: the whole document's, every time.
     nameTemplates(this.appRef);
     const replay = ɵannotateForHydration(this.appRef, this.doc);
+    this.ready?.annotated(replay, done);
     const pass = this.read((block) => ({
       clientId: `d${this.nextBlockNumber++}`,
       // Created after the shell: the client only gets it as part of a block
@@ -312,7 +315,7 @@ export class ChunkRenderer {
     };
     describe(root);
 
-    const markup = holder.innerHTML;
+    const markup = this.withReadyMarkup(holder.innerHTML, entries, pass);
     const block: StreamBlock = {
       id: pass.clientIds.get(root.passId)!,
       o: 0,
@@ -322,6 +325,29 @@ export class ChunkRenderer {
     };
 
     return { block, markup, signature: this.sign(root, pass, holder, block) };
+  }
+
+  /**
+   * A block's markup with what is ready as text put in. It goes in last, after
+   * everything that reads the copy as nodes, and its hydration data is numbered
+   * behind the block's own.
+   */
+  private withReadyMarkup(markup: string, entries: SerializedView[], pass: Pass): string {
+    if (this.ready === null) {
+      return markup;
+    }
+    const positions = new Map<string, number>();
+    return this.ready.block(markup, {
+      number: (entry, key) => {
+        let position = positions.get(key);
+        if (position === undefined) {
+          position = entries.push(entry) - 1;
+          positions.set(key, position);
+        }
+        return position;
+      },
+      blockId: (passId) => pass.clientIds.get(passId) ?? passId,
+    });
   }
 
   /**

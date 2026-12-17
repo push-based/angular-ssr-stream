@@ -26,6 +26,7 @@ import { MANUAL_DEFER_BLOCKS, ServerDeferBlocks } from './defer-blocks';
 import { warnIfEventReplayIsLost } from './event-replay';
 import { frameChunk, frameEventContract, frameRuntime } from './inline-runtime';
 import { splitOpenBodyDocument, takeEntryScripts } from './open-body-document';
+import { READY_MARKUP, type ReadyMarkupSlot } from './ready-markup';
 import { RequestTracker } from './request-tracker';
 
 /**
@@ -121,12 +122,14 @@ export async function renderStreamingAngular(
   const { document, url, platformProviders = [], responseInit, signal } = options;
   signal?.throwIfAborted();
   const requestTracker = new RequestTracker();
+  const readyMarkup: ReadyMarkupSlot = { source: null };
   const platformRef = platformServer([
     { provide: INITIAL_CONFIG, useValue: { document, url } },
     { provide: ɵSERVER_CONTEXT, useValue: 'streamed-ssr' },
     // On the platform, so that an application bootstrapped by a function of
     // its own finds it too: `provideStreamHydration()` looks for it there.
     { provide: SERVER_REQUEST_TRACKER, useValue: requestTracker },
+    { provide: READY_MARKUP, useValue: readyMarkup },
     ...platformProviders,
   ]);
 
@@ -189,12 +192,13 @@ export async function renderStreamingAngular(
     // So that a fragment another process renders later names them the same.
     nameTemplates(applicationRef);
     let rendered = await ɵrenderInternal(platformRef, applicationRef);
+    rendered = readyMarkup.source?.shell(rendered) ?? rendered;
     if (options.transformDocument !== undefined) {
       rendered = await options.transformDocument(rendered);
     }
     const { shell, tail } = splitOpenBodyDocument(rendered);
     warnIfEventReplayIsLost(serverDocument, contract !== null);
-    const chunks = new ChunkRenderer(applicationRef, serverDocument);
+    const chunks = new ChunkRenderer(applicationRef, serverDocument, readyMarkup.source);
     const init = chunks.begin(requestTracker.pending());
     const eventContract =
       contract !== null &&

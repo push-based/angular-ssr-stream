@@ -45,7 +45,7 @@ import type { TrailsResponse } from '../demo-backend';
         } @else {
           <div class="placeholder">
             <span class="loader" aria-hidden="true"></span>
-            <p>The browser is fetching the trails and will render them itself.</p>
+            <p>The trails are on their way.</p>
           </div>
         }
       }

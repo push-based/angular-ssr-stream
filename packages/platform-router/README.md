@@ -15,8 +15,7 @@ browser hydrates that markup instead of rendering the page itself. It builds on
 [`@push-based/ngstream-core`](https://www.npmjs.com/package/@push-based/ngstream-core),
 whose renderer the page itself has to come from.
 
-**Experimental.** A fragment is sent whole, not streamed, and the API may
-change. It needs Angular 21.2.13 or later, or 22.
+**Experimental.** The API may change. It needs Angular 21.2.13 or later, or 22.
 
 ```bash
 npm install @push-based/ngstream-core@next @push-based/ngstream-platform-router@next
@@ -51,6 +50,12 @@ export default {
   fetch: (request, env) => fragments(request) ?? page.fetch(request, env),
 };
 ```
+
+With `provideStreamHydration()` and `streamHttpInterceptor` from
+`@push-based/ngstream-core` in the app config, a page that waits for data
+arrives in parts: its component at once, with its loading states, and each
+`@defer` block when its request has been answered. Without them a fragment is
+sent whole.
 
 `renderOn` says who renders a page: `'server'`, `'browser'`, or a rule that
 decides when the navigation starts. A link, a route, the outlet and the app's

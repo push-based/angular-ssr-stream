@@ -4,6 +4,9 @@ import {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
   FRAGMENT_PREFIX,
+  FRAGMENT_STREAM_TYPE,
+  type FragmentChunk,
+  type FragmentPayload,
   type FragmentRequest,
 } from '../shared/protocol';
 import { renderFragment } from './render-fragment';
@@ -18,8 +21,9 @@ export interface PlatformRouterHandlerOptions {
   allowedHosts: readonly string[];
   /**
    * How long one render may take, in milliseconds, before the request is
-   * answered with an error and the browser renders the route itself.
-   * Default: 10 000.
+   * answered with an error and the browser renders the route itself. A
+   * fragment that is being sent in parts ends there instead, and the browser
+   * fetches what is missing. Default: 10 000.
    */
   timeoutMs?: number;
   /**
@@ -28,12 +32,24 @@ export interface PlatformRouterHandlerOptions {
    * more is refused, and the browser asks again without them. Default: 65 536.
    */
   maxRequestBytes?: number;
+  /**
+   * Whether a fragment is sent in parts, in an application with
+   * `provideStreamHydration()`: the routed component first, as soon as the
+   * route's structure exists, then each `@defer` block when its data is in.
+   * With `false` every fragment is sent whole, when its last request has been
+   * answered. A request that does not accept `application/x-ndjson` is
+   * answered that way in any case. Default: `true`.
+   */
+  stream?: boolean;
 }
 
 /**
  * Answers fragment requests, for any runtime that speaks web `Request` and
  * `Response`: `/_fragment/detail/7?tab=cast` is the routed component of
- * `/detail/7?tab=cast`, as JSON.
+ * `/detail/7?tab=cast`, as JSON. In an application that streams its pages the
+ * answer is streamed too, a line of JSON for each part, to a request that
+ * accepts `application/x-ndjson`: `fetchFragment` does, and a browser tab or a
+ * loader that reads one JSON value gets the fragment whole. See `renderFragment`.
  *
  * Returns null for a request that is not for a fragment, so it can sit in
  * front of the page handler:
@@ -100,19 +116,14 @@ async function respond(
       timeoutMs: options.timeoutMs,
       // Whatever else it is, `ResourceTransfer` takes nothing from it.
       ...(Array.isArray(sent?.resources) ? { resources: sent.resources } : {}),
+      stream: options.stream !== false && acceptsFragmentParts(request),
     });
     if (fragment === null) {
       // The browser renders the route itself, as it would without fragments.
       return new Response('No fragment.', { status: 404 });
     }
 
-    return new Response(JSON.stringify(fragment), {
-      headers: {
-        'content-type': 'application/json;charset=utf-8',
-        // What a fragment holds is as personal as the page it is part of.
-        'cache-control': 'no-store',
-      },
-    });
+    return fragmentResponse(fragment);
   } catch (error) {
     console.error('[platform-router] render failed, the browser renders the route itself', error);
     return new Response('Fragment failed.', { status: 500 });
@@ -143,4 +154,98 @@ async function readText(request: Request, limit: number): Promise<string | null>
     }
     text += decoder.decode(value, { stream: true });
   }
+}
+
+/**
+ * Whether whoever sent the request can read a fragment in parts, which is what
+ * to pass `renderFragment()` as `stream`. `fetchFragment` can, and says so in
+ * `Accept`; a browser tab, `curl` and a loader that reads one JSON value do
+ * not, and get the fragment whole.
+ *
+ * `Accept` is matched as text: no `*` asks for parts.
+ */
+export function acceptsFragmentParts(request: Request): boolean {
+  return (request.headers.get('accept') ?? '').toLowerCase().includes(FRAGMENT_STREAM_TYPE);
+}
+
+/**
+ * The response for what `renderFragment()` resolved with: JSON for a fragment
+ * that is whole, and for one in parts a line of JSON for each part, written
+ * as the render produces them. Always with `Cache-Control: no-store`, since a
+ * fragment is as personal as the page it is part of.
+ */
+export function fragmentResponse(fragment: FragmentPayload): Response {
+  const { chunks, ...first } = fragment;
+  return new Response(chunks === undefined ? JSON.stringify(first) : lines(first, chunks), {
+    headers: {
+      'content-type':
+        chunks === undefined
+          ? 'application/json;charset=utf-8'
+          : `${FRAGMENT_STREAM_TYPE};charset=utf-8`,
+      'cache-control': 'no-store',
+    },
+  });
+}
+
+/**
+ * A fragment that is sent in parts, as a body: one JSON value on each line,
+ * the fragment first. `JSON.stringify()` leaves no line break in a value.
+ *
+ * The parts are not held back for a slow reader: the render goes on at its own
+ * pace, as a page's does, and what it produced waits in the stream.
+ */
+function lines(
+  first: FragmentPayload,
+  chunks: AsyncIterable<FragmentChunk>,
+): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  const parts = chunks[Symbol.asyncIterator]();
+  let cancelled = false;
+
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (value: unknown): void =>
+        controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`));
+      send(first);
+
+      void (async () => {
+        try {
+          for (;;) {
+            const part = await parts.next();
+            if (cancelled) {
+              return;
+            }
+            if (part.done === true) {
+              break;
+            }
+            send(part.value);
+          }
+          controller.close();
+        } catch (error) {
+          if (cancelled) {
+            return;
+          }
+          console.error(
+            '[platform-router] render failed after its first part, the browser fetches the rest',
+            error,
+          );
+          try {
+            // The status is long gone, so the response ends here, without a
+            // last part. The browser keeps what it has, and makes the requests
+            // that were still out itself. Not `controller.error()`: what a
+            // server or a proxy does with a body that fails differs, and a
+            // response that ends early is read the same everywhere.
+            controller.close();
+          } catch {
+            // The stream may already be in a terminal state.
+          }
+        }
+      })();
+    },
+    cancel() {
+      // The browser went on to another page: stop rendering this one.
+      cancelled = true;
+      void parts.return?.();
+    },
+  });
 }

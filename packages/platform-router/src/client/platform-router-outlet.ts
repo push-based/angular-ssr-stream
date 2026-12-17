@@ -248,6 +248,8 @@ export class PlatformRouterOutlet
     }
 
     fragment.settle(created !== null);
+    // Whatever of the fragment is still on its way is for this component.
+    created?.onDestroy(() => fragment.stop());
     return created;
   }
 }

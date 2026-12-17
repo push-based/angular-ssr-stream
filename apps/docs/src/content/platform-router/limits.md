@@ -24,24 +24,34 @@ readonly navigation = inject(PLATFORM_ROUTER).last;
 | `hydration is off`    | Angular is not hydrating this page                                                                                             | Add `provideClientHydration()`, and check that the server rendered the page                                                                            |
 | `templates not named` | The server could not give the page's templates [names that fit a fragment's](how-it-works.md#why-it-needs-names-for-templates) | Check that the server that rendered the page has `<platform-router-outlet />` too, and look in its log for `templates keep the ids Angular gives them` |
 | `no fragment`         | The server had none, is of another build, ended up at another URL, failed, or took longer than ten seconds                     | Open the `/_fragment/…` request: see the table below                                                                                                   |
-| `not adopted`         | A fragment came, but it did not fit what the browser was about to show                                                         | Compare what the route leads to on the server and in the browser                                                                                       |
+| `not adopted`         | A fragment came, but it did not fit what the browser was about to show, or it came in parts to an app that cannot take them    | Compare what the route leads to on the server and in the browser, and check that both have the same app config                                         |
 
 The status of the `/_fragment/…` response narrows down `no fragment`:
 
-| Status | Meaning                                                                                                            |
-| ------ | ------------------------------------------------------------------------------------------------------------------ |
-| `204`  | The server is of another build: the tab was open before a deployment. Reload it                                    |
-| `403`  | The host is not in `allowedHosts`                                                                                  |
-| `404`  | The URL leads to no component, or a guard refused it. With HTML in the body, the request never reached the handler |
-| `500`  | The render failed or ran out of time. The server's log has the error, after `[platform-router]`                    |
-| `200`  | With HTML in the body, the page handler answered: put the fragment handler in front of it                          |
+| Status | Meaning                                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `204`  | The server is of another build: the tab was open before a deployment. Reload it                                          |
+| `403`  | The host is not in `allowedHosts`                                                                                        |
+| `404`  | The URL leads to no component, or a guard refused it. With HTML in the body, the request never reached the handler       |
+| `500`  | The render failed or ran out of time before anything was sent. The server's log has the error, after `[platform-router]` |
+| `200`  | With HTML in the body, the page handler answered: put the fragment handler in front of it                                |
+
+A fragment that [comes in parts](streaming.md) has a `200` before its data is
+in. If its render fails later, the response ends early and the browser fetches
+what is missing; see
+[When something goes wrong](streaming.md#when-something-goes-wrong).
 
 ## Limits
 
 ### What a fragment is
 
-- **It is not streamed.** It is sent when the server render is stable, and the
-  old page stays up until then.
+- **It is sent whole unless the app is set up for streaming.** Without
+  `provideStreamHydration()` and `streamHttpInterceptor`, it is sent when the
+  server render is stable, and the old page stays up until then. With them it
+  [comes in parts](streaming.md).
+- **In parts, only `@defer` blocks follow.** What is outside a block is sent
+  once, as it is before the data arrives, and the browser renders the rest of
+  it; see [What is not in a block](streaming.md#what-is-not-in-a-block).
 - **It is what the root outlet shows.** A layout route with an outlet of its own
   is sent whole, layout included.
 - **The same route with other parameters gets none**, because the router keeps
@@ -53,7 +63,7 @@ The status of the `/_fragment/…` response narrows down `no fragment`:
   server's render. A page that injects one fails there, and the browser renders
   it.
 - **`hydrate when`, of the `@defer` triggers.** It works in a fragment, in
-  nested blocks too. Angular sets up the idle, timer, viewport, immediate, hover
+  nested blocks too, whole or in parts. Angular sets up the idle, timer, viewport, immediate, hover
   and interaction triggers once, when the app starts, and not for a fragment: a
   block with only one of those stays inert.
 - **The primary outlet.** Named outlets and `[routerOutletData]` are not supported

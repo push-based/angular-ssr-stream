@@ -32,10 +32,12 @@ From `@push-based/ngstream-platform-router`:
 
 From `@push-based/ngstream-platform-router/server`:
 
-| API                                                                         | Description                                  | Where it goes                                    |
-| --------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
-| [`createPlatformRouterHandler()`](../api/create-platform-router-handler.md) | Answers the browser's requests for fragments | The server entry, in front of what renders pages |
-| [`renderFragment()`](../api/render-fragment.md)                             | Renders one fragment                         | A handler of your own                            |
+| API                                                                         | Description                                          | Where it goes                                       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------- |
+| [`createPlatformRouterHandler()`](../api/create-platform-router-handler.md) | Answers the browser's requests for fragments         | The server entry, in front of what renders pages    |
+| [`renderFragment()`](../api/render-fragment.md)                             | Renders one fragment                                 | A handler of your own                               |
+| [`acceptsFragmentParts()`](../api/render-fragment.md#the-two-helpers)       | Says whether a request can read a fragment in parts  | The same, as `renderFragment()`'s `stream`          |
+| [`fragmentResponse()`](../api/render-fragment.md#the-two-helpers)           | Makes the response for a fragment, whole or in parts | The same, for what `renderFragment()` resolved with |
 
 ## In the build
 
@@ -51,6 +53,7 @@ From `@push-based/ngstream-platform-router/vite`:
 const FRAGMENT_PREFIX = '/_fragment';
 const FRAGMENT_BUILD_HEADER = 'x-fragment-build';
 const FRAGMENT_BUILD: string | null;
+const FRAGMENT_STREAM_TYPE = 'application/x-ndjson';
 
 function fragmentUrl(url: string): string;
 
@@ -66,6 +69,19 @@ interface FragmentPayload {
   /** Event types the markup listens for, for event replay. */
   events: string[];
   /** The stylesheets of the components in the markup. */
+  styles?: string[];
+  /** In parts only: the requests the server was still making, as `METHOD url`. */
+  pending?: string[];
+  /** In parts only, and not sent as a field: the parts that follow. Read once. */
+  chunks?: AsyncIterable<FragmentChunk>;
+}
+
+interface FragmentChunk {
+  /** The blocks that changed, their hydration data, the responses, what is pending. */
+  chunk: StreamChunk;
+  /** The new markup of each block in `chunk`, by the block's id. */
+  markup: Record<string, string>;
+  /** Stylesheets of components that are new to the page with this part. */
   styles?: string[];
 }
 
@@ -84,7 +100,16 @@ interface FragmentRequest {
 }
 ```
 
-`FragmentPayload` is what the server sends, as JSON. `fragmentUrl(url)` is where a
+`FragmentPayload` is what the server sends, as JSON. A fragment that is whole is
+one JSON value, `application/json`. One that
+[comes in parts](../platform-router/streaming.md) is `FRAGMENT_STREAM_TYPE`: a line
+of JSON for each part, the `FragmentPayload` first and a `FragmentChunk` for each
+time a request was answered. `StreamChunk` is
+[the chunk of a streamed page](../concepts/internals.md#the-wire-format), from
+`@push-based/ngstream-core`. The server sends parts only to a request whose
+`Accept` header names `FRAGMENT_STREAM_TYPE`.
+
+`fragmentUrl(url)` is where a
 page URL's fragment is served: `fragmentUrl('/trail/3')` is
 `/_fragment/trail/3`. `FRAGMENT_BUILD` is the id the code was built with, `null`
 without the plugin, and `FRAGMENT_BUILD_HEADER` the request header it's sent in.

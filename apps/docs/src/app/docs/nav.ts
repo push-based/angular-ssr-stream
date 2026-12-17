@@ -366,6 +366,15 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'platform-router',
+            slug: 'streaming',
+            title: 'Stream a page that waits',
+            headline: 'Pages that arrive in parts',
+            description:
+              'A fragment that does not wait for the slowest request: the page at once, and each @defer block when its data is there.',
+            load: () => import('../../content/platform-router/streaming.md'),
+          },
+          {
+            dir: 'platform-router',
             slug: 'how-it-works',
             title: 'How a navigation works',
             headline: 'One navigation through the platform router, step by step',

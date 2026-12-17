@@ -104,10 +104,15 @@ together; the short version:
   Both build with `platformRouterBuild()` in their `vite.config.ts`, which gives the
   browser bundle and the Worker one build id; a server of another build
   answers a fragment request with `204`. A fragment is what is sent, one
-  page's HTML with what hydration needs; the feature is the platform router. It supports Angular from 21.2.13 on:
+  page's HTML with what hydration needs; the feature is the platform router. In an
+  app with `provideStreamHydration()` and `streamHttpInterceptor` a fragment comes
+  in parts (`application/x-ndjson`, a line of JSON each: the component first,
+  then a `FragmentChunk` per flush), rendered with core's `RequestTracker` and
+  `ChunkRenderer` and applied through `StreamHydrationClient.join()`; without
+  them, and for a request that does not accept that type, it is whole. It supports Angular from 21.2.13 on:
   before that, `createApplication()` cannot be given a server platform. The
-  compat matrix checks a navigation with it, and one with `<router-outlet />`
-  on 19 and 20. What was measured and what does not work yet is in
+  compat matrix checks a navigation with it, to a page whose fragment comes in
+  two parts, and one with `<router-outlet />` on 19 and 20. What was measured and what does not work yet is in
   `docs/partial-html-updates/fragment-navigation.md`; keep that record and the
   docs true when the package changes: the guides in
   `apps/docs/src/content/platform-router/`, a page per API in `content/api/`, and

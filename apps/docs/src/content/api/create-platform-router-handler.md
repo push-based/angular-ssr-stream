@@ -12,6 +12,7 @@ interface PlatformRouterHandlerOptions {
   allowedHosts: readonly string[];
   timeoutMs?: number;
   maxRequestBytes?: number;
+  stream?: boolean;
 }
 ```
 
@@ -23,6 +24,7 @@ interface PlatformRouterHandlerOptions {
 | `allowedHosts`    | `readonly string[]` | Required | Hostnames the app is served from. Requests for any other host are refused                                                                                   |
 | `timeoutMs`       | `number`            | `10_000` | How long one render may take, in milliseconds, before it is given up                                                                                        |
 | `maxRequestBytes` | `number`            | `65_536` | How much a browser may send with a request, in bytes: the values of route resources with [`toServer`](../platform-router/data.md#send-values-to-the-server) |
+| `stream`          | `boolean`           | `true`   | Whether a fragment may be sent in parts. With `false` it is always whole                                                                                    |
 
 ## Returns
 
@@ -34,7 +36,7 @@ A function that takes a request and returns:
 
 | Status | When                                                                           |
 | ------ | ------------------------------------------------------------------------------ |
-| `200`  | There is a fragment. It is JSON, with `Cache-Control: no-store`                |
+| `200`  | There is a fragment, with `Cache-Control: no-store`                            |
 | `204`  | The browser runs another build than this server                                |
 | `403`  | The host is not in `allowedHosts`                                              |
 | `404`  | The URL leads to no component, or a guard refused it                           |
@@ -44,6 +46,17 @@ A function that takes a request and returns:
 | `500`  | The render failed or took too long. The error is in the server's log           |
 
 For anything but a `200`, the browser renders the page itself.
+
+A `200` is one of two:
+
+| `Content-Type`         | When                                                                                  | The body                                  |
+| ---------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `application/json`     | The fragment is whole                                                                 | One JSON value                            |
+| `application/x-ndjson` | It comes in parts: the request accepts this type, and the render was waiting for data | A line of JSON for each part, as rendered |
+
+A fragment comes in parts only in an app with `provideStreamHydration()` and
+`streamHttpInterceptor`; see
+[Pages that arrive in parts](../platform-router/streaming.md).
 
 ## Usage
 
@@ -72,6 +85,15 @@ export default {
 
 `pages` is whatever renders your pages.
 
+### Always send whole fragments
+
+```ts
+const fragments = createPlatformRouterHandler({ config, allowedHosts, stream: false });
+```
+
+The server then waits for every request before it answers, also in an app that
+streams its pages.
+
 ## Good to know
 
 - **It comes first.** If the page handler gets the request, it answers with a whole
@@ -79,9 +101,15 @@ export default {
 - **It does not provide `REQUEST`.** If your app reads cookies or headers while it
   renders, use [`renderFragment()`](render-fragment.md#pass-the-request-to-the-app).
 - **Every navigation is a render.** Count it when you size your server.
+- **`timeoutMs` is for the whole render.** If it runs out after the first part
+  was sent, the response ends there and the browser fetches what is missing.
+- **Parts need a response that is not held back.** A proxy or compression that
+  buffers makes them arrive together; see
+  [Streaming through proxies](../guides/streaming-through-proxies.md).
 
 ## See also
 
 - [Setting it up](../platform-router/setup.md#3-answer-fragment-requests), for Express,
   Cloudflare Workers and Node
+- [Pages that arrive in parts](../platform-router/streaming.md)
 - [`platformRouterBuild()`](platform-router-build.md), which is behind the `204`

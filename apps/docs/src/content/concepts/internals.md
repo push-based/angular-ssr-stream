@@ -44,6 +44,12 @@ it runs.
 The shell carries `StreamInit` (`n`, `p`, and `a`, the application's `APP_ID`)
 inline in the runtime script.
 
+A [fragment of the platform router](../platform-router/how-it-works.md#a-fragment-in-parts)
+that comes in parts is sent the same chunk, as JSON and with the blocks' markup
+next to it, since there is no document to put templates in. The platform router
+does there what the inline runtime does here, and hands the chunk to the same
+code in the app.
+
 ### Template names
 
 Hydration data refers to each template (the content of an `@if`, a `@for`, a

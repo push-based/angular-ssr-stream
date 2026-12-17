@@ -60,7 +60,8 @@ first part of the page back.
 
 - **The order matters.** Before `provideClientHydration()`, its work is overwritten.
 - **It does nothing on a page that is not streamed**: one that was prerendered, or
-  rendered whole.
+  rendered whole. With the platform router, the pages after it then still
+  [arrive in parts](../platform-router/streaming.md).
 
 ## See also
 

@@ -29,10 +29,19 @@ import {
   Router,
   type RouterStateSnapshot,
 } from '@angular/router';
-import { SERVER_REQUEST_TRACKER, nameTemplates } from '@push-based/ngstream-core';
+import {
+  SERVER_REQUEST_TRACKER,
+  STREAM_HYDRATION_CLIENT,
+  type StreamChunk,
+  type StreamSink,
+  type StreamSwap,
+  nameTemplates,
+} from '@push-based/ngstream-core';
 import {
   FRAGMENT_BUILD,
   FRAGMENT_BUILD_HEADER,
+  FRAGMENT_STREAM_TYPE,
+  type FragmentChunk,
   type FragmentPayload,
   type FragmentRequest,
   NGH,
@@ -122,9 +131,13 @@ interface StreamRuntimeCounter {
 
 /**
  * Fetches the fragment for a page URL (path and query), or null when there is
- * none. `signal` aborts when the navigation it is for has been given up.
+ * none. `signal` aborts when the navigation it is for has been given up, and,
+ * for a fragment that comes in parts, when its page has gone again.
  * `request` is what goes to the server with it, when there is something to
  * send: the values of resources with `transferResources(…, { toServer: true })`.
+ *
+ * A fragment that comes in parts resolves with the first of them: the rest is
+ * its `chunks`, read as they arrive.
  */
 export type FragmentLoader = (
   url: string,
@@ -135,41 +148,99 @@ export type FragmentLoader = (
 /**
  * How long `fetchFragment` waits for the server, in milliseconds. The router
  * holds the navigation while it does; past this, the route is rendered here.
+ * What follows the first part of a fragment that comes in parts is not waited
+ * for by anyone, and has the server's own limit.
  */
 const FETCH_TIMEOUT = 10_000;
 
 /** Asks the server for the fragment: what `FRAGMENT_LOADER` does unless told otherwise. */
 export const fetchFragment: FragmentLoader = async (url, signal, request) => {
+  const fetching = new AbortController();
+  const giveUp = (): void => fetching.abort();
+  if (signal?.aborted === true) {
+    giveUp();
+  } else {
+    signal?.addEventListener('abort', giveUp, { once: true });
+  }
+  const timer = setTimeout(giveUp, FETCH_TIMEOUT);
   const ask = (body?: string): Promise<Response> =>
     fetch(fragmentUrl(url), {
       ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
-        accept: 'application/json',
+        accept: `${FRAGMENT_STREAM_TYPE}, application/json`,
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         ...(FRAGMENT_BUILD === null ? {} : { [FRAGMENT_BUILD_HEADER]: FRAGMENT_BUILD }),
       },
-      signal: withTimeout(signal, FETCH_TIMEOUT),
+      signal: fetching.signal,
     });
-  let response = await ask(request === undefined ? undefined : JSON.stringify(request));
-  if (request !== undefined && (response.status === 413 || response.status === 405)) {
-    // More than the server takes, or a server that takes nothing: it loads
-    // what was sent itself.
-    response = await ask();
+
+  try {
+    let response = await ask(request === undefined ? undefined : JSON.stringify(request));
+    if (request !== undefined && (response.status === 413 || response.status === 405)) {
+      // More than the server takes, or a server that takes nothing: it loads
+      // what was sent itself.
+      response = await ask();
+    }
+    if (response.status !== 200) {
+      return null;
+    }
+    const type = response.headers.get('content-type') ?? '';
+    if (response.body === null || !type.startsWith(FRAGMENT_STREAM_TYPE)) {
+      return (await response.json()) as FragmentPayload;
+    }
+
+    const lines = readLines(response.body);
+    const first = await lines.next();
+    if (first.done === true) {
+      return null;
+    }
+    const payload = JSON.parse(first.value) as FragmentPayload;
+    payload.chunks = readChunks(lines);
+    return payload;
+  } finally {
+    clearTimeout(timer);
   }
-  return response.status === 200 ? ((await response.json()) as FragmentPayload) : null;
 };
 
-/** `signal`, aborting after `ms` as well, where the browser can combine the two. */
-function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal | undefined {
-  if (typeof AbortSignal.timeout !== 'function') {
-    return signal;
+/** A response body, a line at a time. When reading stops early, so does the response. */
+async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerator<string, void, void> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let rest = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      rest += done ? decoder.decode() : decoder.decode(value, { stream: true });
+      for (let end = rest.indexOf('\n'); end >= 0; end = rest.indexOf('\n')) {
+        const line = rest.slice(0, end);
+        rest = rest.slice(end + 1);
+        if (line !== '') {
+          yield line;
+        }
+      }
+      if (done) {
+        break;
+      }
+    }
+    if (rest.trim() !== '') {
+      yield rest;
+    }
+  } finally {
+    void reader.cancel().catch(() => undefined);
   }
-  const timeout = AbortSignal.timeout(ms);
-  if (signal === undefined) {
-    return timeout;
-  }
-  return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
 }
+
+/** The lines after a fragment's first: a part on each. */
+async function* readChunks(
+  lines: AsyncIterable<string>,
+): AsyncGenerator<FragmentChunk, void, void> {
+  for await (const line of lines) {
+    yield JSON.parse(line) as FragmentChunk;
+  }
+}
+
+/** What ends a stream whose server did not: it lets go of the requests that were held for it. */
+const ENDED_EARLY: StreamChunk = { b: [], s: {}, p: [], done: true, aborted: true };
 
 /**
  * How fragments are fetched. The default asks the server each time; provide
@@ -204,8 +275,13 @@ export interface NavigationReport {
   decidedBy?: RenderOnSource;
   /** How long the fragment took to arrive, in milliseconds. */
   loadMs?: number;
-  /** The size of the fragment's markup, in characters. */
+  /** The size of the fragment's markup, in characters: of its first part, when it came in parts. */
   markupLength?: number;
+  /**
+   * True when the fragment came in parts: the page was shown with the first,
+   * and its `@defer` blocks were filled in as their data came in.
+   */
+  streamed?: boolean;
 }
 
 /** A fragment whose data Angular now holds, about to be hydrated. */
@@ -214,6 +290,12 @@ export interface AdoptedFragment {
   host: HTMLElement;
   /** Call when the component has been created on `host`, or could not be. */
   settle(hydrated: boolean): void;
+  /**
+   * Call when that component is destroyed. A fragment that comes in parts
+   * stops arriving: its request is given up, and so is the server's render.
+   * Not for a component that is taken out to be kept.
+   */
+  stop(): void;
 }
 
 interface StagedFragment {
@@ -224,6 +306,8 @@ interface StagedFragment {
   decidedBy: RenderOnSource;
   /** Whether its HTTP answers are in the app's transfer state, to be taken out again. */
   held: boolean;
+  /** Aborts the request, which is still open while the fragment's parts arrive. */
+  fetching: AbortController;
 }
 
 /** Reads what the root outlet's `renderOn` says now. */
@@ -277,8 +361,13 @@ function nameTemplatesOfPage(appRef: ApplicationRef): void {
  *    handed to `ResourceTransfer`, which gives them to those resources as the
  *    router makes them.
  *
- * This is the list a streamed page's chunks already add to, so a fragment's
- * blocks can later be streamed into the same way.
+ * This is the list a streamed page's chunks add to, and a fragment's blocks
+ * are streamed into the same way. In an application that streams its pages the
+ * server sends the component as soon as the route's structure exists, and the
+ * `@defer` blocks that wait for data after it. The router shows the page with
+ * the first part; `follow` hands each later one to the core's
+ * `StreamHydrationClient`, which holds the browser's own requests back until
+ * the server's are answered, as it does on a page load.
  *
  * It carries no decorator: it is reached through `PLATFORM_ROUTER`, a
  * root-provided token.
@@ -295,6 +384,7 @@ export class PlatformRouter {
   private readonly transfer = inject(RESOURCE_TRANSFER);
   /** On the server: what the browser sent with its request for this fragment. */
   private readonly sent = inject(SENT_RESOURCES);
+  private readonly streams = inject(STREAM_HYDRATION_CLIENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly eventContract: EventContractDetails | null = inject(ɵJSACTION_EVENT_CONTRACT, {
     optional: true,
@@ -464,6 +554,7 @@ export class PlatformRouter {
       // The last of these: the server's router ended up somewhere else, after
       // a guard or a redirect that went another way there. Its component can
       // have the same selector as this one, and would hydrate as if it fitted.
+      fetching.abort();
       return this.rendersItself(url, 'no fragment', decidedBy);
     }
 
@@ -474,6 +565,7 @@ export class PlatformRouter {
       loadMs: performance.now() - started,
       decidedBy,
       held: true,
+      fetching,
     };
     // Now, and not when the outlet takes the fragment: the router runs the
     // routes' own resolvers after this one, and their resources after those.
@@ -509,6 +601,8 @@ export class PlatformRouter {
   private abandon(): void {
     const staged = this.staged;
     this.staged = null;
+    // Whatever of it is still arriving is not needed.
+    staged?.fetching.abort();
     if (staged?.held === true) {
       this.release();
     }
@@ -625,6 +719,7 @@ export class PlatformRouter {
               decidedBy: staged.decidedBy,
               loadMs: staged.loadMs,
               markupLength: payload.markup.length,
+              ...(payload.chunks === undefined ? {} : { streamed: true }),
             }
           : {
               url: staged.url,
@@ -652,17 +747,9 @@ export class PlatformRouter {
       // The server could not name one of its templates; the page may know it by another id.
       fragmentViews.some(namesCountedTemplate)
     ) {
+      staged?.fetching.abort();
       report(false);
       return null;
-    }
-
-    // Hydration data: onto the end of the application's list.
-    const base = views.length;
-    views.push(...fragmentViews);
-    // A streamed page's runtime counts that list too, for the chunks still to come.
-    const runtime = (globalThis as { __ngs?: StreamRuntimeCounter }).__ngs;
-    if (runtime !== undefined) {
-      runtime.n += fragmentViews.length;
     }
 
     // `@defer` blocks: ids of their own, wherever the fragment names one.
@@ -678,6 +765,30 @@ export class PlatformRouter {
     for (const view of fragmentViews) {
       renameBlocks(view, rename);
     }
+
+    // More of it is on its way: the blocks that wait for the requests the
+    // server is still making. Those requests are held back here from now on,
+    // which is before the component exists and can make them.
+    const chunks = payload.chunks;
+    const sink =
+      chunks === undefined ? null : this.streams.join(fragmentViews, payload.pending ?? []);
+    if (chunks !== undefined && sink === null) {
+      // No `provideStreamHydration()` in this application, so nothing here
+      // could take the parts in. The server would not have sent any either.
+      staged?.fetching.abort();
+      report(false);
+      return null;
+    }
+
+    // Hydration data: onto the end of the application's list.
+    const base = views.length;
+    views.push(...fragmentViews);
+    // A streamed page's runtime counts that list too, for the chunks still to come.
+    const runtime = (globalThis as { __ngs?: StreamRuntimeCounter }).__ngs;
+    if (runtime !== undefined) {
+      runtime.n += fragmentViews.length;
+    }
+
     let blocks = this.transferState.get(NGH_DEFER_KEY, null);
     if (blocks === null) {
       blocks = {};
@@ -712,13 +823,147 @@ export class PlatformRouter {
       this.hold(payload);
     }
 
+    // Ends the fragment's stream, once: by its last part, or without it.
+    let ended = sink === null;
+    const end = (): void => {
+      if (!ended) {
+        ended = true;
+        sink?.apply({ chunk: ENDED_EARLY, swapped: {} });
+      }
+    };
+
     return {
       host,
       settle: (hydrated) => {
         report(hydrated);
-        this.release();
+        if (chunks === undefined || sink === null || ended) {
+          this.release();
+          return;
+        }
+        if (!hydrated) {
+          // The route is rendered here instead, and makes its requests itself.
+          staged?.fetching.abort();
+          end();
+          this.release();
+          return;
+        }
+
+        const apply = (part: FragmentChunk): void => {
+          if (!ended) {
+            ended = part.chunk.done === true;
+            this.applyChunk(part, sink, host, rename);
+          }
+        };
+        void follow(chunks, apply, () => ended).then(() => {
+          end();
+          // The transfer cache has answered until here, for the requests each
+          // part let through.
+          this.release();
+        });
+      },
+      stop: () => {
+        staged?.fetching.abort();
+        if (!ended) {
+          ended = true;
+          sink?.leave();
+        }
       },
     };
+  }
+
+  /**
+   * Takes in one later part of a fragment: for each block in it, the nodes in
+   * front of the block's anchor are replaced by the part's markup, and the
+   * core's client is given the block's new hydration data. This is what the
+   * inline runtime does for a chunk of a streamed page, with the two things a
+   * fragment adds: ids of the fragment's own, and markup that is not in the
+   * document but next to the chunk.
+   *
+   * A block Angular has hydrated meanwhile is left as it is.
+   */
+  private applyChunk(
+    part: FragmentChunk,
+    sink: StreamSink,
+    host: HTMLElement,
+    rename: (id: string) => string,
+  ): void {
+    const views = this.transferState.get(NGH_DATA_KEY, null);
+    if (views === null) {
+      return;
+    }
+    this.addStyles(part.styles ?? []);
+
+    const { chunk } = part;
+    const markup = new Map<string, string>();
+    for (const block of chunk.b) {
+      markup.set(rename(block.id), part.markup[block.id] ?? '');
+      block.id = rename(block.id);
+      renameBlocks(block.v, rename);
+      for (const view of block.n) {
+        renameBlocks(view, rename);
+      }
+      block.d = Object.fromEntries(
+        Object.entries(block.d).map(([id, info]) => {
+          const parent = info[NGH.parentBlockId];
+          return [
+            rename(id),
+            typeof parent === 'string' ? { ...info, [NGH.parentBlockId]: rename(parent) } : info,
+          ];
+        }),
+      );
+    }
+
+    // The responses the part was rendered from; dropped with the fragment's own.
+    for (const key of Object.keys(chunk.s)) {
+      if (!this.transferState.hasKey(makeStateKey<unknown>(key))) {
+        this.broughtState.add(key);
+      }
+    }
+
+    const swapped: Record<string, StreamSwap> = {};
+    // Where each block's own hydration data will be in the list: the core's
+    // client puts them on its end, in this order, whether a block is replaced or not.
+    let base = views.length;
+    for (const block of chunk.b) {
+      const blockBase = base;
+      base += block.n.length;
+
+      const count = sink.rootNodes(block);
+      const anchor = count === null ? null : this.anchorOf(host, block.id);
+      if (count === null || anchor === null) {
+        continue;
+      }
+      const template = this.document.createElement('template');
+      template.innerHTML = markup.get(block.id) ?? '';
+      this.rewriteMarkup(template.content, blockBase, rename);
+
+      const first = template.content.firstChild;
+      let node = anchor.previousSibling;
+      for (let left = count; left > 0 && node !== null; left--) {
+        const previous = node.previousSibling;
+        node.remove();
+        node = previous;
+      }
+      anchor.before(template.content);
+      swapped[block.id] = { first };
+    }
+
+    sink.apply({ chunk, swapped });
+  }
+
+  /**
+   * The comment behind a `@defer` block's nodes, in a fragment's markup. Typed
+   * as a child node: where a Worker's types are loaded too, `Comment` is also
+   * what its HTML rewriter calls one.
+   */
+  private anchorOf(host: HTMLElement, blockId: string): ChildNode | null {
+    const walker = this.document.createTreeWalker(host, NodeFilter.SHOW_COMMENT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if (BLOCK_ANCHOR.exec((node as CharacterData).data)?.[1] === blockId) {
+        return node as ChildNode;
+      }
+    }
+    return null;
   }
 
   /**
@@ -941,6 +1186,36 @@ export const PLATFORM_ROUTER = new InjectionToken<PlatformRouter>('PLATFORM_ROUT
   providedIn: 'root',
   factory: () => new PlatformRouter(),
 });
+
+/**
+ * Hands each part of a fragment to `apply` as it arrives, until the last one,
+ * until `stopped`, or until the response breaks off. The browser then makes
+ * the requests that were still out itself.
+ */
+async function follow(
+  chunks: AsyncIterable<FragmentChunk>,
+  apply: (part: FragmentChunk) => void,
+  stopped: () => boolean,
+): Promise<void> {
+  try {
+    for await (const part of chunks) {
+      if (stopped()) {
+        break;
+      }
+      apply(part);
+      if (stopped()) {
+        break;
+      }
+    }
+  } catch (error) {
+    if (!stopped()) {
+      console.warn(
+        '[platform-router] the fragment stopped arriving, the browser fetches the rest',
+        error,
+      );
+    }
+  }
+}
 
 /** Whether a server of another build rendered it: its components are not this page's. */
 function fromAnotherBuild(payload: FragmentPayload): boolean {

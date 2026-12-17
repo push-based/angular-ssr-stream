@@ -277,6 +277,8 @@ has every reason and what to do about it.
 
 ## Where to go next
 
+- [Stream a page that waits for data](streaming.md), so that a slow page is
+  there at once.
 - [How a navigation works](how-it-works.md), from the click to the hydrated page.
 - [`renderOn()`](../api/render-on.md), [`RenderOnLink`](../api/render-on-link.md),
   [`RenderOnRule`](../api/render-on-rule.md),

@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   type ApplicationConfig,
+  type ApplicationRef,
   Injector,
   type StaticProvider,
   TransferState,
@@ -11,14 +12,19 @@ import {
 import { createApplication } from '@angular/platform-browser';
 import { INITIAL_CONFIG, platformServer, ɵSERVER_CONTEXT } from '@angular/platform-server';
 import { ActivatedRoute, ChildrenOutletContexts, PRIMARY_OUTLET, Router } from '@angular/router';
+import { SERVER_REQUEST_TRACKER } from '@push-based/ngstream-core';
 import {
+  ChunkRenderer,
   MANUAL_DEFER_BLOCKS,
+  RequestTracker,
   ServerDeferBlocks,
   nameTemplates,
+  whenRendered,
 } from '@push-based/ngstream-core/server';
 import { INPUT_BINDER } from '../shared/input-binding';
 import {
   FRAGMENT_BUILD,
+  type FragmentChunk,
   type FragmentPayload,
   type TransferredResources,
 } from '../shared/protocol';
@@ -46,9 +52,21 @@ export interface RenderFragmentOptions {
   resources?: readonly TransferredResources[];
   /**
    * How long the render may take, in milliseconds, before it is given up and
-   * its application destroyed. Default: 10 000.
+   * its application destroyed. For a fragment that is sent in parts that is
+   * all of them: one that is still going then ends without its last part.
+   * Default: 10 000.
    */
   timeoutMs?: number;
+  /**
+   * Whether the fragment may come in parts, in an application with
+   * `provideStreamHydration()`: see `FragmentPayload.chunks`. Without it the
+   * fragment is always whole, and resolves when its last request has been
+   * answered. Default: `false`, so that a caller that sends what resolves as
+   * one JSON value sends all of it. `createPlatformRouterHandler()` asks for
+   * parts when the request accepts them; `acceptsFragmentParts()` and
+   * `fragmentResponse()` do the same for a handler of your own.
+   */
+  stream?: boolean;
 }
 
 /** Angular's server renderer marks the stylesheets it adds for components with this attribute. */
@@ -63,6 +81,15 @@ const COMPONENT_STYLES = 'style[ng-app-id], link[rel="stylesheet"][ng-app-id]';
  * the component it settled on is then created here, the way an outlet creates
  * it, with the route's injectors.
  *
+ * With `stream`, in an application that streams its pages
+ * (`provideStreamHydration()`), a fragment is streamed the same way. What resolves is the routed component as
+ * it is once the route's structure exists, with the requests it is still
+ * waiting for in `pending`; its `@defer` blocks that have a `hydrate` trigger
+ * follow in `chunks`, each time one of those requests has been answered. The
+ * application is destroyed when the last one has been read, or when reading
+ * stops. Anywhere else, and when nothing is pending, the fragment is whole:
+ * the render waits for every request, as Angular's own does.
+ *
  * Returns null when the URL leads to no component. Rejects when the render
  * fails or does not finish in time. The second is what an application with
  * `withEnabledBlockingInitialNavigation()` does: that feature holds every
@@ -72,18 +99,50 @@ const COMPONENT_STYLES = 'style[ng-app-id], link[rel="stylesheet"][ng-app-id]';
 export async function renderFragment(
   options: RenderFragmentOptions,
 ): Promise<FragmentPayload | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () => reject(new Error('[platform-router] the render did not finish in time')),
-      options.timeoutMs ?? 10_000,
-    );
-  });
+  // What `provideStreamHydration()` goes by: with a tracker on the platform it
+  // takes HTTP requests and pending tasks out of `whenStable()`, and they are
+  // followed here. An application without it never reports to the tracker.
+  const tracker = options.stream === true ? new RequestTracker() : null;
   const platformRef = platformServer([
     { provide: INITIAL_CONFIG, useValue: { document: EMPTY_DOCUMENT, url: options.url } },
     { provide: ɵSERVER_CONTEXT, useValue: 'fragment' },
+    ...(tracker === null ? [] : [{ provide: SERVER_REQUEST_TRACKER, useValue: tracker }]),
     ...(options.platformProviders ?? []),
   ]);
+
+  let destroyed = false;
+  const destroy = (): void => {
+    if (destroyed) {
+      return;
+    }
+    destroyed = true;
+    clearTimeout(timer);
+    try {
+      platformRef.destroy();
+    } catch (error) {
+      console.error('[platform-router] the platform could not be destroyed', error);
+    }
+  };
+
+  // Resolves when the render is given up: with the reason when it ran out of
+  // time, with null when nobody reads its parts any more.
+  let giveUp!: (reason: Error | null) => void;
+  const givenUp = new Promise<Error | null>((resolve) => {
+    giveUp = resolve;
+  });
+  const timer = setTimeout(
+    () => giveUp(new Error('[platform-router] the render did not finish in time')),
+    options.timeoutMs ?? 10_000,
+  );
+  // Whoever was reading may never read again, so this does not wait for them.
+  // A task later: destroyed in the render's own microtask, providers that
+  // pending work still holds would go from under it.
+  void givenUp.then(() => setTimeout(destroy, 0));
+  const gaveUp = givenUp.then((reason): never => {
+    throw reason ?? new Error('[platform-router] the render was given up');
+  });
+  // Nobody is waiting for it once the first part has been returned.
+  gaveUp.catch(() => undefined);
 
   const render = async (): Promise<FragmentPayload | null> => {
     const appRef = await createApplication(
@@ -143,25 +202,109 @@ export async function renderFragment(
     // The page may have come from another process: see `nameTemplates`.
     nameTemplates(appRef);
     const replay = ɵannotateForHydration(appRef, doc);
+    const styles = (): string[] =>
+      Array.from(doc.head.querySelectorAll(COMPONENT_STYLES), (style) => style.outerHTML);
 
-    return {
+    const fragment: FragmentPayload = {
       url: router.url,
       ...(FRAGMENT_BUILD === null ? {} : { build: FRAGMENT_BUILD }),
       markup: host.outerHTML,
       state: JSON.parse(injector.get(TransferState).toJson()) as Record<string, unknown>,
       events: [...new Set([...replay.regular, ...replay.capture])],
-      styles: Array.from(doc.head.querySelectorAll(COMPONENT_STYLES), (style) => style.outerHTML),
+      styles: styles(),
     };
+    if (tracker === null || tracker.idle) {
+      return fragment;
+    }
+
+    // Requests are still out, so this was the first part. From here on it is
+    // the page stream's own loop: each time one is answered, the blocks that
+    // changed are cut out of a new annotation pass.
+    const chunks = new ChunkRenderer(appRef, doc);
+    fragment.pending = chunks.begin(tracker.pending()).p;
+    fragment.chunks = readOnce(
+      renderChunks(appRef, tracker, deferBlocks, chunks, styles, new Set(fragment.styles)),
+    );
+    return fragment;
   };
+
+  async function* renderChunks(
+    appRef: ApplicationRef,
+    requests: RequestTracker,
+    deferBlocks: ServerDeferBlocks,
+    chunks: ChunkRenderer,
+    styles: () => string[],
+    sentStyles: Set<string>,
+  ): AsyncGenerator<FragmentChunk, void, void> {
+    try {
+      for (;;) {
+        const rendered = (async () => {
+          await requests.nextCompletion();
+          await whenRendered(appRef);
+          await deferBlocks.render();
+        })();
+        // When the render is given up it is still going, and whatever it
+        // rejects with afterwards has nobody waiting for it.
+        rendered.catch(() => undefined);
+        const reason = await Promise.race([rendered.then(() => undefined), givenUp]);
+        if (reason !== undefined || destroyed) {
+          if (reason instanceof Error) {
+            throw reason;
+          }
+          return;
+        }
+
+        const done = requests.idle;
+        const flush = chunks.flush(requests.pending(), done);
+        // Taken after the flush: rendering the blocks it carries is what adds
+        // the styles of components that are new to the page.
+        const newStyles = styles().filter((style) => !sentStyles.has(style));
+        for (const style of newStyles) {
+          sentStyles.add(style);
+        }
+        if (flush !== null || newStyles.length > 0) {
+          yield {
+            chunk: flush?.chunk ?? { b: [], s: {}, p: requests.pending() },
+            markup: Object.fromEntries(flush?.markup ?? []),
+            ...(newStyles.length === 0 ? {} : { styles: newStyles }),
+          };
+        }
+        if (done) {
+          return;
+        }
+      }
+    } finally {
+      // A task later, as above.
+      setTimeout(destroy, 0);
+    }
+  }
+
+  /**
+   * `chunks`, for one reader. When it stops reading before the end the render
+   * is given up there and then, and does not wait for the request it is on.
+   */
+  const readOnce = (chunks: AsyncGenerator<FragmentChunk, void, void>) => ({
+    [Symbol.asyncIterator]: (): AsyncIterator<FragmentChunk, void, void> => ({
+      next: () => chunks.next(),
+      return: async () => {
+        giveUp(null);
+        return chunks.return();
+      },
+    }),
+  });
 
   const rendering = render();
   // If the deadline wins, the render is still going when its platform is
   // destroyed, and whatever it rejects with then has nobody waiting for it.
   rendering.catch(() => undefined);
+  let streaming = false;
   try {
-    return await Promise.race([rendering, deadline]);
+    const fragment = await Promise.race([rendering, gaveUp]);
+    streaming = fragment?.chunks !== undefined;
+    return fragment;
   } finally {
-    clearTimeout(timer);
-    platformRef.destroy();
+    if (!streaming) {
+      destroy();
+    }
   }
 }

@@ -190,10 +190,15 @@ export function checkInBrowser(url, { waitMs = 5000 } = {}) {
  * `navigate()`: to `to`, to `then`, which is the same route with other
  * parameters, and back again.
  *
+ * The page it navigates to has a block that waits for a request. `first` is
+ * the page 300 ms after the navigation ended, `text` the page once the block
+ * has its answer.
+ *
  * @returns {Promise<{
- *   source: string, reason?: string, text: string | null, pages: number,
- *   debugStatus: string | null, outletEvents: string, reused: string | null,
- *   click: string, back: boolean, errors: string[]
+ *   source: string, reason?: string, streamed: boolean, first: string | null,
+ *   text: string | null, pages: number, debugStatus: string | null,
+ *   answerStatus: string | null, outletEvents: string, reused: string | null,
+ *   click: string, like: string, back: boolean, errors: string[]
  * }>}
  */
 export function checkNavigation(url, [to, then], { waitMs = 5000 } = {}) {
@@ -201,24 +206,40 @@ export function checkNavigation(url, [to, then], { waitMs = 5000 } = {}) {
     evaluate(`(async () => {
       const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
       outletEvents();
-      const { source, reason } = (await navigate(${JSON.stringify(to)})) ?? {};
+      const { source, reason, streamed } = (await navigate(${JSON.stringify(to)})) ?? {};
       await settle();
       const page = document.querySelector('[data-next]');
       const text = () => page && page.textContent.trim().replace(/\\s+/g, ' ');
       const button = page?.querySelector('button');
       const count = () => button?.textContent.match(/Count: (\\d+)/)?.[1];
-      const result = {
-        source,
-        reason,
-        text: text(),
-        outletEvents: outletEvents().join(),
-        pages: document.querySelectorAll('[data-next]').length,
-        debugStatus: page?.parentElement.__ngDebugHydrationInfo__?.status ?? null,
-      };
+      const first = text();
+      // The button outside the block works while the block is on its way.
       const before = count();
       button?.click();
       await settle();
       const click = before + ' -> ' + count();
+      const result = {
+        source,
+        reason,
+        streamed: streamed === true,
+        first,
+        outletEvents: outletEvents().join(),
+        pages: document.querySelectorAll('[data-next]').length,
+        debugStatus: page?.parentElement.__ngDebugHydrationInfo__?.status ?? null,
+      };
+      // The fixture's backend answers after two seconds.
+      const deadline = Date.now() + 5000;
+      while (!page?.querySelector('[data-answer]') && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      await settle();
+      const answer = page?.querySelector('[data-answer]');
+      const answerStatus = answer?.__ngDebugHydrationInfo__?.status ?? null;
+      const finished = text();
+      const likeButton = answer?.querySelector('button');
+      likeButton?.click();
+      await settle();
+      const like = likeButton?.textContent.trim() ?? 'no button';
       await navigate(${JSON.stringify(then)});
       await settle();
       const reused = text();
@@ -227,7 +248,7 @@ export function checkNavigation(url, [to, then], { waitMs = 5000 } = {}) {
       const back =
         document.querySelector('[data-next]') === null &&
         document.querySelectorAll('[data-shell]').length === 1;
-      return { ...result, reused, click, back };
+      return { ...result, text: finished, answerStatus, reused, click, like, back };
     })()`),
   );
 }

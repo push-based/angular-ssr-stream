@@ -7,9 +7,9 @@ import type { ReportsResponse, TrailResponse } from '../demo-backend';
 
 /**
  * One trail. Its data comes from two requests of different speed, and the
- * slower one fills a `@defer` block nested in the page's own: what a fragment
- * has to carry for a page like this is two blocks, one inside the other, and
- * the responses both were rendered from.
+ * slower one fills a `@defer` block nested in the page's own: a fragment for a
+ * page like this comes in three parts, the component with what the outer block
+ * shows meanwhile, then each block with the response it was rendered from.
  *
  * The component follows the route's `id`, so the link to the next trail keeps
  * it: the router reuses the route, and no fragment is fetched.
@@ -24,7 +24,7 @@ import type { ReportsResponse, TrailResponse } from '../demo-backend';
       @if (loaded === undefined) {
         <div class="placeholder">
           <span class="loader" aria-hidden="true"></span>
-          <p>The browser is fetching this trail and will render it itself.</p>
+          <p>This trail is on its way.</p>
         </div>
       } @else if (loaded === null) {
         <header class="intro">
@@ -96,7 +96,7 @@ import type { ReportsResponse, TrailResponse } from '../demo-backend';
             } @else {
               <div class="placeholder">
                 <span class="loader" aria-hidden="true"></span>
-                <p>The browser is fetching the reports and will render them itself.</p>
+                <p>The reports are on their way.</p>
               </div>
             }
           }

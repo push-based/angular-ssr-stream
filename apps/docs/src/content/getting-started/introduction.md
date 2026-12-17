@@ -6,7 +6,7 @@ The toolkit works on the parts of a page instead, at three moments:
 | When                 | Angular on its own                                                       | With these packages                                                                                                           | Where it stands                                            |
 | -------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | **The first load**   | The server waits for every request the page makes, then sends the page   | [Out-of-order streaming](#out-of-order-streaming): the page goes out at once, and each slow part follows in the same response | Works on Angular 19.2 to 22, checked in CI. No release yet |
-| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Platform router](#platform-router): the server renders the new page alone, and the browser hydrates it                       | Experimental, and not streamed. Angular 21.2 and 22        |
+| **The next click**   | The browser loads the page's code, asks for its data and builds the page | [Platform router](#platform-router): the server renders the new page alone, and the browser hydrates it                       | Experimental. Angular 21.2 and 22                          |
 | **The next visitor** | The server renders the same page again, from nothing                     | [Server render cache](#server-render-cache): the parts that are the same for everyone are kept and reused                     | Experimental: one component at a time, in memory           |
 
 Each one works without the next. Streaming is where to start, and the other two
@@ -48,6 +48,9 @@ renders every page from then on. With the platform router, a click on a link
 asks the server for the one component the router is about to show. It comes back
 as HTML with its data and what hydration needs, and Angular hydrates it in place.
 The header, the menu and everything else around the outlet stay as they are.
+In an app that streams, the new page
+[arrives in parts](../platform-router/streaming.md) as well: at once, with each
+slow part following when its data is there.
 
 It takes three changes: the routes, the root outlet, and the server entry.
 

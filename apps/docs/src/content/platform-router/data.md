@@ -82,7 +82,9 @@ After that the resource is the browser's own:
   A value JSON cannot write at all, such as a `bigint` or `undefined`, stays
   behind, and the browser loads it.
 - **Resources that are done.** One that is still loading when the render is over,
-  or that failed, has no value to send. The browser's loader runs for it.
+  or that failed, has no value to send. The browser's loader runs for it. For a
+  page that [arrives in parts](streaming.md), the render is over for a resource
+  when the first part is sent: the later parts bring no values.
 - **Resources that can be set.** The browser gives the value with the resource's
   `set()`, so its `status()` is `'local'` afterwards, not `'resolved'`.
   `resource()`, `rxResource()` and `httpResource()` have `set()`. A resource made

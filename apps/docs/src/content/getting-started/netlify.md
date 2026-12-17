@@ -17,6 +17,8 @@ npm install @push-based/ngstream-core@next
 npm install -D @types/node @netlify/functions netlify-cli
 ```
 
+<!-- include ../_shared/not-released.md app=netlify task=dev -->
+
 `@netlify/functions` is only needed for its types.
 
 ## 2. The browser config
@@ -27,7 +29,11 @@ npm install -D @types/node @netlify/functions netlify-cli
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The function
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The function
 
 A Netlify Function takes a web `Request` and a `Context` and returns a
 `Response`, which is what `createStreamingHandler()` is. Netlify streams a
@@ -100,7 +106,7 @@ declare module 'virtual:template' {
 > excluded paths are in the function's manifest, and `netlify deploy` uploads
 > them with it.
 
-## 5. Vite
+## 6. Vite
 
 Netlify doesn't run Vite, so the build has to hand it a function it can deploy
 as it is: one module, with Angular compiled and every dependency bundled in.
@@ -280,7 +286,7 @@ declare module 'virtual:public-paths' {
 }
 ```
 
-## 6. netlify.toml
+## 7. netlify.toml
 
 ```toml title="netlify.toml"
 [build]
@@ -318,7 +324,7 @@ without it the build never reads the app's `netlify.toml`.
 [`apps/examples/netlify/netlify.toml`](../../../../../apps/examples/netlify/netlify.toml)
 is set up that way.
 
-## 7. Develop
+## 8. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -327,7 +333,7 @@ vite dev   # http://localhost:5173
 The plugin in the Vite config hands each page to the function, so pages stream
 in dev as they do on Netlify.
 
-## 8. Build and deploy
+## 9. Build and deploy
 
 ```bash
 vite build        # dist/function: the browser app and the function
@@ -345,7 +351,7 @@ netlify deploy --build
 In a monorepo, run both at the repository root with `--filter <package name>`,
 which picks the app's package directory.
 
-## 9. Check that it streams
+## 10. Check that it streams
 
 With `netlify serve` running:
 
@@ -354,10 +360,6 @@ With `netlify serve` running:
 The example streams under `netlify serve`. It hasn't been timed against a
 deployed site yet, so whether anything between Netlify's CDN and the browser
 buffers the response is still open: run the same command against your deploy.
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Edge Functions
 

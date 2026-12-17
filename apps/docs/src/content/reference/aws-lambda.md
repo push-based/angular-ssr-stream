@@ -30,7 +30,7 @@ interface StreamingAppOptions {
 ```
 
 A streaming handler for a Function URL whose invoke mode is `RESPONSE_STREAM`:
-the core's [`createStreamingHandler()`](core.md#createstreaminghandler),
+the core's [`createStreamingHandler()`](../api/create-streaming-handler.md),
 wrapped in `awslambda.streamifyResponse()`. Export it as the function's
 handler:
 

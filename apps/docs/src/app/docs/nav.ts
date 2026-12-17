@@ -243,8 +243,40 @@ export const DOCS: DocSection[] = [
             title: 'ngstream-core',
             headline: '@push-based/ngstream-core API',
             description:
-              'The API of @push-based/ngstream-core: the client providers and the runtime-agnostic server handler.',
+              'Every API of @push-based/ngstream-core, what each is for and where it goes: the app config, the server entry, and what is below them.',
             load: () => import('../../content/reference/core.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'provide-stream-hydration',
+            title: 'provideStreamHydration()',
+            description:
+              "Lets a page hydrate while the rest of it is still arriving. It goes in the app's config, next to Angular's own hydration.",
+            load: () => import('../../content/api/provide-stream-hydration.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'stream-http-interceptor',
+            title: 'streamHttpInterceptor',
+            description:
+              'Connects HttpClient to the stream: the server sends a part of the page when its request is answered, and the browser does not ask again.',
+            load: () => import('../../content/api/stream-http-interceptor.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'create-streaming-handler',
+            title: 'createStreamingHandler()',
+            description:
+              'Answers page requests with a streamed page, on any server that can take a web Request and send a web Response. Every adapter is built on it.',
+            load: () => import('../../content/api/create-streaming-handler.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'render-streaming-angular',
+            title: 'renderStreamingAngular()',
+            description:
+              'Renders one page as a stream, for a handler of your own: to pass the request to the app, or to redirect before anything is sent.',
+            load: () => import('../../content/api/render-streaming-angular.md'),
           },
         ],
       },

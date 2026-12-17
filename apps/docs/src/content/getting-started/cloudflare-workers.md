@@ -14,6 +14,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-cloudflare@next
 npm install -D @cloudflare/vite-plugin wrangler
 ```
 
+<!-- include ../_shared/not-released.md app=cloudflare task=dev -->
+
 ## 2. The browser config
 
 <!-- include ../_shared/browser-config.md -->
@@ -22,7 +24,11 @@ npm install -D @cloudflare/vite-plugin wrangler
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The Worker
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The Worker
 
 ```ts title="src/worker.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
@@ -44,7 +50,7 @@ export default createStreamingWorker({
 
 The Worker fetches that `index.html` through the `ASSETS` binding.
 
-## 5. Wrangler
+## 6. Wrangler
 
 ```jsonc title="wrangler.jsonc"
 {
@@ -63,7 +69,7 @@ The Worker fetches that `index.html` through the `ASSETS` binding.
 through to the Worker, which fetches `/index.html` through `ASSETS` and renders
 the route into it. `index.html` is the template, not the page.
 
-## 6. Vite
+## 7. Vite
 
 ```ts title="vite.config.ts"
 import { cloudflare } from '@cloudflare/vite-plugin';
@@ -83,7 +89,7 @@ The Cloudflare plugin owns the `ssr` environment and runs it in workerd, so
 ngp's own `ssr` option stays off. ngp still compiles the Worker with its server
 compiler.
 
-## 7. Develop
+## 8. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -93,7 +99,7 @@ The Worker runs in workerd, and the `ASSETS` binding is backed by the dev
 server, so the template already carries Vite's transforms and pages stream as
 they do in production.
 
-## 8. Build and deploy
+## 9. Build and deploy
 
 ```bash
 vite build       # client to dist/client, Worker to dist/ssr
@@ -105,14 +111,10 @@ wrangler deploy  # deploys the built Worker
 `.wrangler/deploy/config.json`, so `wrangler deploy` ships the built Worker
 rather than `wrangler.jsonc`, whose `main` is TypeScript source.
 
-## 9. Check that it streams
+## 10. Check that it streams
 
 With `vite preview` running:
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:4173/ -->
 
 After the deploy, run the same command against the Worker's address.
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->

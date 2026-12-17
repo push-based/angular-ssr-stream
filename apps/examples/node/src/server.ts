@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
-import { ExamplePage } from '@ngstream/stream-example';
 import { createNodeHandler } from '@push-based/ngstream-node';
+import { App } from './app/app';
 import { config } from './app/app.config.server';
 
 /**
@@ -10,7 +10,7 @@ import { config } from './app/app.config.server';
  * (dist/client), which is where these URLs point.
  */
 const handler = createNodeHandler({
-  rootComponent: ExamplePage,
+  rootComponent: App,
   config,
   eventDispatchContract,
   allowedHosts: ['localhost'],

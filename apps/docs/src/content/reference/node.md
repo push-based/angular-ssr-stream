@@ -44,7 +44,7 @@ type NodeHandler = (
 ```
 
 A Node request handler that streams the application: the core's
-[`createStreamingHandler()`](core.md#createstreaminghandler), with the template
+[`createStreamingHandler()`](../api/create-streaming-handler.md), with the template
 read from disk, the browser build served from `staticDir`, and the response
 written to the socket one chunk at a time. It is a `node:http` request
 listener, and Connect and Express middleware:

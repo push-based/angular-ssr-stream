@@ -11,7 +11,7 @@ host in front of it, and every navigation routed to the function.
 
 There is no adapter package for Azure: the function converts the request and
 the response itself, in a few lines, and hands the rest to
-[`createStreamingHandler()`](../reference/core.md#createstreaminghandler).
+[`createStreamingHandler()`](../api/create-streaming-handler.md).
 
 ## Before you start
 
@@ -23,6 +23,8 @@ the response itself, in a few lines, and hands the rest to
 npm install @push-based/ngstream-core@next @azure/functions
 npm install -D @types/node
 ```
+
+<!-- include ../_shared/not-released.md app=azure task=build -->
 
 Running it locally takes
 [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local),
@@ -36,7 +38,11 @@ installed on their own.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The function
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The function
 
 ```ts title="src/functions/ssr.ts"
 import { readFile } from 'node:fs/promises';
@@ -101,7 +107,7 @@ the connection chunk by chunk.
 
 The `{*path}` route sends every path, `/` included, to the function. Static
 assets never reach it: they are served by the host in front
-([step 7](#10-static-assets)). The core renders a page for whatever reaches it.
+([step 11](#11-static-assets)). The core renders a page for whatever reaches it.
 
 The function answers `GET` and `HEAD`. A method the function doesn't take falls
 through to the Functions host, and at `/` the host answers with its own landing
@@ -138,7 +144,7 @@ and list it in `allowedHosts`.
 
 <!-- include ../_shared/event-replay.md -->
 
-## 5. The function app
+## 6. The function app
 
 A function app on the v4 programming model is a folder with a `host.json` and a
 `package.json` whose `main` names the files that register functions:
@@ -181,7 +187,7 @@ ends up once you add one. Commit a `local.settings.example.json` and copy it:
 }
 ```
 
-## 6. Vite
+## 7. Vite
 
 ```ts title="vite.config.ts"
 import { ngp } from '@push-based/vite-plugin-ngp';
@@ -217,13 +223,13 @@ own dependencies included, so the deployed app needs no `node_modules`. The one
 module left out is `@azure/functions-core`: it isn't a package you install,
 the Functions worker provides it when `@azure/functions` asks for it.
 
-## 7. Develop
+## 8. Develop
 
 `vite dev` serves the app client-side, without the function: Angular renders it
 in the browser and logs NG0505, as there is no hydration data. To see it
 stream, build it and run it under Core Tools.
 
-## 8. Build and run locally
+## 9. Build and run locally
 
 Core Tools run the Functions host on your machine, with no Azure account:
 
@@ -239,7 +245,7 @@ as a page. To see the page hydrate locally, put something in front of
 `func start` that serves `dist/client` and passes every other path on to port
 7071 without buffering, the way Front Door does in production.
 
-## 9. Check that it streams
+## 10. Check that it streams
 
 With `func start` running:
 
@@ -248,7 +254,7 @@ With `func start` running:
 On Azure Functions, a page that arrives in one piece most often means
 `enableHttpStream` isn't set.
 
-## 10. Static assets
+## 11. Static assets
 
 The function renders pages only. Everything else in `dist/client`, the
 `assets/` folder and the icons, goes to a static host, with navigations routed
@@ -262,7 +268,7 @@ to the function:
   routes with caching on, and never a chunked response, so it doesn't hold the
   page back to compress it. A chunked response over 8 MB isn't supported.
   Point the function app's health probe at `/`: with `HEAD`, the default, it
-  gets the status of a real render ([step 3](#4-the-function)).
+  gets the status of a real render ([step 5](#5-the-function)).
 - **Azure Static Web Apps, for the assets only.** A linked function app is
   reachable only under `/api`, its routes can only be redirected or secured,
   not rewritten to, and it has to keep the `/api` prefix this setup removes. So
@@ -271,7 +277,7 @@ to the function:
 
 Keep `index.html` out of the static host: it is the template, not a page.
 
-## 11. Deploy
+## 12. Deploy
 
 Deploy what you built, not the sources: `host.json`, `package.json`,
 `dist/server` and `dist/client/index.html`. The bundle carries its
@@ -330,7 +336,3 @@ Node 22 and gets no newer versions. Node 26 is in preview, on Linux only
 > streaming and hydrating, and the `func pack` zip run on its own, with no
 > `node_modules`. It hasn't yet been checked against a deployed function app or
 > through Front Door.
-
-## 12. Stream something
-
-<!-- include ../_shared/stream-something.md -->

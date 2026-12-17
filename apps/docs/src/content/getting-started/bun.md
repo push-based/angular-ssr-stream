@@ -19,6 +19,8 @@ bun add @push-based/ngstream-core@next
 bun add -d @types/bun
 ```
 
+<!-- include ../_shared/not-released.md app=bun task=dev -->
+
 The core is all a Bun server needs. The build still runs on Node.
 
 ## 2. The browser config
@@ -29,7 +31,11 @@ The core is all a Bun server needs. The build still runs on Node.
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 ```ts title="src/server.ts"
 import eventDispatchContract from '@angular/core/event-dispatch-contract.min.js?raw';
@@ -93,7 +99,7 @@ gets a `404` rather than a page.
 
 For the types of `Bun`, add `"bun"` to `types` in `tsconfig.app.json`.
 
-## 5. Vite
+## 6. Vite
 
 ```ts title="vite.config.ts"
 import { ngp } from '@push-based/vite-plugin-ngp';
@@ -123,7 +129,7 @@ as a string, which is the buffered render this server avoids.
 `resolve.noExternal: true` bundles every dependency into the server build, so
 `dist/` runs on its own, without `node_modules`.
 
-## 6. Develop
+## 7. Develop
 
 `vite dev` doesn't run `src/server.ts`: it serves `index.html` as it is, and
 Angular renders the app in the browser, with HMR but without the stream, and
@@ -134,7 +140,7 @@ stream, build and run it with Bun, below.
 either: each rebuild empties `dist/server`, and Bun restarts while the file is
 missing and stops with `Module not found`.
 
-## 7. Build and run
+## 8. Build and run
 
 ```bash
 vite build                                     # client to dist/client, server to dist/server
@@ -145,16 +151,12 @@ The build runs on Node; Bun is only needed to run the result. For production,
 ship `dist/` and run the same command. Without `NODE_ENV=production`,
 `Bun.serve()` starts in its development mode.
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
 Bun writes each chunk of the `ReadableStream` body as it is enqueued, with
 nothing to configure.
-
-## 9. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Elysia
 

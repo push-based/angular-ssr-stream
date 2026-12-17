@@ -23,6 +23,8 @@ Then install the package:
 npm install @push-based/ngstream-platform-router@next
 ```
 
+<!-- include ../_shared/not-released.md app=platform-router task=dev -->
+
 ## What goes where
 
 Four files change. Your pages, their templates and the list of routes stay as

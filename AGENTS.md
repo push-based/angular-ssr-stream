@@ -130,7 +130,8 @@ together; the short version:
   `src/main.ts`, `src/app/app.config*.ts` and its server entry;
   `apps/examples/cloudflare` is the reference to copy. It streams when the
   shell arrives at once and the widget's `<template data-ngs>` chunk about 2 s
-  later (`curl -N`); anything else means something buffered.
+  later (`curl -N`); anything else means something buffered. `apps/examples/node` is
+  the exception: its page is the one the setup pages show, taken from its files.
 - **Toolchain**: Nx runs the tasks (`pnpm nx <target> <project>`,
   `run-many`, `affected`); targets are inferred from each `package.json`'s
   scripts, which call Vite+ (`vp`). Angular is compiled by

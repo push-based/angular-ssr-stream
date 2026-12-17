@@ -20,6 +20,8 @@ npm install @push-based/ngstream-core@next @push-based/ngstream-nestjs@next \
 npm install -D @types/node
 ```
 
+<!-- include ../_shared/not-released.md app=nestjs task=dev -->
+
 ## 2. The browser config
 
 <!-- include ../_shared/browser-config.md -->
@@ -28,7 +30,11 @@ npm install -D @types/node
 
 <!-- include ../_shared/server-config.md -->
 
-## 4. The Nest module
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The Nest module
 
 Import `AngularStreamModule` into your root module, next to your controllers:
 
@@ -68,8 +74,8 @@ build in `dist/client`.
 `allowedHosts` must list every hostname the server answers for: Angular's SSR
 host guard rejects any other `host` header, and the server answers `403`. A
 `Host` header that is more than a host and a port is a `400`; see
-[What Nest sees of a page](#12-what-nest-sees-of-a-page).
-`eventDispatchContract` is as on [Node](node.md#4-the-server).
+[What Nest sees of a page](#13-what-nest-sees-of-a-page).
+`eventDispatchContract` is as on [Node](node.md#5-the-server).
 
 The controller is an ordinary Nest controller:
 
@@ -92,7 +98,7 @@ When the options come from somewhere else, such as `ConfigService`, use
 `AngularStreamModule.forRootAsync({ imports, useFactory, inject })`; see
 [the reference](../reference/nestjs.md#angularstreammoduleforrootasync).
 
-## 5. The server entry
+## 6. The server entry
 
 ```ts title="src/server.ts"
 import 'reflect-metadata';
@@ -127,7 +133,7 @@ controller takes is rendered.
 `createRequestListener()` turns the app into a `node:http` request listener for
 `vite dev`. In production, `app.listen()` starts the server as usual.
 
-## 6. TypeScript
+## 7. TypeScript
 
 Nest reads constructor types from decorator metadata, so the tsconfig the app
 is built with needs both decorator flags:
@@ -150,7 +156,7 @@ warns at startup that `HelloController` "has no decorator metadata", passes
 `AngularStreamModule` itself is published without decorators, so it works
 however your app compiles them.
 
-## 7. Vite
+## 8. Vite
 
 ```ts title="vite.config.ts"
 import { angularStreamNest } from '@push-based/ngstream-nestjs/vite';
@@ -176,7 +182,7 @@ transforms it, and sends it every other request Vite has no file or module for,
 so `/api/hello` reaches Nest in dev too. List it before ngp. In a build it does
 nothing.
 
-## 8. Develop
+## 9. Develop
 
 ```bash
 vite dev   # http://localhost:5173
@@ -186,7 +192,7 @@ Pages stream as they do in production, the API answers, and an edit to a
 controller or service is live on the next request. `import.meta.env.PROD` is
 `false` there, so `src/server.ts` doesn't call `listen()`.
 
-## 9. Build and run
+## 10. Build and run
 
 ```json title="package.json"
 {
@@ -207,11 +213,11 @@ node dist/server/server.js      # http://localhost:3000, or $PORT
 Vite left out of the bundle, so run it where the app's `node_modules` are, or
 install the production dependencies next to `dist/` in your image.
 
-## 10. Check that it streams
+## 11. Check that it streams
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:3000/ -->
 
-## 11. Static files
+## 12. Static files
 
 `staticDir` serves the browser build from the render route: a file in
 `dist/client` is sent from disk, anything else is rendered. A path that
@@ -256,7 +262,7 @@ route, whatever `exclude` says, and Fastify refuses to start with two
 catch-all routes (`FST_ERR_DUPLICATED_ROUTE`). Use `staticDir` or
 `@fastify/static` there; see [Fastify](#fastify).
 
-## 12. What Nest sees of a page
+## 13. What Nest sees of a page
 
 Pages aren't controller routes. The render route is added after everything
 else, so Nest's guards, interceptors and pipes never run for a page, and
@@ -280,7 +286,7 @@ render, and only if that fails too does the error reach the filters, as a
 cuts the connection, so the browser keeps what it has and no filter writes a
 JSON body into the page.
 
-## 13. Behind a proxy
+## 14. Behind a proxy
 
 A proxy, a CDN or compression middleware can hold the response back until it
 is complete. Pages carry `X-Accel-Buffering: no` for Nginx, and `compression`
@@ -288,10 +294,6 @@ added with `app.use(compression())` is flushed after each chunk; for the rest,
 read [Streaming through proxies](../guides/streaming-through-proxies.md).
 Behind a proxy that rewrites the host, set
 [`trustProxy`](../reference/node.md#createnodehandler).
-
-## 14. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## Fastify
 

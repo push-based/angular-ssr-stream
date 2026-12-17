@@ -37,12 +37,14 @@
       "runtime:static"
     ],
     "implicitDependencies": [
+      "example-node",
       "example-platform-router"
     ],
     "targets": {
       "build": {
         "inputs": [
           "production",
+          "{workspaceRoot}/apps/examples/node/src/**/*",
           "{workspaceRoot}/apps/examples/platform-router/src/**/*",
           "^production",
           {

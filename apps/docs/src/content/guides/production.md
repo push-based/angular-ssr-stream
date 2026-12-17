@@ -141,7 +141,7 @@ paint on one timeline. Then compare with your field data.
 - **On the other setups**, `createStreamingHandler()` and the adapters built on
   it don't hand the request to the app: `REQUEST` isn't provided. A server that
   needs it renders with
-  [`renderStreamingAngular()`](../reference/core.md#renderstreamingangular)
+  [`renderStreamingAngular()`](../api/render-streaming-angular.md)
   itself, passing `{ provide: REQUEST, useValue: request }` in
   `platformProviders`. The handler's host check and its buffered fallback are
   then yours to keep.

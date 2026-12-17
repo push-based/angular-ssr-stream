@@ -15,6 +15,8 @@ On Angular 19.2, 20.3 or 21.2, two more apply; see
 npm install @push-based/ngstream-core@next @push-based/ngstream-angular-cli@next
 ```
 
+<!-- include ../_shared/not-released.md app=angular-cli task=dev -->
+
 The core brings the browser providers, the adapter the glue to `@angular/ssr`.
 
 ## 2. The browser config
@@ -67,7 +69,11 @@ export const serverRoutes: ServerRoute[] = [
 Routes left on `RenderMode.Prerender` or `RenderMode.Client` keep working as
 before; only `RenderMode.Server` routes stream.
 
-## 4. The server
+## 4. A page that streams
+
+<!-- include ../_shared/stream-something.md -->
+
+## 5. The server
 
 Wrap the engine in `src/server.ts`, the one line that changes there:
 
@@ -98,7 +104,7 @@ so that is the one the page has to be rendered with: `withStreaming()` finds
 the renderer among `main.server.ts`'s exports. Without the export, the server
 logs a warning once and renders every page without streaming.
 
-## 5. Allowed hosts
+## 6. Allowed hosts
 
 `@angular/ssr` answers `400` to a `Host` header it doesn't know, before
 anything renders. List your hosts in `angular.json`, under the build target's
@@ -112,7 +118,7 @@ options:
 
 or at runtime, in `NG_ALLOWED_HOSTS` (comma-separated).
 
-## 6. Develop
+## 7. Develop
 
 ```bash
 ng serve   # http://localhost:4200
@@ -121,29 +127,25 @@ ng serve   # http://localhost:4200
 `ng serve` runs `server.ts` too, so pages stream in development as they do in
 production.
 
-## 7. Build and run
+## 8. Build and run
 
 ```bash
 ng build
 node dist/my-app/server/server.mjs   # http://localhost:4000, or $PORT
 ```
 
-## 8. Check that it streams
+## 9. Check that it streams
 
 Before you put anything in front of the server:
 
 <!-- include ../_shared/check-it-streams.md url=http://localhost:4000/ -->
 
-## 9. Behind a proxy
+## 10. Behind a proxy
 
 A proxy, a CDN or compression middleware can hold the response back until it
 is complete, and the page then arrives all at once. Streamed responses carry
 `X-Accel-Buffering: no` for Nginx; for the rest, read
 [Streaming through proxies](../guides/streaming-through-proxies.md).
-
-## 10. Stream something
-
-<!-- include ../_shared/stream-something.md -->
 
 ## What `@angular/ssr` still does
 
@@ -179,7 +181,7 @@ The steps above are for Angular 22, which `ng new` gives you today. On 19.2,
   `provideClientHydration()`. Without it nothing streams, and the server warns.
 - **Check `main.server.ts`.** Its `bootstrap` has to take the
   `BootstrapContext` it is called with and pass it to
-  `bootstrapApplication()`, as in step 4. `ng new` writes it that way in every
+  `bootstrapApplication()`, as in step 5. `ng new` writes it that way in every
   supported version, but an app made before Angular's security fix that added
   it may still have a `bootstrap` that takes no argument: add it.
 - **On 19**, zoneless is `provideExperimentalZonelessChangeDetection()`. Zone.js

@@ -116,5 +116,5 @@ server a web `Request` themselves, so there the core is all it takes.
    whole setup for a page that streams.
 3. [Making something stream](../guides/making-something-stream.md): the template
    side of it.
-4. [Setting up the platform router](../platform-router/setup.md), once pages stream.
+4. [Setting up the platform router](../platform-router/setup.md), with streaming or without.
 5. [Going to production](../guides/production.md), before any of it goes live.

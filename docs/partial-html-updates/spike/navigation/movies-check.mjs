@@ -24,7 +24,7 @@ const snapshot = (selector) =>
     title: document.querySelector('h1')?.textContent?.trim(),
     tab: document.title,
     nghLeft: document.querySelectorAll('[ngh]').length,
-    outletSiblings: [...(document.querySelector('fragment-outlet')?.parentNode?.childNodes ?? [])].map((n) => n.nodeName.toLowerCase()).join(' '),
+    outletSiblings: [...(document.querySelector('platform-router-outlet')?.parentNode?.childNodes ?? [])].map((n) => n.nodeName.toLowerCase()).join(' '),
   };
 })()`);
 const interesting = () =>
@@ -44,7 +44,8 @@ await chrome.send('Page.addScriptToEvaluateOnNewDocument', {
   const set = Object.getOwnPropertyDescriptor(HTMLTemplateElement.prototype, 'innerHTML') ?? Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   Object.defineProperty(HTMLTemplateElement.prototype, 'innerHTML', { configurable: true, get() { return set.get.call(this); }, set(value) {
     set.set.call(this, value);
-    if (typeof value === 'string' && value.includes('ngh=')) for (const el of this.content.querySelectorAll('*')) el.__fromFragment = true;
+    // Every part of a fragment goes through a <template>; a later one need not have hydration marks.
+    if (typeof value === 'string') for (const el of this.content.querySelectorAll('*')) el.__fromFragment = true;
   }});
 `,
 });

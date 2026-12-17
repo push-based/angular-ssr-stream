@@ -38,9 +38,10 @@ on top of that.
   Policy blocks the stream; see
   [Content Security Policy](../guides/production.md#content-security-policy).
 - **Not cacheable.** Streamed responses are sent with `Cache-Control: no-store`.
-- **Only the first load streams.** A page reached by a click inside the app is
-  rendered by the browser, or comes as a [fragment](../platform-router/overview.md),
-  which is sent whole.
+- **Only the first load streams, without the platform router.** A page reached by
+  a click inside the app is rendered by the browser. With the
+  [platform router](../platform-router/overview.md) it comes as a fragment, which
+  [streams in parts](../platform-router/streaming.md).
 - **If the response breaks off**, the browser keeps what it has and the client
   fetches the rest itself.
 
@@ -49,8 +50,12 @@ on top of that.
 [Fallbacks and limits](../platform-router/limits.md#limits) has the whole list. The
 ones that decide whether to use it:
 
-- **A fragment is not streamed.** The old page stays up until the new one is
-  complete.
+- **A fragment is sent whole unless the app is set up for streaming.** The old
+  page then stays up until the new one is complete. With
+  `provideStreamHydration()` and `streamHttpInterceptor` it
+  [comes in parts](../platform-router/streaming.md).
+- **In parts, only `@defer` blocks follow.** What is outside a block is sent
+  once, before its data, and the browser renders the rest of it.
 - **`hydrate when` is the only `@defer` trigger that works in one.**
 - **A page can't use anything from above the root outlet** on the server.
 - **Named outlets** are not supported.

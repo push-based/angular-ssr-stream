@@ -31,7 +31,8 @@ import { DELAYS } from '../demo-backend';
           <p>
             The routes sit under one route whose resolver asks the server for
             <code>/_fragment</code> plus the URL, and for the page's code at the same moment. The
-            router waits for resolvers, so the old page stays up until the fragment is here.
+            router waits for resolvers, so the old page stays up until the first part of the
+            fragment is here.
           </p>
         </li>
         <li class="box">
@@ -39,8 +40,9 @@ import { DELAYS } from '../demo-backend';
           <p>
             It runs the same router to the same URL and creates the component that route leads to,
             in an empty document: no <code>index.html</code>, no root component, no header, no log.
-            It answers with the component's markup, its hydration data and the API responses it
-            used.
+            It does not wait for the page's data. It answers at once with the component's markup and
+            its hydration data, and sends each <code>&#64;defer</code> block in the same response
+            when the block's request has been answered, with that answer.
           </p>
         </li>
         <li class="box">
@@ -48,7 +50,8 @@ import { DELAYS } from '../demo-backend';
           <p>
             <code>&lt;platform-router-outlet /&gt;</code> puts the markup in the page and creates
             the component on it. Angular keeps the server's nodes and attaches listeners and
-            bindings; the component's requests are answered from what the fragment brought.
+            bindings. The component's requests wait for the server's, and are answered from what the
+            response brought.
           </p>
         </li>
       </ol>
@@ -60,8 +63,9 @@ import { DELAYS } from '../demo-backend';
         <li class="box">
           <h3 class="text-card-title"><a routerLink="/trail/2">Open a trail</a></h3>
           <p>
-            Its data takes {{ delays.trail }} and {{ delays.reports }} ms. The log should say
-            fragment, and count no API request from the browser.
+            Its data takes {{ delays.trail }} and {{ delays.reports }} ms. The page is up at once
+            and fills in twice. The log should say fragment, and count no API request from the
+            browser.
           </p>
         </li>
         <li class="box">
@@ -74,8 +78,8 @@ import { DELAYS } from '../demo-backend';
         <li class="box">
           <h3 class="text-card-title">Switch fragments off</h3>
           <p>
-            The switch above the log makes the browser render every page itself. The page appears
-            sooner, empty, and fills in as the browser's own requests come back.
+            The switch above the log makes the browser render every page itself. The page fills in
+            the same way, but now the browser builds it and makes the requests: the log counts them.
           </p>
         </li>
         <li class="box">
@@ -97,12 +101,12 @@ import { DELAYS } from '../demo-backend';
     </section>
 
     <section class="part" aria-labelledby="limits-title">
-      <h2 id="limits-title" class="text-section-title">What this first version does not do</h2>
+      <h2 id="limits-title" class="text-section-title">A fragment arrives in parts</h2>
       <p>
-        The fragment is sent whole, once every request behind it has been answered. The old page
-        stays on screen until then: {{ delays.reports }} ms for a trail, where the browser on its
-        own would show an empty page at once. Streaming a fragment the way a page load is streamed
-        here is the next step, and the two are built to share their hydration data.
+        The server sends a trail's component as soon as the router knows the route, the walk after
+        {{ delays.trail }} ms and the reports after {{ delays.reports }} ms, each when its request
+        has been answered. It is the way the page load is streamed here, and both add to the same
+        hydration data. A page with no data, like this one, is sent whole.
       </p>
     </section>
   `,

@@ -1,5 +1,9 @@
 ```ts
-import { renderFragment } from '@push-based/ngstream-platform-router/server';
+import {
+  acceptsFragmentParts,
+  fragmentResponse,
+  renderFragment,
+} from '@push-based/ngstream-platform-router/server';
 ```
 
 ```ts title="Signature"
@@ -11,7 +15,12 @@ interface RenderFragmentOptions {
   platformProviders?: StaticProvider[];
   timeoutMs?: number;
   resources?: readonly TransferredResources[];
+  stream?: boolean;
 }
+
+function acceptsFragmentParts(request: Request): boolean;
+
+function fragmentResponse(fragment: FragmentPayload): Response;
 ```
 
 ## Options
@@ -23,11 +32,35 @@ interface RenderFragmentOptions {
 | `platformProviders` | `StaticProvider[]`       | None     | Providers for this render only, such as the request                                                                                                                                  |
 | `timeoutMs`         | `number`                 | `10_000` | How long the render may take, in milliseconds, before it is given up                                                                                                                 |
 | `resources`         | `TransferredResources[]` | None     | The values a browser sent with its request: the `resources` of the `POST`'s JSON body. Only routes with [`transferResources(…, { toServer: true })`](transfer-resources.md) take any |
+| `stream`            | `boolean`                | `false`  | Whether the fragment may come in parts, in an app set up for streaming                                                                                                               |
 
 ## Returns
 
 A promise of the fragment, or of `null` when the URL leads to no component or a guard
 refused it. It rejects when the render fails or takes too long.
+
+Without `stream`, the fragment is whole: the promise resolves when the page's last
+request has been answered. With it, and in an app that has `provideStreamHydration()`
+and `streamHttpInterceptor`, the promise resolves as soon as the route's structure is
+there. If requests are still out then, the fragment has two more fields:
+
+| Field     | Type                           | Description                                                              |
+| --------- | ------------------------------ | ------------------------------------------------------------------------ |
+| `pending` | `string[]`                     | The requests the server is still making, as `METHOD url`                 |
+| `chunks`  | `AsyncIterable<FragmentChunk>` | The parts that follow, one each time a request is answered. Read it once |
+
+The render goes on until `chunks` has been read to its end, or until reading stops.
+`chunks` is not a field to send as it is: write each part on a line of its own, which
+is what `fragmentResponse()` does.
+
+## The two helpers
+
+- **`acceptsFragmentParts(request)`** says whether whoever asks can read a fragment
+  in parts, which is what to pass as `stream`. The browser's `fetchFragment` can, and
+  says so in its `Accept` header. A browser tab and `curl` cannot.
+- **`fragmentResponse(fragment)`** makes the response for either kind: JSON for a
+  whole fragment, a line of JSON per part for one in parts, both with
+  `Cache-Control: no-store`.
 
 ## Usage
 
@@ -38,7 +71,12 @@ that guards and services can read cookies and headers:
 
 ```ts title="src/fragments.ts"
 import { REQUEST } from '@angular/core';
-import { FRAGMENT_PREFIX, renderFragment } from '@push-based/ngstream-platform-router/server';
+import {
+  FRAGMENT_PREFIX,
+  acceptsFragmentParts,
+  fragmentResponse,
+  renderFragment,
+} from '@push-based/ngstream-platform-router/server';
 import { config } from './app/app.config.server';
 
 const allowedHosts = ['localhost', 'my-app.example.com'];
@@ -61,10 +99,12 @@ async function respond(request: Request): Promise<Response> {
       config,
       url: page.href,
       platformProviders: [{ provide: REQUEST, useValue: request }],
+      // In parts for the browser's loader, whole for anyone else.
+      stream: acceptsFragmentParts(request),
     });
     return fragment === null
       ? new Response('No fragment.', { status: 404 })
-      : Response.json(fragment, { headers: { 'cache-control': 'no-store' } });
+      : fragmentResponse(fragment);
   } catch (error) {
     console.error('The fragment failed, the browser renders the page', error);
     return new Response('Fragment failed.', { status: 500 });
@@ -76,6 +116,12 @@ Call `fragments()` in your server entry, where the other handler would be.
 
 ## Good to know
 
+- **`stream` is off unless you turn it on**, so that a handler that sends what
+  resolves as one JSON value sends all of it. Leave `stream` out and
+  `Response.json(fragment)` is still right.
+- **`timeoutMs` is for the whole render.** A fragment in parts that is still going
+  then ends without its last part: `chunks` throws, and `fragmentResponse()` logs it
+  and ends the response there, so that the browser fetches what is missing.
 - **It does not check the host.** Angular makes relative API URLs absolute with it, so
   check it yourself before you render.
 - **It does not compare builds.** Without that, a tab from before a deployment can get
@@ -84,6 +130,7 @@ Call `fragments()` in your server entry, where the other handler would be.
 
 ## See also
 
+- [Pages that arrive in parts](../platform-router/streaming.md)
 - [Guards run on both sides](../platform-router/routes.md#guards-run-on-both-sides)
 - [The wire format](../reference/platform-router.md#the-wire-format), for what it
   returns

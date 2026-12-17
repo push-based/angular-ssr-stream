@@ -74,9 +74,10 @@ the rules, and [Data and failures](data.md) what counts as data.
 - **The status code goes out with the shell.** A part that fails later cannot
   turn the response into an error page or a redirect; see
   [Status codes and redirects](../guides/production.md#status-codes-and-redirects).
-- **Later pages are not streamed.** This is about the first load. What happens
-  on a click inside the app is Angular's own navigation, or
-  [a fragment](../platform-router/overview.md).
+- **Later pages are Angular's own navigation.** This is about the first load.
+  With the [platform router](../platform-router/overview.md), the page after a
+  click is rendered by the server too, and
+  [arrives in parts](../platform-router/streaming.md) the same way.
 - **A streamed page is rendered for every request.** It is sent with
   `Cache-Control: no-store`. Keeping rendered parts between requests is what
   the [server render cache](../caching/overview.md) is for.

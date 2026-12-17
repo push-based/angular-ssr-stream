@@ -419,12 +419,62 @@ async function checkResponses(origin) {
     String(prerendered.response.status),
   );
 
+  if (withPlatformRouter) {
+    await checkFragments(origin);
+  }
+
   const client = await timedFetch(`${origin}/csr`);
   check(
     'GET /csr: rendered in the browser',
     client.response.status === 200 && !client.text.includes('data-shell'),
     String(client.response.status),
   );
+}
+
+/** What the server sends for a page the platform router navigates to. */
+async function checkFragments(origin) {
+  // Twice, for the same reason as the pages.
+  for (const attempt of [1, 2]) {
+    const parts = await timedFetch(`${origin}/_fragment/next/1`, {
+      headers: { accept: 'application/x-ndjson, application/json' },
+    });
+    const type = parts.response.headers.get('content-type') ?? '';
+    const lines = parts.text.split('\n').filter((line) => line !== '');
+    const first = parts.chunks[0];
+    check(
+      `GET /_fragment/next/1 ${attempt}: in parts for a request that accepts them`,
+      parts.response.status === 200 && type.includes('application/x-ndjson') && lines.length === 2,
+      `${parts.response.status}, ${type}, ${lines.length} lines`,
+    );
+    check(
+      `GET /_fragment/next/1 ${attempt}: the page arrives before the data`,
+      first !== undefined &&
+        first.at < 1000 &&
+        first.text.includes('On its way.') &&
+        !first.text.includes('Answered by'),
+      first ? `${Math.round(first.at)} ms` : 'no body',
+    );
+    const last = parts.chunks.at(-1);
+    check(
+      `GET /_fragment/next/1 ${attempt}: the block follows in a part`,
+      lines.length === 2 &&
+        last.at >= 1500 &&
+        lines[1].includes('Answered by the server') &&
+        JSON.parse(lines[1]).chunk.done === true,
+      last ? `${Math.round(last.at)} ms` : 'no body',
+    );
+
+    const whole = await timedFetch(`${origin}/_fragment/next/1`);
+    const wholeType = whole.response.headers.get('content-type') ?? '';
+    check(
+      `GET /_fragment/next/1 ${attempt}: whole for a request that does not`,
+      whole.response.status === 200 &&
+        wholeType.includes('application/json') &&
+        whole.text.includes('Answered by the server') &&
+        JSON.parse(whole.text).pending === undefined,
+      `${whole.response.status}, ${wholeType}`,
+    );
+  }
 }
 
 /**
@@ -439,10 +489,19 @@ async function navigationCheck(name, origin, devMode, from = '/') {
   if (withPlatformRouter) {
     if (report.source !== 'fragment')
       problems.push(`rendered by the ${report.source}: ${report.reason}`);
+    // The fragment comes in two parts: the page with the block's placeholder,
+    // then the block, which Angular hydrates.
+    if (!report.streamed) problems.push('the fragment came whole');
+    if (!(report.first ?? '').includes('On its way.'))
+      problems.push(`page before its data: ${report.first}`);
     if (!(report.text ?? '').includes('Answered by the server'))
       problems.push(`page: ${report.text}`);
     if (devMode && report.debugStatus !== 'hydrated')
       problems.push(`Angular's hydration status: ${report.debugStatus}`);
+    if (devMode && report.answerStatus !== 'hydrated')
+      problems.push(`Angular's hydration status of the block: ${report.answerStatus}`);
+  } else if (!(report.text ?? '').includes('Answered by the browser')) {
+    problems.push(`page: ${report.text}`);
   }
   if (!/^The next page ?Number 1, from home\./.test(report.text ?? ''))
     problems.push(`inputs: ${report.text}`);
@@ -451,6 +510,7 @@ async function navigationCheck(name, origin, devMode, from = '/') {
   if (report.outletEvents !== 'false,true') problems.push(`outlet events: ${report.outletEvents}`);
   if (report.pages !== 1) problems.push(`${report.pages} copies of the page`);
   if (report.click !== '0 -> 1') problems.push(`click: ${report.click}`);
+  if (report.like !== 'Liked') problems.push(`click in the block: ${report.like}`);
   if (report.back !== true) problems.push('the first page did not come back');
   if (report.errors.length > 0) problems.push(...report.errors);
   check(`browser, ${name}`, problems.length === 0, problems.join('; '));

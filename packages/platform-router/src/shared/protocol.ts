@@ -3,6 +3,8 @@
  * fragment client in the app bundle.
  */
 
+import type { StreamChunk } from '@push-based/ngstream-core';
+
 /** Where fragments are served: the page's own URL, behind this prefix. */
 export const FRAGMENT_PREFIX = '/_fragment';
 
@@ -11,6 +13,13 @@ export const FRAGMENT_PREFIX = '/_fragment';
  * build can decline before it renders anything.
  */
 export const FRAGMENT_BUILD_HEADER = 'x-fragment-build';
+
+/**
+ * The `Content-Type` of a fragment that is sent in parts: one JSON value per
+ * line, the fragment first and a `FragmentChunk` for each part after it. A
+ * fragment that is whole when it is sent is `application/json`.
+ */
+export const FRAGMENT_STREAM_TYPE = 'application/x-ndjson';
 
 /** What `platformRouterBuild()` from `@push-based/ngstream-platform-router/vite` compiles in. */
 declare const __PLATFORM_ROUTER_BUILD__: string | undefined;
@@ -53,6 +62,38 @@ export interface FragmentPayload {
    * load after its markup is on screen; without these it would be unstyled
    * until then.
    */
+  styles?: string[];
+  /**
+   * Only on a fragment that is sent in parts: the requests its server was
+   * still making when the markup was taken. The `@defer` blocks that wait for
+   * them hold what they show meanwhile, and follow as `chunks`. The browser
+   * holds its own request for each back until the server's has been answered.
+   */
+  pending?: string[];
+  /**
+   * The parts that follow, in the order the server rendered them. Not on the
+   * wire as a field: the server's handler writes each on a line of its own,
+   * and the browser's loader reads them off the response as they arrive. It
+   * can be read once.
+   */
+  chunks?: AsyncIterable<FragmentChunk>;
+}
+
+/**
+ * One part of a fragment after the first: the `@defer` blocks the server
+ * rendered again when a request was answered. It is the chunk a streamed page
+ * is sent, with the markup next to it and not in the document.
+ */
+export interface FragmentChunk {
+  /**
+   * The blocks that changed, by the ids the fragment's markup gave them, with
+   * their hydration data, the responses they were rendered from, and the
+   * requests still to come. `done` on the last one.
+   */
+  chunk: StreamChunk;
+  /** The new markup of each block in `chunk`, by the block's id. */
+  markup: Record<string, string>;
+  /** Stylesheets of components that are new to the page with this part; see `FragmentPayload.styles`. */
   styles?: string[];
 }
 

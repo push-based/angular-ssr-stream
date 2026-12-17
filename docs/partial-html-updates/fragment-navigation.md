@@ -26,6 +26,12 @@ so.
 > `platformRouterBuild()`. A fragment is still what is sent. This record keeps
 > the names it was written with.
 
+> **Streamed on 2026-12-17**: a fragment now comes in parts, in an app with
+> `provideStreamHydration()` and `streamHttpInterceptor`. What was built, what a
+> browser showed and what broke on the way is in
+> [section 14](#14-a-fragment-in-parts). Summary item 5, section 5 and the first
+> limit in section 7 describe the state before that.
+
 ## Summary
 
 1. **It works, in a real app, with ordinary Angular code.** In `apps/demos/movies`,
@@ -48,6 +54,7 @@ so.
    stable, so its first byte comes later than a streamed document's (29 ms
    against 10 ms locally for the movie page). Streaming a fragment is the next
    step, and the data model was chosen for it: [section 5](#5-how-fragments-and-out-of-order-streaming-join).
+   **Since built: [section 14](#14-a-fragment-in-parts).**
 6. **Three things broke on the way**, none in Angular: a reducer in the movies
    app's store that loses a response when it arrives synchronously, the order
    in which the transfer cache has to be switched on, and one more case of the
@@ -399,7 +406,9 @@ is still there for any other reason a render falls back.
 
 ## 5. How fragments and out-of-order streaming join
 
-Not built. This is the design the data model was chosen for; my analysis.
+Not built when this was written, and built since: [section 14](#14-a-fragment-in-parts)
+says what was done and where it differs from the design below. This is the
+design the data model was chosen for; my analysis at the time.
 
 Today the two share the server-side pieces already: `MANUAL_DEFER_BLOCKS`,
 `ServerDeferBlocks` and `nameTemplates()`, all from core. On the client they
@@ -472,7 +481,8 @@ names and the block renaming to that list.
 
 ## 7. Limits
 
-- **Buffered**: section 5.
+- **Buffered**, unless the app is set up for streaming: section 14. What is
+  outside a `@defer` block is sent once, before its data, also then.
 - **One level**: the fragment is the root outlet's content. A layout route
   with its own outlet is part of the fragment (its `<router-outlet />` hydrates
   normally), but the fragment is then the whole layout, not the inner page.
@@ -1189,6 +1199,197 @@ from the fragment handler (each half ran, not the two in one app); a page
 NgStream streams, which the docs rule out by what a stream is, not by a run;
 and a real static host.
 
+## 14. A fragment in parts
+
+_2026-12-17, on the package (`packages/platform-router`). Names are the current
+ones._
+
+A fragment is now streamed the way a page is: the routed component as soon as
+the route's structure exists, then each `@defer` block when its request has
+been answered. Section 5 was the design; this is what was built, and what
+differs.
+
+### 14.1 What was built
+
+**On the server**, `renderFragment({ stream: true })` provides a
+`RequestTracker` as `SERVER_REQUEST_TRACKER` on the render's platform. That is
+the one switch `provideStreamHydration()` goes by: with a tracker there, it
+takes HTTP requests and pending tasks out of `whenStable()`, and
+`streamHttpInterceptor` reports each request to it. So:
+
+1. `whenRendered()` resolves when the route's structure is there. If the
+   tracker is idle then, the fragment is whole, as before.
+2. Otherwise the payload is taken as it is, with `pending`, the requests that
+   are out, and `ChunkRenderer.begin()` records what the browser is about to
+   get.
+3. Each time a request is answered (`tracker.nextCompletion()`), the blocks
+   are rendered (`ServerDeferBlocks.render()`), and `ChunkRenderer.flush()`
+   cuts the changed ones out of a fresh annotation pass. That is the page
+   stream's own loop, with the same classes.
+
+Section 5 expected that `ChunkRenderer` "needs to start from a component's view
+and not a document's". It did not: a fragment render has a document too, an
+empty one with the component's host in its body, and the renderer reads the
+application's views, not the document's structure.
+
+An app without `provideStreamHydration()` never reports to the tracker and
+never leaves `whenStable()` to it, so its fragments stay whole without any
+check for it. Run on the compat fixture with the two providers taken out: one
+JSON value after 2.03 s, hydrated.
+
+**On the wire**, a fragment in parts is `application/x-ndjson`: a line of JSON
+for each part, the `FragmentPayload` first, then a `FragmentChunk`
+(`{ chunk, markup, styles? }`) per flush. `chunk` is the page stream's
+`StreamChunk`, unchanged; the markup is next to it because there is no document
+to put `<template>` elements in. A whole fragment is still `application/json`.
+
+The server sends parts only to a request whose `Accept` names
+`application/x-ndjson`. `fetchFragment` sends it. A browser tab on
+`/_fragment/…`, `curl`, and a `FRAGMENT_LOADER` that reads one JSON value do
+not, and get the fragment whole. Without that, a tab would have offered the
+response as a download.
+
+`renderFragment()` itself defaults to `stream: false`, the other way round from
+the handler. The documented handler of one's own ends in
+`Response.json(fragment)`; with parts on by default it would have sent the
+first part as if it were all of it. `acceptsFragmentParts()` and
+`fragmentResponse()` are exported for such a handler.
+
+The first part's answers go into transfer state when it arrives (section 11),
+and are dropped with those of the later parts once the last one is in and the
+application is stable.
+
+**In the browser**, `fetchFragment` resolves with the first line and leaves the
+rest as `payload.chunks`, an async iterable over the response. The resolver
+returns at the first part, so the router shows the page then. The platform
+router is the "runtime" for what follows (`PlatformRouter.applyChunk`): it
+translates block ids through the fragment's rename map, rebases `ngh`
+attributes, puts each block's markup in front of its `<!--ngh=dN-->` anchor,
+and hands the chunk to `StreamHydrationClient`.
+
+For that the core has one new method, `StreamHydrationClient.join(views,
+pending)`: a stream beside the page's own. It indexes the fragment's views,
+holds the browser's requests the server is still making (per stream, so a
+fragment that ends does not release the page's), and returns a sink for the
+chunks. `leave()` ends one whose markup has gone.
+
+### 14.2 What a browser showed
+
+`apps/demos/platform-router`, dev mode, headless Chrome,
+`spike/navigation/streamed-fragment-check.mjs`, two rounds per server process.
+The trail page makes two requests, 250 and 600 ms, the slower one inside a
+block nested in the other's.
+
+| A click to `/trail/2`         | Whole         | In parts      |
+| ----------------------------- | ------------- | ------------- |
+| First byte of the response    | 617 to 635 ms | 8 ms          |
+| The page is in the outlet     | 636 to 640 ms | 24 to 32 ms   |
+| The trail's block is filled   | the same      | 275 to 300 ms |
+| The reports' block is filled  | the same      | 630 to 650 ms |
+| Elements from the server      | 39 of 39      | 39 of 39      |
+| Hydrated, by Angular's status | 39            | 39            |
+| API requests from the browser | 0             | 0             |
+
+"Whole" is the same demo with `stream: false` on its handler, two rounds.
+
+The same run covers: `/how`, which has no data and is whole (49/49); `/`, one
+request (43/43); leaving `/trail/4` 350 ms in, with its reports still out, and
+coming back; and a fragment in parts while the page's own stream of `/trail/2`
+is still open (`done: false` at the click, 43/43). Console empty in each. The
+"Save" button, a listener inside the outer block, works after every one.
+
+Against the production build (`vp preview`, `DEV=0`), twice: the same counts,
+first byte 26 ms, last part at 641 ms.
+
+Movies, dev, `movies-check.mjs`, two rounds: the list's fragment is an 882
+character first part and one chunk of 28 kB with four stylesheets. Movie page
+360/360 hydrated, genre list 246/246, back 360/360, back again 246/246. Only
+`/_fragment/…` requests, none to TMDB, console empty.
+
+The streaming demo (`apps/demos/streaming`), which has no platform router, gives
+the same counts on `/`, `/walkthrough`, `/inspect` and `/replay` with the
+changed `StreamHydrationClient` as with main's.
+
+The compatibility matrix navigates to a page with a block that waits two
+seconds, and checks the parts on the wire and in Chrome. Run here for 21.2.13
+with Zone.js, 21.2.27 and 22.3.3 without: 51 checks each, all pass, from a
+streamed page, a prerendered one and a page Angular rendered. 19.2 and 20.3,
+which have no platform router, pass their 38 with the changed core.
+
+### 14.3 What broke on the way
+
+**A block that hydrated before its part.** In movies, after list to movie, the
+later navigations were mostly rendered by the browser: 4 of 246 elements
+hydrated on the genre list. The app's store still had the data from the page
+before, so `hydrate when` was true the moment the first part was adopted.
+Angular hydrated the block's loading state, and the part that arrived later
+had nothing to replace. A page stream never meets this, since Angular starts
+after the shell. Fix: `join()` holds every block of the fragment out of
+Angular's block registry until a chunk brings it, or the stream ends. Angular's
+`triggerHydrationFromBlockName` parks its callback when the block is not in
+the registry, and runs it when it is added.
+
+**Angular's block registry is not there until a template asks for it.** On a
+page with no inline runtime (the buffered fallback, or a page Angular
+rendered), `join()` first returned null and the fragment was declined. Reading
+`ɵDEHYDRATED_BLOCK_REGISTRY` eagerly made it worse: Angular 22's factory
+returns null until a template with a `hydrate` trigger has run
+(`ɵɵenableIncrementalHydrationRuntime`), and the injector caches that null. So
+`StreamHydrationClient` now goes by whether `provideStreamHydration()` ran, and
+looks the registry up when it first needs it.
+
+**A response that fails mid-way.** When the render gave up after the first
+part, the handler errored the response body. Behind Vite's dev server that
+appended an HTML error page to the lines of JSON. Now the response ends there,
+without a last part: the browser reads an early end the same way everywhere.
+Run with `timeoutMs: 450` on the demo: the trail's block from the server, the
+reports rendered by the browser from its own request, the page still live,
+console empty.
+
+**A type, not a bug:** Cloudflare's Worker types declare a global `Comment`
+(HTMLRewriter's), which hides the DOM's in a file both bundles compile. The
+anchor is typed `ChildNode`.
+
+### 14.4 What a fragment in parts does not do
+
+- **What is outside a block is not sent again.** A request made outside a
+  `@defer` block is answered in the last part's transfer state, and the browser
+  renders what depends on it. Run on the compat fixture: the text is there, says
+  "Answered by the server", and no request leaves the browser. The page stream
+  has the same rule.
+- **Other triggers than `hydrate when`**: as section 7 has it. Not run again
+  with parts.
+- **A block is sent again whole** when anything in it changes, and the browser
+  declines one it has hydrated already: section 5's last paragraph holds.
+
+- **A route resource that does not block the navigation** (section 11) starts
+  in the browser before the outlet takes the fragment, and the requests the
+  server is still making are held from then on, in `takeIn()`. If its answer
+  is not in the first part, the browser asks for it too. Read from the code,
+  not run. Holding them from `prepare()` on would close it, and needs the
+  parts read from then on as well: a request that blocks the navigation and
+  is held would otherwise wait for a part nobody reads yet.
+
+- **The values of route resources travel with the first part only**
+  (`transferResources()`, section 12). Run after the two were rebased onto one
+  another, on the demo with a temporary route: three resources on `trail/:id`,
+  one that blocks the navigation (40 ms), and two in `nonBlocking()` (20 ms and
+  450 ms). The fragment came as `application/x-ndjson`. Its first part had the
+  first two under `__ngsResources__`, and the browser's resources started with
+  them: status `local`, the server's value, their loaders never called. The
+  450 ms one was in no part, and the browser loaded it. Twice, console empty.
+  A later part's state is what `ChunkRenderer` cuts out of a new pass, and
+  nothing gives it to a resource that has been made already.
+
+Also run after that rebase: main's `transfer-resources-check.mjs` on the example
+app, which has no streaming set up, so its fragments are whole. 68 checks, the
+`POST` with the browser's values among them, through the loader that also reads
+parts.
+
+Not run: a deployed Worker, a proxy or compression between the two, and two
+fragments in parts open at once (the router aborts the first when the second
+navigation starts, which is the case that was run).
+
 ## Not verified / open
 
 - A redirect on the server that the browser's router does not make, a Trusted
@@ -1208,7 +1409,15 @@ and a real static host.
   (`__ngOutletInjector`), and `FragmentOutlet`'s is a plain `Injector.create`.
 - A custom `RouteReuseStrategy` that detaches and re-attaches views. `detach`
   and `attach` are implemented and were never called.
-- Zone.js. Both apps are zoneless.
+- Zone.js, in the two apps: both are zoneless. The compatibility matrix runs
+  its navigation with and without it.
+- **A server with Zone.js that gets a fragment request before any page**
+  answers it with `500` (`NG0908: In this configuration Angular requires
+  Zone.js`). Seen on 2026-12-17 with the compat fixture on Angular 21.2.13:
+  `@angular/ssr` loads the polyfills with the first page it serves, a
+  prerendered one included, and `createPlatformRouterHandler()` does not. The
+  browser renders the page itself then, so nothing breaks, and the next
+  fragment is served. It predates the streamed fragments and is not fixed.
 - Deployed Workers. Everything ran in local `workerd`; nothing was deployed.
   The movies Worker runs on the Free plan's 10 ms CPU limit, and a fragment
   render's CPU time there is not measured.
@@ -1241,6 +1450,7 @@ each step left on the page; each file's first lines say what to start.
 | `render-on-check.mjs`          | The demo: `renderOn` on links, and back. Dev or a build; `DEFAULT=browser`    | 9       |
 | `transfer-resources-check.mjs` | The example app with its patch: route resources to the browser and the server | 12      |
 | `prerender-check.mjs`          | A build of the example with its patch: fragments cut out of prerendered pages | 13      |
+| `streamed-fragment-check.mjs`  | The demo: a fragment in parts, leaving mid-stream, with the page stream open  | 14      |
 
 Judge hydration in dev mode: only there does Angular validate node matches and
 mark each element (`element.__ngDebugHydrationInfo__.status`). Repeat every

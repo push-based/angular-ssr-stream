@@ -7,8 +7,8 @@ nothing around it. That HTML is called a **fragment**. The browser puts it in th
 outlet and hydrates it, instead of building the page itself.
 
 > [!WARNING]
-> Experimental. A fragment is sent whole, not streamed, and the API may change.
-> Read [the limits](limits.md#limits) before you build on it.
+> Experimental: the API may change. Read [the limits](limits.md#limits) before
+> you build on it.
 
 ## The second page
 
@@ -19,9 +19,13 @@ work back to the server, for the one part of the page that changes:
 
 <!-- figure navigation -->
 
-What arrives is one JSON response with the component's HTML, the API answers it
+What arrives is one response with the component's HTML, the API answers it
 was made from, its hydration data and its stylesheets. The header, the menu and
 everything else around the outlet are not rendered, not sent and not touched.
+
+In an app that is set up for streaming, a page that waits for data
+[arrives in parts](streaming.md): the component at once, with its loading states,
+and each part that needed data when the data is there.
 
 ## What you write
 
@@ -50,7 +54,8 @@ export default {
 
 Pages, links and `router.navigate()` stay as they are.
 [Setting it up](setup.md) has the whole files, then there is a page each for
-[the routes](routes.md), [the outlet](outlet.md) and [navigating](navigation.md).
+[the routes](routes.md), [the outlet](outlet.md), [navigating](navigation.md) and
+[pages that wait for data](streaming.md).
 
 ## What it saves
 
@@ -67,25 +72,25 @@ Pages, links and `router.navigate()` stay as they are.
 
 ## What it costs
 
-- **The old page stays up until the new one is there.** The fragment is sent
-  when its last request has answered. A page that takes two seconds to load is
-  two seconds of no visible change after the click, where the browser's own
-  render would show its loading state. Show that a navigation is going on, with
-  the router's `currentNavigation()` for instance.
+- **The old page stays up until the new one is there.** A fragment that is sent
+  whole is sent when its last request has answered. A page that takes two
+  seconds to load is then two seconds of no visible change after the click,
+  where the browser's own render would show its loading state.
+  [Send it in parts](streaming.md) and the new page is there at once, loading
+  states included. Until you do, show that a navigation is going on, with the
+  router's `currentNavigation()` for instance.
 - **The server renders on every navigation**, not only on the first load.
 - **The page's code is still loaded.** Hydrating needs it. It is fetched at the
   same time as the fragment, so it adds nothing to the wait unless it is the
   slower of the two.
 
-The first of these goes away when fragments stream. The two were designed to
-fit together; that part is not built.
-
 ## When to use it
 
-It fits pages that are mostly data and answer quickly: a detail page, a search
-result, a list. It gains little on a page with no data, where the browser has
-everything once the code is loaded, and it is the wrong choice today for a page
-that waits long for one slow part.
+It fits pages that are mostly data: a detail page, a search result, a list. A
+page that waits long for one slow part needs its fragment
+[in parts](streaming.md), or the click feels slower than it was. It gains little
+on a page with no data, where the browser has everything once the code is
+loaded.
 
 The routes are wrapped once, for the whole app. A link, a route, the outlet or the
 app's config can then
@@ -104,7 +109,9 @@ would be without the package, so nothing breaks where it does not apply; see
   function in front of the page handler.
 
 It does not need streaming or one of this project's adapters. The first page can
-be rendered by Angular itself, prerendered, or streamed.
+be rendered by Angular itself, prerendered, or streamed. A fragment in parts
+needs two providers in the app config, and still no adapter; see
+[What it needs](streaming.md#what-it-needs).
 
 ## See it
 

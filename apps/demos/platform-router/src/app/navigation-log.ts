@@ -106,11 +106,15 @@ function describe(
   switchedOn: boolean,
 ): Pick<LogEntry, 'source' | 'text'> {
   if (report.source === 'fragment') {
+    const arrived = `here after ${Math.round(report.loadMs ?? 0)} ms`;
     return {
       source: 'fragment',
-      text:
-        `The server rendered this page's component alone: ${kb(report.markupLength ?? 0)} of ` +
-        `markup, here after ${Math.round(report.loadMs ?? 0)} ms. Angular hydrated it.`,
+      text: report.streamed
+        ? `The server sent this page's component before its data was in: ` +
+          `${kb(report.markupLength ?? 0)} of markup, ${arrived}. The rest followed in the same ` +
+          `response, and Angular hydrated each part.`
+        : `The server rendered this page's component alone: ${kb(report.markupLength ?? 0)} of ` +
+          `markup, ${arrived}. Angular hydrated it.`,
     };
   }
 
@@ -181,7 +185,7 @@ function describe(
               <span>API requests from the browser: {{ entry.requests }}</span>
             }
             @if (entry.fragment; as href) {
-              <a [href]="href" target="_blank" rel="noopener">the fragment, as JSON</a>
+              <a [href]="href" target="_blank" rel="noopener">the fragment, whole, as JSON</a>
             }
           </p>
         </li>

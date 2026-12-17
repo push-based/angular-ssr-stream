@@ -16,6 +16,7 @@ interface NavigationReport {
   decidedBy?: 'navigation' | 'route' | 'outlet' | 'routes' | 'app' | 'default';
   loadMs?: number;
   markupLength?: number;
+  streamed?: boolean;
 }
 ```
 
@@ -25,14 +26,15 @@ It is provided in root: inject it, and provide nothing.
 
 `last` is a signal. It is `null` until the first navigation, then a report:
 
-| Field          | Type                     | Description                                                                     |
-| -------------- | ------------------------ | ------------------------------------------------------------------------------- |
-| `url`          | `string`                 | The URL navigated to                                                            |
-| `source`       | `'fragment' \| 'client'` | `'fragment'` when the server rendered the page, `'client'` when the browser did |
-| `reason`       | `string`                 | With `'client'`: why there was no fragment                                      |
-| `decidedBy`    | `string`                 | Which `renderOn` the navigation went by; see below                              |
-| `loadMs`       | `number`                 | How long the fragment took to arrive, in milliseconds                           |
-| `markupLength` | `number`                 | The size of its markup, in characters                                           |
+| Field          | Type                     | Description                                                                                  |
+| -------------- | ------------------------ | -------------------------------------------------------------------------------------------- |
+| `url`          | `string`                 | The URL navigated to                                                                         |
+| `source`       | `'fragment' \| 'client'` | `'fragment'` when the server rendered the page, `'client'` when the browser did              |
+| `reason`       | `string`                 | With `'client'`: why there was no fragment                                                   |
+| `decidedBy`    | `string`                 | Which `renderOn` the navigation went by; see below                                           |
+| `loadMs`       | `number`                 | How long the fragment took to arrive, in milliseconds: its first part, when it came in parts |
+| `markupLength` | `number`                 | The size of its markup, in characters: of its first part, when it came in parts              |
+| `streamed`     | `boolean`                | `true` when the fragment [came in parts](../platform-router/streaming.md). Not set otherwise |
 
 ## Reasons
 

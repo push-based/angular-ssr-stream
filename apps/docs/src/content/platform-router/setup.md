@@ -13,11 +13,11 @@ not have to stream your pages, and you need none of this project's adapters.
 
 How the first page gets to the browser makes no difference:
 
-| The first page is…                                                             | Then                                                                                                                      |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Rendered by Angular, with `@angular/ssr`                                       | Nothing to add. Follow the steps below                                                                                    |
-| Prerendered                                                                    | The same, where a server answers the requests for fragments. Without one, [use the pages themselves](prerendering.md)     |
-| Streamed by NgStream, through [an adapter](../getting-started/installation.md) | The same. Keep `provideStreamHydration()` and `streamHttpInterceptor` in the config: they are for streaming, not for this |
+| The first page is…                                                             | Then                                                                                                                               |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Rendered by Angular, with `@angular/ssr`                                       | Nothing to add. Follow the steps below                                                                                             |
+| Prerendered                                                                    | The same, where a server answers the requests for fragments. Without one, [use the pages themselves](prerendering.md)              |
+| Streamed by NgStream, through [an adapter](../getting-started/installation.md) | The same. With `provideStreamHydration()` and `streamHttpInterceptor` in the config, fragments [arrive in parts](streaming.md) too |
 
 Then install the package:
 
@@ -248,6 +248,8 @@ If it says `client`, its `reason` says why: see
   differently from `<router-outlet />`.
 - [Navigate between pages](navigation.md): choose who renders a page, link by
   link, and show that one is loading.
+- [Stream a page that waits for data](streaming.md): the page at once, and each
+  part when its data is there.
 
 > [!NOTE]
 > The Worker setup was checked in a browser with the two demos, the Angular CLI

@@ -134,7 +134,21 @@ The usual ones:
   after `[platform-router]`.
 
 If a fragment came and the API was asked anyway, the request is made in one of
-the route's own resolvers, which run before the fragment's answers are in.
+the route's own resolvers, which run before the fragment's answers are in. Or
+the fragment came in parts and its server gave up before the last one: look for
+`render failed after its first part` in the server's log.
+
+## A page from a click waits for its data
+
+The old page stays up until the new one is complete, although its slow parts
+are in `@defer` blocks. The fragment was sent whole.
+`inject(PLATFORM_ROUTER).last().streamed` is not set then, and the
+`/_fragment/…` response is `application/json`.
+[When a fragment is whole](../platform-router/streaming.md#when-a-fragment-is-whole)
+has the reasons: most often the app config has no `provideStreamHydration()` or
+no `streamHttpInterceptor`. If the response is `application/x-ndjson` and the
+page still comes up all at once, something in front of the server holds the
+response back; see [Streaming through proxies](streaming-through-proxies.md).
 
 ## A part of a fragment doesn't react
 

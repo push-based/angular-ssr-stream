@@ -72,6 +72,15 @@ The application's one `StreamHydrationClient`, provided in root. Its
 `released(key)` is an observable that emits when the server's request with that key is
 answered, and `null` when the server is not making one.
 
+`join(views, pending)` is for code that brings server-rendered markup into the page
+after the page's own stream, and then chunks for it: it takes the hydration views of
+that markup and the requests its server is still making, and returns a `JoinedStream`
+to hand each chunk to, or `null` in an app without `provideStreamHydration()`. Blocks
+of a joined stream are not hydrated before their chunk has arrived. `leave()` ends one
+whose markup has gone.
+[`@push-based/ngstream-platform-router`](platform-router.md) uses it for a fragment
+that comes in parts. Treat it as unstable.
+
 ## Lower level
 
 ### `createBufferedRender()`
@@ -98,11 +107,31 @@ class ServerDeferBlocks {
   constructor(appRef: ApplicationRef);
   render(): Promise<void>;
 }
+
+function whenRendered(appRef: ApplicationRef): Promise<void>;
+
+class RequestTracker implements ServerRequestTracker {
+  readonly idle: boolean;
+  pending(): string[];
+  nextCompletion(): Promise<void>;
+}
+
+class ChunkRenderer {
+  constructor(appRef: ApplicationRef, doc: Document);
+  begin(pending: string[]): StreamInit;
+  flush(pending: string[], done: boolean): StreamFlush | null;
+}
+
+interface StreamFlush {
+  chunk: StreamChunk;
+  /** Markup for each block in the chunk, by the block's id. */
+  markup: Map<string, string>;
+}
 ```
 
-Three pieces of the renderer, for code that renders Angular for hydration on
-the server itself. A page does not need them: `createStreamingHandler()` and
-`renderStreamingAngular()` use all three.
+Pieces of the renderer, for code that renders Angular for hydration on the
+server itself. A page does not need them: `createStreamingHandler()` and
+`renderStreamingAngular()` use them all.
 
 - `nameTemplates()` gives the templates of the application's views ids that
   are the same in every server process, before Angular serializes them. See
@@ -113,9 +142,17 @@ the server itself. A page does not need them: `createStreamingHandler()` and
   between change detection passes. That is how the renderer avoids NG0600 from
   a `hydrate when` block.
 
+- `RequestTracker` is what the renderer provides as `SERVER_REQUEST_TRACKER`:
+  it knows which requests are out, and `nextCompletion()` resolves when one of
+  them has been answered. `whenRendered()` resolves when the application has
+  rendered what it can without them.
+- `ChunkRenderer` produces the chunks: `begin()` after the first render, then
+  `flush()` each time a request was answered, which returns the `@defer` blocks
+  that changed since, as a `StreamFlush`.
+
 They read Angular's internals and are exported for
-[`@push-based/ngstream-platform-router`](platform-router.md). Treat them as
-unstable.
+[`@push-based/ngstream-platform-router`](platform-router.md), which renders a
+fragment in parts with them. Treat them as unstable.
 
 ### Wire format
 

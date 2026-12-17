@@ -68,15 +68,18 @@ the server and written into the next one: see the
 
 ## Do pages stream when I click a link?
 
-No. Streaming is about the page load. On a click inside the app the browser
-renders the next page, as in any Angular app, or the server renders it as a
-fragment if you set up [the platform router](../platform-router/overview.md). A
-fragment is sent whole for now.
+Not by themselves. On a click inside the app the browser renders the next page,
+as in any Angular app. With [the platform router](../platform-router/overview.md)
+the server renders it, as a fragment, and that
+[streams in parts](../platform-router/streaming.md) the way a page does: the
+page at once, and each `@defer` block when its data is there.
 
 ## Do I need fragments to stream, or the other way round?
 
-Streaming works without the platform router, which needs pages that come from this
-project's renderer, so set up streaming first. See
+Neither. Streaming works without the platform router, and the platform router
+works on pages that Angular rendered itself or prerendered. Together they go
+one step further: with streaming's two providers in the app config, a fragment
+[arrives in parts](../platform-router/streaming.md) too. See
 [What it needs](../platform-router/overview.md#what-it-needs).
 
 ## Are fragments like HTMX or Hotwire?

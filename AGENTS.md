@@ -226,9 +226,8 @@ together; the short version:
   are static: `vp build` plus `scripts/prerender.ts`, no Worker, so nothing
   there may depend on a request.
   The docs' home page is the exception to "the docs explain": it is
-  the pitch, and the areas behind it hold everything else. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and how it
-  gets there: Angular works in whole pages and the toolkit in parts, at three
-  moments: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (fragments) and the next
+  the pitch, and the areas behind it hold everything else. It says what the project is, "the performance toolkit for Angular SSR" (not "the Angular SSR toolkit": Angular's older press kits asked others to say "X for Angular" and not "Angular X"), and the
+  three moments it makes fast: the first load (out-of-order streaming, its name wherever the feature is named; "streaming" in running text), the next click (fragments) and the next
   visitor (server render cache, likewise its name; "caching" stays in the URLs). The README, the introduction, the footer, `page-head.ts` and
   `llms.ts` say the same; change them together. The first screen says it,
   with the two ways on (get started, the live demo), and shows the three next to

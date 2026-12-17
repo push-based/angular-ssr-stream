@@ -26,6 +26,7 @@ From `@push-based/ngstream-platform-router`:
 | [`transferResources()`](../api/transfer-resources.md)          | Sends the values of a route's resources between server and browser   | A route's `resources`                   |
 | [`PLATFORM_ROUTER`](../api/platform-router.md)                 | Tells what became of the latest navigation                           | `inject()`, anywhere                    |
 | [`FRAGMENT_LOADER`](../api/fragment-loader.md)                 | Replaces how fragments are fetched                                   | The app config's providers              |
+| [`fetchFragmentFromPage`](../api/fetch-fragment-from-page.md)  | A loader that takes a fragment out of the page's own HTML            | The value of `FRAGMENT_LOADER`          |
 
 ## On the server
 

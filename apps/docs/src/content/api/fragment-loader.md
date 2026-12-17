@@ -57,6 +57,16 @@ export const appConfig: ApplicationConfig = {
 To leave a page to the browser, [`renderOn`](../platform-router/navigation.md#choose-who-renders-a-page)
 is simpler: on a link, a route, the outlet or the app.
 
+### Take fragments from prerendered pages
+
+[`fetchFragmentFromPage`](fetch-fragment-from-page.md) is a loader that fetches the
+page's own document and cuts the fragment out of it, so that no server renders
+anything for a click:
+
+```ts
+{ provide: FRAGMENT_LOADER, useValue: fetchFragmentFromPage }
+```
+
 ### Fetch a page ahead of the click
 
 [The navigation guide](../platform-router/navigation.md#fetch-a-page-ahead-of-the-click)

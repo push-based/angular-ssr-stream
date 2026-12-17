@@ -357,6 +357,15 @@ export const DOCS: DocSection[] = [
           },
           {
             dir: 'platform-router',
+            slug: 'prerendering',
+            title: 'Use prerendered pages',
+            headline: 'Using prerendered pages with the platform router',
+            description:
+              "Take the server's HTML for a navigation from a prerendered page's file: no server renders anything for a click, and an app served as files only gets it too.",
+            load: () => import('../../content/platform-router/prerendering.md'),
+          },
+          {
+            dir: 'platform-router',
             slug: 'how-it-works',
             title: 'How a navigation works',
             headline: 'One navigation through the platform router, step by step',
@@ -467,6 +476,14 @@ export const DOCS: DocSection[] = [
             description:
               'The function that fetches a fragment. Provide your own to answer from a prefetch or a cache, or to have none for some pages.',
             load: () => import('../../content/api/fragment-loader.md'),
+          },
+          {
+            dir: 'api',
+            slug: 'fetch-fragment-from-page',
+            title: 'fetchFragmentFromPage',
+            description:
+              "A loader for FRAGMENT_LOADER that takes a page's fragment out of the page's own HTML, for pages that are prerendered.",
+            load: () => import('../../content/api/fetch-fragment-from-page.md'),
           },
           {
             dir: 'api',

@@ -87,6 +87,10 @@ sends the values of a route's resources, in either direction:
 }
 ```
 
+An app that prerenders its pages needs no server for a click: with
+`fetchFragmentFromPage` as its `FRAGMENT_LOADER`, the fragment is cut out of the
+page's own file.
+
 - [The docs](https://push-based.github.io/ngstream/docs/platform-router/overview):
   the whole setup, what happens on a navigation, the API and the limits.
 - [The live demo](https://ngstream-fragments-demo.chris-holder.workers.dev/),

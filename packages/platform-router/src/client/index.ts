@@ -7,6 +7,7 @@ export {
   type NavigationReport,
   fetchFragment,
 } from './platform-router';
+export { fetchFragmentFromPage, fragmentOfPage } from './page-fragment';
 export { PlatformRouterOutlet } from './platform-router-outlet';
 export { type PlatformRoutesOptions, platformRoutes } from './platform-routes';
 export { type PlatformRouterOptions, providePlatformRouter } from './provide-platform-router';

@@ -7,14 +7,16 @@ not have to stream your pages, and you need none of this project's adapters.
 - **An app that a server renders and the browser hydrates**, as `ng new --ssr`
   makes one, with `provideClientHydration()` in its config.
 - **A server that runs when a page is clicked.** It renders the fragments. An app
-  that is only prerendered and served as files has none.
+  that is prerendered can go without: the fragment for a prerendered page is
+  taken from its file. [Use prerendered pages](prerendering.md) is the setup for
+  that.
 
 How the first page gets to the browser makes no difference:
 
 | The first page is…                                                             | Then                                                                                                                      |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | Rendered by Angular, with `@angular/ssr`                                       | Nothing to add. Follow the steps below                                                                                    |
-| Prerendered                                                                    | The same, as long as a server answers the requests for fragments                                                          |
+| Prerendered                                                                    | The same, where a server answers the requests for fragments. Without one, [use the pages themselves](prerendering.md)     |
 | Streamed by NgStream, through [an adapter](../getting-started/installation.md) | The same. Keep `provideStreamHydration()` and `streamHttpInterceptor` in the config: they are for streaming, not for this |
 
 Then install the package:

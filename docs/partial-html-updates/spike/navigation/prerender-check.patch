@@ -1,0 +1,93 @@
+diff --git a/apps/examples/platform-router/src/app/app.config.ts b/apps/examples/platform-router/src/app/app.config.ts
+index 7918a31..dc6ff74 100644
+--- a/apps/examples/platform-router/src/app/app.config.ts
++++ b/apps/examples/platform-router/src/app/app.config.ts
+@@ -2,7 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
+ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+ import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+ import { provideRouter, withComponentInputBinding, withRouterResources } from '@angular/router';
+-import { platformRoutes } from '@push-based/ngstream-platform-router';
++import {
++  FRAGMENT_LOADER,
++  fetchFragmentFromPage,
++  platformRoutes,
++  providePlatformRouter,
++} from '@push-based/ngstream-platform-router';
+ import { routes } from './app.routes';
+ 
+ export const appConfig: ApplicationConfig = {
+@@ -10,6 +15,10 @@ export const appConfig: ApplicationConfig = {
+     provideBrowserGlobalErrorListeners(),
+     provideRouter(platformRoutes(routes), withComponentInputBinding(), withRouterResources()),
+     provideHttpClient(),
++    // The browser renders a page, unless its route says that it is prerendered.
++    providePlatformRouter({ renderOn: 'browser' }),
++    // A prerendered page's HTML is taken from the page itself.
++    { provide: FRAGMENT_LOADER, useValue: fetchFragmentFromPage },
+     provideClientHydration(withEventReplay()),
+   ],
+ };
+diff --git a/apps/examples/platform-router/src/app/app.routes.server.ts b/apps/examples/platform-router/src/app/app.routes.server.ts
+index cc64245..8824910 100644
+--- a/apps/examples/platform-router/src/app/app.routes.server.ts
++++ b/apps/examples/platform-router/src/app/app.routes.server.ts
+@@ -1,6 +1,7 @@
+ import { RenderMode, ServerRoute } from '@angular/ssr';
+ 
+ export const serverRoutes: ServerRoute[] = [
++  { path: 'packing-list', renderMode: RenderMode.Prerender },
+   {
+     path: '**',
+     renderMode: RenderMode.Server,
+diff --git a/apps/examples/platform-router/src/app/app.routes.ts b/apps/examples/platform-router/src/app/app.routes.ts
+index 2d80798..923d0d4 100644
+--- a/apps/examples/platform-router/src/app/app.routes.ts
++++ b/apps/examples/platform-router/src/app/app.routes.ts
+@@ -25,7 +25,7 @@ export const routes: Routes = [
+     path: 'packing-list',
+     loadComponent: () => import('./pages/packing-list').then((m) => m.PackingList),
+     title: 'Packing list',
+-    // It has no data to load, so the browser renders it as fast as the server would.
+-    data: renderOn('browser'),
++    // Prerendered: see app.routes.server.ts.
++    data: renderOn('server'),
+   },
+ ];
+diff --git a/apps/examples/platform-router/src/app/app.ts b/apps/examples/platform-router/src/app/app.ts
+index 3fa5a91..ee24ab6 100644
+--- a/apps/examples/platform-router/src/app/app.ts
++++ b/apps/examples/platform-router/src/app/app.ts
+@@ -1,6 +1,6 @@
+ import { Component, computed, inject } from '@angular/core';
+ import { Router, RouterLink } from '@angular/router';
+-import { PlatformRouterOutlet } from '@push-based/ngstream-platform-router';
++import { PLATFORM_ROUTER, PlatformRouterOutlet, renderOn } from '@push-based/ngstream-platform-router';
+ import { NavigationLog } from './navigation-log';
+ 
+ @Component({
+@@ -21,4 +21,11 @@ export class App {
+   private readonly router = inject(Router);
+ 
+   protected readonly navigating = computed(() => this.router.currentNavigation() !== null);
++
++  constructor() {
++    const g = globalThis as any;
++    g.__router = this.router;
++    g.__renderOn = renderOn;
++    g.__last = inject(PLATFORM_ROUTER).last;
++  }
+ }
+diff --git a/apps/examples/platform-router/src/app/pages/packing-list.ts b/apps/examples/platform-router/src/app/pages/packing-list.ts
+index bcb66e6..07deab6 100644
+--- a/apps/examples/platform-router/src/app/pages/packing-list.ts
++++ b/apps/examples/platform-router/src/app/pages/packing-list.ts
+@@ -8,6 +8,9 @@ import { Component, signal } from '@angular/core';
+       <label><input type="checkbox" (change)="toggle($event)" /> {{ item }}</label>
+     }
+     <p>{{ packed() }} of {{ items.length }} packed</p>
++    @defer (hydrate when packed() > 1) {
++      <button type="button" class="deferred" (click)="packed.set(0)">Deferred: {{ packed() }}</button>
++    }
+   `,
+ })
+ export class PackingList {
